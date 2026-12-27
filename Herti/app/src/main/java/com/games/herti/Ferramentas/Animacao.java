@@ -1098,27 +1098,102 @@ public class Animacao {
                 }));
     }
 
-    /** Fantasma: a lâmina espectral no tamanho do alvo, com choques verdes em volta (ver FantasmaView). */
-    public void animFantasma(CartaBase alvo, Runnable onImpacto, Runnable onFim) {
-        if (variacaoDano("carta_fantasma", Float.NaN, Float.NaN, java.util.Collections.singletonList(alvo), 0,
-                onImpacto, null, onFim)) return;
-        float[] pos = centroNaPrincipal(alvo != null ? alvo.view(CartaBase.VIEW_CARTA) : null);
-        if (viewPrincipal == null || viewPrincipal.getWidth() <= 0 || pos == null) {
-            if (onImpacto != null) onImpacto.run();
-            if (onFim != null) onFim.run();
+    /**
+     * Fantasma: a lâmina espectral (o desenho "efeitow") passa pela fileira atingida, aparecendo e
+     * sumindo enquanto cresce; o dano sai no meio. Tem sempre o tamanho de uma fileira de 3 cartas,
+     * centralizada na tela, não importa quantas cartas foram atingidas.
+     */
+    public void animFantasma(List<CartaBase> cartasAlvo, Runnable onImpacto, Runnable onComplete) {
+        if (variacaoDano("carta_fantasma", Float.NaN, Float.NaN, cartasAlvo, 0, onImpacto, null, onComplete)) return;
+        if (viewPrincipal == null || cartasAlvo == null || cartasAlvo.isEmpty()) {
+            if (onImpacto != null) {
+                onImpacto.run();
+            }
+            if (onComplete != null) {
+                onComplete.run();
+            }
             return;
         }
-        adicionarOverlay(new FantasmaView(viewPrincipal.getContext(), pos, new FantasmaView.Eventos() {
+
+        RectF area = areaVisualCartas(cartasAlvo);
+        if (area == null) {
+            if (onImpacto != null) {
+                onImpacto.run();
+            }
+            if (onComplete != null) {
+                onComplete.run();
+            }
+            return;
+        }
+
+        ConstraintLayout.LayoutParams carta = TamanhoUI.getTamanhoCarta(true);
+        int espaco = (TamanhoUI.width * 2) / 100;
+        int larguraEfeito = Math.max(1, carta.width * 3 + espaco * 2);
+        int alturaEfeito = Math.max(1, carta.height);
+        float centroX = viewPrincipal.getWidth() > 0
+                ? viewPrincipal.getWidth() / 2f
+                : TamanhoUI.displayMetrics.widthPixels / 2f;
+        float centroY = area.centerY();
+        ImageView efeito = new ImageView(viewPrincipal.getContext());
+        efeito.setImageResource(R.drawable.efeitow);
+        efeito.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        efeito.setClickable(false);
+        efeito.setAlpha(0f);
+        efeito.setScaleX(0.72f);
+        efeito.setScaleY(0.72f);
+        efeito.setLayoutParams(new ConstraintLayout.LayoutParams(larguraEfeito, alturaEfeito));
+        efeito.setX(centroX - larguraEfeito / 2f);
+        efeito.setY(centroY - alturaEfeito / 2f);
+        efeito.setPivotX(larguraEfeito / 2f);
+        efeito.setPivotY(alturaEfeito / 2f);
+        viewPrincipal.addView(efeito);
+        efeito.bringToFront();
+
+        ObjectAnimator alpha = ObjectAnimator.ofFloat(efeito, View.ALPHA, 0f, 1f, 0f);
+        ObjectAnimator scaleX = ObjectAnimator.ofFloat(efeito, View.SCALE_X, 0.72f, 1f);
+        ObjectAnimator scaleY = ObjectAnimator.ofFloat(efeito, View.SCALE_Y, 0.72f, 1f);
+        boolean[] impactoAplicado = {false};
+        Runnable aplicarImpacto = () -> {
+            if (!impactoAplicado[0] && onImpacto != null) {
+                impactoAplicado[0] = true;
+                onImpacto.run();
+            }
+        };
+        ValueAnimator impacto = ValueAnimator.ofFloat(0f, 1f);
+        impacto.addUpdateListener(animator -> {
+            if (animator.getAnimatedFraction() >= 0.5f) {
+                aplicarImpacto.run();
+            }
+        });
+
+        AnimatorSet animacaoEfeito = new AnimatorSet();
+        animacaoEfeito.playTogether(alpha, scaleX, scaleY, impacto);
+        animacaoEfeito.setDuration(700L);
+        animacaoEfeito.setInterpolator(new AccelerateDecelerateInterpolator());
+        boolean[] finalizado = {false};
+        Runnable finalizar = () -> {
+            if (finalizado[0]) {
+                return;
+            }
+            finalizado[0] = true;
+            aplicarImpacto.run();
+            removerViewAnimacao(efeito);
+            if (onComplete != null) {
+                onComplete.run();
+            }
+        };
+        animacaoEfeito.addListener(new AnimatorListenerAdapter() {
             @Override
-            public void aoImpacto() {
-                if (onImpacto != null) onImpacto.run();
+            public void onAnimationEnd(Animator animation) {
+                finalizar.run();
             }
 
             @Override
-            public void aoFim() {
-                if (onFim != null) onFim.run();
+            public void onAnimationCancel(Animator animation) {
+                finalizar.run();
             }
-        }));
+        });
+        animacaoEfeito.start();
     }
 
     /** O que o Cetro Vampírico faz em cada momento da animação (ver CetroVampiricoView). */

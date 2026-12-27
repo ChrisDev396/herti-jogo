@@ -37,7 +37,7 @@ public class TextosPtBr {
 
                 {"carta_reforco", "Reforço", texto("Compra 1 carta. Até o fim do turno, cada carta jogada ganha +" + efeito("carta_reforco") + " de dano, cura ou defesa.")},
                 {"carta_clava", "Clava", texto("Causa " + efeito("carta_clava") + " de dano a uma unidade inimiga escolhida.")},
-                {"carta_fantasma", "Fantasma", new TextoImagem[]{TextoImagem.texto("Causa " + (com.games.herti.Baralho.buscarPorNome("carta_fantasma").efeito + Progresso.bonusEfeito("carta_fantasma")) + " de dano no alvo. A cada uso, o dano sobe " + com.games.herti.Baralho.danoExtraPorUso("carta_fantasma", Progresso.getNivel("carta_fantasma")) + " até o fim da partida.")}},
+                {"carta_fantasma", "Fantasma", new TextoImagem[]{TextoImagem.texto("Causa " + (com.games.herti.Baralho.buscarPorNome("carta_fantasma").efeito + Progresso.bonusEfeito("carta_fantasma")) + " de dano numa fileira inimiga aleatória.")}},
                 {"carta_machado", "Machado", texto("Causa " + efeito("carta_machado") + " de dano a todos por carta jogada no turno, contando esta.")},
                 {"carta_anel", "Anel Rúnico", texto("Ganha " + armadura("carta_anel") + " de defesa neste turno.")},
                 {"carta_pocao", "Poção", texto("Recupera " + efeito("carta_pocao") + " de vida.")},

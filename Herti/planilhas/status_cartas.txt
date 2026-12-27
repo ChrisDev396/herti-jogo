@@ -2,7 +2,7 @@
 | ID                    | Nome               | Mana | Vida | Vida/nível | Dano | Dano/nível | Defesa | Defesa/nível | Valor efeito | Valor efeito/nível |
 +=======================+====================+======+======+============+======+============+========+==============+==============+====================+
 | carta_clava           | Clava              |    1 |   70 |          0 |   30 |          5 |      0 |            0 |            0 |                  0 |
-| carta_fantasma        | Fantasma           |    1 |   60 |          0 |   30 |          5 |      0 |            0 |           10 |                  0 |
+| carta_fantasma        | Fantasma           |    1 |   60 |          0 |   30 |          5 |      0 |            0 |            0 |                  0 |
 | carta_machado         | Machado            |    2 |   90 |          0 |   20 |          5 |      0 |            0 |            0 |                  0 |
 | carta_bola_fogo       | Bola de Fogo       |    2 |   70 |          0 |   60 |         10 |      0 |            0 |            0 |                  0 |
 | carta_baunica_b       | Espíritos          |    1 |   80 |          0 |   10 |          3 |      0 |            0 |            0 |                  0 |

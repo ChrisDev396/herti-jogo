@@ -106,8 +106,6 @@ public class CartaBase {
     public String idCopiaDeck = "";
     /** Usos que ainda restam na partida (cartas com limite de usos); -1 = sem limite. */
     public int usosRestantes = -1;
-    /** Quanto o dano desta carta já subiu na partida (Fantasma); só para mostrar no detalhe. */
-    public int danoExtraPartida = 0;
     /** Alvo escolhido com a flecha de mira (cartas de alvo único, ex.: bola de fogo). */
     public CartaBase alvoSelecionado;
 

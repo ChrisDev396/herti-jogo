@@ -1258,14 +1258,6 @@ public class Suporte {
                         comUsos(carta.nome, partesUsos, carta.usosRestantes)));
             }
         }
-        if (carta.danoExtraPartida > 0) {
-            TextoImagem[] partesDano = getDescricaoCarta(carta.nome);
-            if (partesDano != null && partesDano.length > 0) {
-                int dano = Baralho.buscarPorNome(carta.nome).efeito + Progresso.bonusEfeito(carta.nome);
-                txtDescricao.setText(montarTextoImagem(txtDescricao.getContext(), 16,
-                        comDanoAtual(partesDano, dano, dano + carta.danoExtraPartida)));
-            }
-        }
         if (carta.bonusEfeitoVeigarA <= 0) {
             return;
         }
@@ -1308,21 +1300,6 @@ public class Suporte {
             txtDescricao.setVisibility(View.VISIBLE);
             txtDescricao.setText(montarTextoImagem(txtDescricao.getContext(), 16, partesComBonus));
         }
-    }
-
-    /** Troca o dano escrito na descrição (o primeiro número igual a {@code dano}) pelo dano atual. */
-    private static TextoImagem[] comDanoAtual(TextoImagem[] partes, int dano, int danoAtual) {
-        TextoImagem[] novas = partes.clone();
-        for (int i = 0; i < novas.length; i++) {
-            TextoImagem parte = novas[i];
-            if (parte == null || parte.tipo != TextoImagem.Tipo.TEXTO || parte.texto == null) continue;
-            int pos = parte.texto.indexOf(String.valueOf(dano));
-            if (pos < 0) continue;
-            novas[i] = TextoImagem.texto(parte.texto.substring(0, pos) + danoAtual
-                    + parte.texto.substring(pos + String.valueOf(dano).length()));
-            break;
-        }
-        return novas;
     }
 
     /**

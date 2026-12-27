@@ -65,9 +65,9 @@ public class Baralho {
         }
 
         /**
-         * Valor do efeito próprio da carta (coluna "Valor efeito" do status_cartas.txt). No minion de
-         * fogo é o dano que a Armadura de fogo devolve a cada golpe; no Fantasma é quanto o dano dele
-         * sobe a cada uso na partida. Cresce por fase (ou nível da carta) pela regra dos outros status.
+         * Valor do efeito próprio da carta (coluna "Valor efeito" do status_cartas.txt). Hoje só o
+         * minion de fogo usa: é o dano que a Armadura de fogo devolve a cada golpe. Cresce por fase
+         * pela mesma regra dos outros status.
          */
         private int valorEfeito;
         private int valorEfeitoPorNivel;
@@ -235,16 +235,8 @@ public class Baralho {
     public static final String CARTA_FOICE = "kit";
     /** Garra de Lufor: alvo único, dano e cancela o próximo ataque do alvo. */
     public static final String CARTA_GARRA_LUFOR = "lufor_a";
-    /** Fantasma: alvo único; a cada uso, o dano dele sobe (Valor efeito) até o fim da partida. */
-    public static final String CARTA_FANTASMA = "carta_fantasma";
     /** Martelo: alvo único; dano e remove o ataque que o alvo faria no turno. */
     public static final String CARTA_MARTELO = "carta_souzar_a";
-
-    /** Quanto o dano da carta sobe a cada vez que ela é usada na partida (0 = não sobe). */
-    public static int danoExtraPorUso(String nome, int nivel) {
-        return nome != null && CARTA_FANTASMA.equalsIgnoreCase(nome.trim())
-                ? buscarPorNome(nome).valorEfeitoNaFase(nivel) : 0;
-    }
 
     /** Gume do Trovão: X de dano em cada carta inimiga em campo, multiplicado por quantas elas são. */
     public static final String CARTA_GUME_DO_TROVAO = "carta_gume_do_trovao";
@@ -282,7 +274,6 @@ public class Baralho {
         return CARTA_BOLA_FOGO.equalsIgnoreCase(nome)
                 || "carta_clava".equalsIgnoreCase(nome)
                 || "carta_magia3".equalsIgnoreCase(nome)
-                || CARTA_FANTASMA.equalsIgnoreCase(nome)
                 || CARTA_MARTELO.equalsIgnoreCase(nome)
                 || CARTA_FOICE.equalsIgnoreCase(nome)
                 || CARTA_GARRA_LUFOR.equalsIgnoreCase(nome)
@@ -386,8 +377,8 @@ public class Baralho {
             // Foice Sombria: mira com flecha num inimigo; dano ignora a defesa.
             // Foice Sombria (kit) desativada: fora da coleção e dos decks.
 //            new CartaDados(CARTA_FOICE, 7, "arma", 3, 1).porNivelCarta(1),
-            // Fantasma (27/12/2026): X no alvo; a cada uso o dano sobe o Valor efeito até o fim da partida.
-            new CartaDados(CARTA_FANTASMA, 60, "arma", 30, 1).porNivelCarta(5).valorEfeito(10, 0),
+            // Fantasma: X em cada unidade de uma fileira inimiga aleatória.
+            new CartaDados("carta_fantasma", 60, "arma", 30, 1).porNivelCarta(5),
             new CartaDados("carta_machado", 90, "arma", 20, 2).porNivelCarta(5),
             new CartaDados("carta_anel", 70, "arma", 0, 2, 50).defesaPorNivelCarta(10),
             new CartaDados("carta_pocao", 70, "arma", 20, 1).porNivelCarta(5),

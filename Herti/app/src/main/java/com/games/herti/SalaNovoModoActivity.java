@@ -5349,8 +5349,6 @@ public class SalaNovoModoActivity extends AppCompatActivity {
 
         // Mana e reforço: o detalhe mostra quantos usos ainda restam nesta partida.
         carta.usosRestantes = gameController != null ? gameController.getUsosRestantes(carta.nome) : -1;
-        // Fantasma: o detalhe mostra o dano que ele já alcançou nesta partida.
-        carta.danoExtraPartida = gameController != null ? gameController.getDanoExtraPartida(carta.nome) : 0;
         com.games.herti.Ferramentas.Sons.tocar(com.games.herti.Ferramentas.Sons.CARTA_DETALHE);
         com.games.herti.Ferramentas.DetalheCartaUI.mostrarNaPartida(viewCartaDetalheBg, carta,
                 gameController != null ? gameController.getTalentoDaCarta(carta) : null,

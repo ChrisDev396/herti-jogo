@@ -1423,25 +1423,36 @@ public class PassivaNova {
         aplicarProximo[0].run();
     }
 
-    /**
-     * Fantasma: dano só na unidade escolhida. O que ele já subiu nesta partida vem somado no dano da
-     * carta (GameControllerNovo.getDanoExtraPartida).
-     */
+    /** Fantasma: dano em cada unidade de uma fileira inimiga sorteada entre as que têm alguém. */
     private void animarFantasma(ContextoHabilidade contexto) {
-        CartaBase alvo = contexto.cartaJogada != null ? contexto.cartaJogada.alvoSelecionado : null;
-        PlanoDano plano = reservarDano(contexto, alvo, getDanoCarta(contexto));
-        if (plano == null) {
+        int dano = getDanoCarta(contexto);
+        boolean fileiraDeCima = escolherFileiraSouzarB(contexto);
+        List<PlanoDano> planos = reservarDanos(contexto, getCartasInimigasDaFileira(contexto, fileiraDeCima), dano);
+        if (planos.isEmpty()) {
             finalizarHabilidade(contexto);
             return;
         }
-        Runnable etapa = contadorFinal(contexto, 2);
-        Runnable aplicarImpacto = () -> aplicarDanoComTexto(plano, etapa);
+
+        boolean[] animacaoConcluida = {animacao == null};
+        boolean[] danoConcluido = {false};
+        Runnable tentarFinalizar = () -> {
+            if (animacaoConcluida[0] && danoConcluido[0]) {
+                finalizarHabilidade(contexto);
+            }
+        };
+        Runnable aplicarDano = () -> aplicarDanoSouzarB(contexto, planos, () -> {
+            danoConcluido[0] = true;
+            tentarFinalizar.run();
+        });
         if (animacao == null) {
-            aplicarImpacto.run();
-            etapa.run();
+            aplicarDano.run();
             return;
         }
-        animacao.animFantasma(plano.carta, aplicarImpacto, etapa);
+
+        animacao.animFantasma(getCartasDosPlanos(planos), aplicarDano, () -> {
+            animacaoConcluida[0] = true;
+            tentarFinalizar.run();
+        });
     }
 
     /**

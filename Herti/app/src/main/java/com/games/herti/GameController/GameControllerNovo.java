@@ -56,8 +56,6 @@ public class GameControllerNovo {
     private final Map<String, Deque<String>> copiasDisponiveisPorNome = new HashMap<>();
     /** Usos restantes na partida das cartas com limite (mana, reforço), por nome. */
     private final Map<String, Integer> usosRestantesPorNome = new HashMap<>();
-    /** Quanto o dano de cada carta já subiu nesta partida (Fantasma: sobe a cada uso). */
-    private final Map<String, Integer> danoExtraPorNome = new HashMap<>();
     private int proximoIdCopiaDeck;
     private final Random random = new Random();
     private final RegraCampo regraCampo;
@@ -679,8 +677,6 @@ public class GameControllerNovo {
                 : 0;
         // Lua: multiplica pela mana antes dos bônus de turno, que somam uma vez só (como nas outras cartas).
         cartaEfeito.dano = Baralho.danoPorMana(carta.nome, cartaEfeito.dano, cartaEfeito.manaHeroiAntesDeAtivar);
-        cartaEfeito.dano += getDanoExtraPartida(carta.nome);
-        aumentarDanoPorUso(carta.nome);
         int bonusEfeitoVeigarA = Math.max(0, carta.bonusEfeitoVeigarA);
         // Mana Pura e Reforço: o efeito é mana/compra (fora da escala 10×), então a Bênção soma 1/10.
         int bonusDanoVeigarA = Baralho.buscarPorNome(carta.nome).temLimiteUsos()
@@ -1005,7 +1001,6 @@ public class GameControllerNovo {
         carta.orbesMagiaRestantes = -1;
         carta.bonusEfeitoVeigarA = 0;
         carta.usosRestantes = -1;
-        carta.danoExtraPartida = 0;
         carta.defesaBotAtual = 0;
         carta.defesaBotPlanejada = 0;
         carta.talento = "";
@@ -1055,7 +1050,6 @@ public class GameControllerNovo {
         carta.orbesMagiaRestantes = -1;
         carta.bonusEfeitoVeigarA = 0;
         carta.usosRestantes = -1;
-        carta.danoExtraPartida = 0;
         carta.defesaBotAtual = 0;
         carta.defesaBotPlanejada = 0;
         carta.cemiterio = true;
@@ -1534,22 +1528,6 @@ public class GameControllerNovo {
             copiasDisponiveisPorNome
                     .computeIfAbsent(nomeCarta, chave -> new ArrayDeque<>())
                     .addLast(carta.idCopiaDeck);
-        }
-    }
-
-    /** Quanto o dano da carta já subiu nesta partida pelos usos anteriores (Fantasma); 0 nas outras. */
-    public int getDanoExtraPartida(String nomeCarta) {
-        if (nomeCarta == null) return 0;
-        Integer extra = danoExtraPorNome.get(nomeCarta.trim().toLowerCase(Locale.ROOT));
-        return extra != null ? extra : 0;
-    }
-
-    /** A carta foi usada: o próximo uso dela nesta partida já vem mais forte. */
-    private void aumentarDanoPorUso(String nomeCarta) {
-        int extra = Baralho.danoExtraPorUso(nomeCarta,
-                com.games.herti.Ferramentas.Progresso.getNivel(nomeCarta));
-        if (extra > 0) {
-            danoExtraPorNome.put(nomeCarta.trim().toLowerCase(Locale.ROOT), getDanoExtraPartida(nomeCarta) + extra);
         }
     }
 
