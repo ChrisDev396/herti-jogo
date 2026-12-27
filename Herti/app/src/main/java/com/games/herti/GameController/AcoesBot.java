@@ -1,6 +1,8 @@
 package com.games.herti.GameController;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -154,15 +156,39 @@ public final class AcoesBot {
      * null se nenhuma.
      */
     public static CartaBase ativaNaFileira(List<CartaBase> inimigos, HabilidadeUnidade habilidade) {
+        return ativaNaFileira(inimigos, habilidade, Collections.emptyList());
+    }
+
+    /** Igual, mas sem contar as unidades de {@code semAcao} (ver {@link #alvosSemAcao}). */
+    static CartaBase ativaNaFileira(List<CartaBase> inimigos, HabilidadeUnidade habilidade,
+                                    Collection<CartaBase> semAcao) {
         if (inimigos == null) return null;
         for (int i = 0; i < Math.min(3, inimigos.size()); i++) {
             CartaBase c = inimigos.get(i);
             if (c != null && !c.cemiterio && !c.aguardandoEntradaHorda && c.vida > 0
                     && c.nome != null && !c.nome.trim().isEmpty()
-                    && !c.acaoCancelada && tem(c, habilidade)) {
+                    && !c.acaoCancelada && !semAcao.contains(c) && tem(c, habilidade)) {
                 return c;
             }
         }
         return null;
+    }
+
+    /** A carta remove todas as ações da unidade escolhida (Vórtice)? */
+    static boolean removeAcoes(CartaBase carta) {
+        return carta != null && "carta_magia3".equals(carta.nome);
+    }
+
+    /**
+     * Unidades que vão perder as ações para as cartas já jogadas. O Vórtice só cancela as ações no
+     * impacto da animação, mas os efeitos dos minions "a cada carta jogada" valem na hora em que a
+     * carta sai da mão: sem isto, o próprio Vórtice ainda ativaria a ação que ele remove.
+     */
+    static List<CartaBase> alvosSemAcao(Collection<CartaBase> cartasJogadas) {
+        List<CartaBase> alvos = new ArrayList<>();
+        for (CartaBase carta : cartasJogadas) {
+            if (removeAcoes(carta) && carta.alvoSelecionado != null) alvos.add(carta.alvoSelecionado);
+        }
+        return alvos;
     }
 }

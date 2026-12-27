@@ -242,7 +242,7 @@ public class GameControllerNovo {
         this.passivaNova.setEfeitosMinionListener(new PassivaNova.EfeitosMinionListener() {
             @Override
             public boolean curaViraDano(int cura) {
-                return inverterCuraOuEscudo(cura);
+                return inverterCuraOuEscudo(cura, Collections.emptyList());
             }
 
             @Override
@@ -691,7 +691,8 @@ public class GameControllerNovo {
         int custoCartaUsada = custoMana(carta);
         com.games.herti.Ferramentas.Sons.tocar(com.games.herti.Ferramentas.Sons.CARTA_JOGAR);
         consumirMana(custoCartaUsada);
-        aplicarEfeitoDefensivoCarta(cartaEfeito);
+        List<CartaBase> alvosSemAcao = getAlvosSemAcao(cartaEfeito);
+        aplicarEfeitoDefensivoCarta(cartaEfeito, alvosSemAcao);
         int cartasJogadasAntesDaCarta = cartasJogadasTurnoJogador;
         cartasJogadasTurnoJogador += ehTalentoDuplicaEfeito(talentoCartaUsada) ? 2 : 1;
 
@@ -701,7 +702,7 @@ public class GameControllerNovo {
             descartarCarta(carta);
         }
         limparSlotMao(carta);
-        aplicarEfeitosMinionAoJogarCarta();
+        aplicarEfeitosMinionAoJogarCarta(alvosSemAcao);
         List<CartaBase> cartasCompradas = comprarCartasAoAtivar(
                 nomeCartaUsada,
                 cartaEfeito.dano,
@@ -789,7 +790,7 @@ public class GameControllerNovo {
         AcaoCartaPendente acao = filaAcoesCarta.removeFirst();
         acaoCartaEmExecucao = acao;
         if (acao.aplicarDefesaAoIniciar) {
-            aplicarEfeitoDefensivoCarta(acao.cartaEfeito);
+            aplicarEfeitoDefensivoCarta(acao.cartaEfeito, Collections.emptyList());
         }
         if (!passivaNova.temHabilidade(acao.cartaEfeito)) {
             if (ehTalentoDuplicaEfeito(acao.talento) && !partidaEncerrada) {
@@ -1606,28 +1607,35 @@ public class GameControllerNovo {
     }
 
     /** Minion 4 ativo: cura/escudo de {@code valor} vira dano no jogador. Devolve true se virou. */
-    private boolean inverterCuraOuEscudo(int valor) {
-        if (valor <= 0 || turnoJogadorSemMinionAtivo(HabilidadeUnidade.INVERTER_CURA)) {
+    private boolean inverterCuraOuEscudo(int valor, List<CartaBase> alvosSemAcao) {
+        if (valor <= 0 || partidaEncerrada || AcoesBot.ativaNaFileira(
+                inimigos, HabilidadeUnidade.INVERTER_CURA, alvosSemAcao) == null) {
             return false;
         }
         danoDiretoHeroi(valor);
         return true;
     }
 
-    private boolean turnoJogadorSemMinionAtivo(HabilidadeUnidade habilidade) {
-        return partidaEncerrada || AcoesBot.ativaNaFileira(inimigos, habilidade) == null;
+    /** Alvos dos Vórtices jogados e ainda não resolvidos (fila, em execução e a carta de agora). */
+    private List<CartaBase> getAlvosSemAcao(CartaBase cartaDeAgora) {
+        List<CartaBase> jogadas = new ArrayList<>();
+        if (acaoCartaEmExecucao != null) jogadas.add(acaoCartaEmExecucao.cartaEfeito);
+        for (AcaoCartaPendente acao : filaAcoesCarta) jogadas.add(acao.cartaEfeito);
+        jogadas.add(cartaDeAgora);
+        return AcoesBot.alvosSemAcao(jogadas);
     }
 
     /**
      * Depois de o jogador usar uma carta: minion 3 põe uma Poção do Bot na pilha de compra,
-     * minion 5 congela uma carta aleatória da mão e minion 6 encarece uma em 1 de mana.
+     * minion 5 congela uma carta aleatória da mão e minion 6 encarece uma em 1 de mana. Minion que
+     * é alvo de um Vórtice já jogado ({@code alvosSemAcao}) não faz nada.
      */
-    private void aplicarEfeitosMinionAoJogarCarta() {
+    private void aplicarEfeitosMinionAoJogarCarta(List<CartaBase> alvosSemAcao) {
         if (partidaEncerrada) {
             return;
         }
 
-        CartaBase poluidor = AcoesBot.ativaNaFileira(inimigos, HabilidadeUnidade.POLUIR_DECK);
+        CartaBase poluidor = AcoesBot.ativaNaFileira(inimigos, HabilidadeUnidade.POLUIR_DECK, alvosSemAcao);
         if (poluidor != null) {
             Runnable adicionar = () -> {
                 if (partidaEncerrada) return;
@@ -1643,14 +1651,14 @@ public class GameControllerNovo {
         }
 
         boolean mudouMao = false;
-        if (AcoesBot.ativaNaFileira(inimigos, HabilidadeUnidade.CONGELAR_MAO) != null) {
+        if (AcoesBot.ativaNaFileira(inimigos, HabilidadeUnidade.CONGELAR_MAO, alvosSemAcao) != null) {
             CartaBase alvo = cartaAleatoriaMao(true);
             if (alvo != null) {
                 alvo.congelada = true;
                 mudouMao = true;
             }
         }
-        if (AcoesBot.ativaNaFileira(inimigos, HabilidadeUnidade.TAXA_MANA) != null) {
+        if (AcoesBot.ativaNaFileira(inimigos, HabilidadeUnidade.TAXA_MANA, alvosSemAcao) != null) {
             CartaBase alvo = cartaAleatoriaMao(false);
             if (alvo != null) {
                 alvo.mana += 1;
@@ -1686,10 +1694,10 @@ public class GameControllerNovo {
                 || "carta_veneno".equals(carta.nome);
     }
 
-    private void aplicarEfeitoDefensivoCarta(CartaBase carta) {
+    private void aplicarEfeitoDefensivoCarta(CartaBase carta, List<CartaBase> alvosSemAcao) {
         if (ehCartaArmadura(carta)) {
             int valorEscudo = carta.armadura > 0 ? carta.armadura : ARMADURA_HEROI_PADRAO;
-            if (inverterCuraOuEscudo(valorEscudo)) {
+            if (inverterCuraOuEscudo(valorEscudo, alvosSemAcao)) {
                 return;
             }
             reservarArmaduraHeroiTurnoBot(carta);

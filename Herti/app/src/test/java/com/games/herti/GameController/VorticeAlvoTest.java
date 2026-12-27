@@ -120,4 +120,32 @@ public class VorticeAlvoTest {
         assertEquals(320, minion.vida);
         assertNull(AcoesBot.ativaNaFileira(inimigos, HabilidadeUnidade.CONGELAR_MAO));
     }
+
+    /** O efeito "a cada carta jogada" vale antes do impacto: o Vórtice não pode ativar o do alvo. */
+    @Test public void vorticeNaoAtivaAAcaoDoProprioAlvo() {
+        Object[][] casos = {
+                {"minion3", HabilidadeUnidade.POLUIR_DECK},
+                {"minion4", HabilidadeUnidade.INVERTER_CURA},
+                {"minion5", HabilidadeUnidade.CONGELAR_MAO},
+                {"minion6", HabilidadeUnidade.TAXA_MANA}};
+        for (Object[] caso : casos) {
+            CartaBase minion = carta((String) caso[0], 300);
+            HabilidadeUnidade acao = (HabilidadeUnidade) caso[1];
+            acoes(minion, acao);
+            CartaBase sub = carta("subminion1", 70);
+            List<CartaBase> inimigos = Arrays.asList(minion, sub);
+
+            CartaBase vortice = carta("carta_magia3", 0);
+            vortice.alvoSelecionado = minion;
+            assertNull(AcoesBot.ativaNaFileira(inimigos, acao,
+                    AcoesBot.alvosSemAcao(Arrays.asList(vortice))));
+
+            // Vórtice em outra unidade, ou outra carta no minion: a ação dele continua valendo.
+            vortice.alvoSelecionado = sub;
+            CartaBase clava = carta("carta_clava", 0);
+            clava.alvoSelecionado = minion;
+            assertSame(minion, AcoesBot.ativaNaFileira(inimigos, acao,
+                    AcoesBot.alvosSemAcao(Arrays.asList(vortice, clava))));
+        }
+    }
 }
