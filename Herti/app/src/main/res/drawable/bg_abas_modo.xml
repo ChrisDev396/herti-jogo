@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Trilho das abas de modo (Campanha / Sobrevivência). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="8dp" />
+    <gradient android:angle="270" android:startColor="#F224384C" android:endColor="#F212202E" />
+    <stroke android:width="1dp" android:color="@color/ui_borda" />
+</shape>

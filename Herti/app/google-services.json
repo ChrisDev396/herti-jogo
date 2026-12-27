@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "872667644640",
+    "project_id": "herti-8c7cb",
+    "storage_bucket": "herti-8c7cb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:872667644640:android:daa6ce11da20b93cba4685",
+        "android_client_info": {
+          "package_name": "com.games.herti"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "872667644640-rchlc885mj8r91kjkukip3i5opfmrotg.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.games.herti",
+            "certificate_hash": "b5f2aa51b3ffbc7ec1b37f5ace3e7a8a47a83e09"
+          }
+        },
+        {
+          "client_id": "872667644640-jbpcpfts2mc9nij0j256ph1pvstdmg0o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCOCGgM_VcC1EdnW2ZMqHf4_QnhjekyDUY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "872667644640-a0eimgp4i4cmht2htv5sdik6k5ql2q5o.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

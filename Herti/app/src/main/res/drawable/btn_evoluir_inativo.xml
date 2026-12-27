@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Botão "Evoluir" da barra de XP sem ouro suficiente: cinza, sem efeito de pressionado. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- contorno -->
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="8dp" />
+            <gradient android:angle="270" android:startColor="#FFDADADA" android:endColor="#FF8E8E8E" />
+        </shape>
+    </item>
+    <!-- miolo cinza -->
+    <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="6dp" />
+            <gradient android:angle="270" android:startColor="#FFC2C2C2"
+                android:centerColor="#FFB0B0B0" android:endColor="#FF9A9A9A" />
+        </shape>
+    </item>
+    <!-- brilho superior -->
+    <item android:gravity="top|fill_horizontal" android:height="9dp"
+        android:left="12dp" android:top="4dp" android:right="12dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="4dp" />
+            <gradient android:angle="270" android:startColor="#33FFFFFF" android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+</layer-list>

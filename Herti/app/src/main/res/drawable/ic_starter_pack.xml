@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Leque de cartas com verso azul-escuro, bordas de ouro e o losango do jogo (Starter Pack).
+     Desenhado por código (vetor), sem imagem gerada. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <group android:pivotX="24" android:pivotY="42" android:rotation="-20">
+        <path android:pathData="M16.5,10 L31.5,10 Q33.5,10 33.5,12 L33.5,36 Q33.5,38 31.5,38 L16.5,38 Q14.5,38 14.5,36 L14.5,12 Q14.5,10 16.5,10 Z" android:strokeColor="#FF1A0C02" android:strokeWidth="1.2" android:strokeLineJoin="round">
+            <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="10" android:endX="24" android:endY="38"><item android:offset="0" android:color="#FF2E5576"/><item android:offset="1" android:color="#FF10202F"/></gradient></aapt:attr>
+        </path>
+        <path android:pathData="M17,12.2 L31,12.2 Q31.4,12.2 31.4,12.6 L31.4,35.4 Q31.4,35.8 31,35.8 L17,35.8 Q16.6,35.8 16.6,35.4 L16.6,12.6 Q16.6,12.2 17,12.2 Z" android:strokeColor="#FFE9B453" android:strokeWidth="1.1" android:fillColor="#00000000" />
+        <path android:pathData="M24,17.5 L29,24 L24,30.5 L19,24 Z" android:strokeColor="#FF8A5418" android:strokeWidth="0.7">
+            <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="17.5" android:endX="24" android:endY="30.5"><item android:offset="0" android:color="#FFFFF1C2"/><item android:offset="0.5" android:color="#FFE9B453"/><item android:offset="1" android:color="#FF9A5A18"/></gradient></aapt:attr>
+        </path>
+        <path android:pathData="M24,21 L26.3,24 L24,27 L21.7,24 Z" android:fillColor="#FF1A3046" />
+    </group>
+    <group android:pivotX="24" android:pivotY="42" android:rotation="20">
+        <path android:pathData="M16.5,10 L31.5,10 Q33.5,10 33.5,12 L33.5,36 Q33.5,38 31.5,38 L16.5,38 Q14.5,38 14.5,36 L14.5,12 Q14.5,10 16.5,10 Z" android:strokeColor="#FF1A0C02" android:strokeWidth="1.2" android:strokeLineJoin="round">
+            <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="10" android:endX="24" android:endY="38"><item android:offset="0" android:color="#FF2E5576"/><item android:offset="1" android:color="#FF10202F"/></gradient></aapt:attr>
+        </path>
+        <path android:pathData="M17,12.2 L31,12.2 Q31.4,12.2 31.4,12.6 L31.4,35.4 Q31.4,35.8 31,35.8 L17,35.8 Q16.6,35.8 16.6,35.4 L16.6,12.6 Q16.6,12.2 17,12.2 Z" android:strokeColor="#FFE9B453" android:strokeWidth="1.1" android:fillColor="#00000000" />
+        <path android:pathData="M24,17.5 L29,24 L24,30.5 L19,24 Z" android:strokeColor="#FF8A5418" android:strokeWidth="0.7">
+            <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="17.5" android:endX="24" android:endY="30.5"><item android:offset="0" android:color="#FFFFF1C2"/><item android:offset="0.5" android:color="#FFE9B453"/><item android:offset="1" android:color="#FF9A5A18"/></gradient></aapt:attr>
+        </path>
+        <path android:pathData="M24,21 L26.3,24 L24,27 L21.7,24 Z" android:fillColor="#FF1A3046" />
+    </group>
+    <group android:pivotX="24" android:pivotY="42" android:rotation="0">
+        <path android:pathData="M16.5,10 L31.5,10 Q33.5,10 33.5,12 L33.5,36 Q33.5,38 31.5,38 L16.5,38 Q14.5,38 14.5,36 L14.5,12 Q14.5,10 16.5,10 Z" android:strokeColor="#FF1A0C02" android:strokeWidth="1.2" android:strokeLineJoin="round">
+            <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="10" android:endX="24" android:endY="38"><item android:offset="0" android:color="#FF2E5576"/><item android:offset="1" android:color="#FF10202F"/></gradient></aapt:attr>
+        </path>
+        <path android:pathData="M17,12.2 L31,12.2 Q31.4,12.2 31.4,12.6 L31.4,35.4 Q31.4,35.8 31,35.8 L17,35.8 Q16.6,35.8 16.6,35.4 L16.6,12.6 Q16.6,12.2 17,12.2 Z" android:strokeColor="#FFE9B453" android:strokeWidth="1.1" android:fillColor="#00000000" />
+        <path android:pathData="M24,17.5 L29,24 L24,30.5 L19,24 Z" android:strokeColor="#FF8A5418" android:strokeWidth="0.7">
+            <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="17.5" android:endX="24" android:endY="30.5"><item android:offset="0" android:color="#FFFFF1C2"/><item android:offset="0.5" android:color="#FFE9B453"/><item android:offset="1" android:color="#FF9A5A18"/></gradient></aapt:attr>
+        </path>
+        <path android:pathData="M24,21 L26.3,24 L24,27 L21.7,24 Z" android:fillColor="#FF1A3046" />
+    </group>
+</vector>

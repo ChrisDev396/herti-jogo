@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Variação 3: engrenagem azul arcano com gema. Desenhado por código (vetor), sem imagem gerada. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:pathData="M20.82,8.32 L21.55,3.65 A20.50,20.50 0 0,1 26.45,3.65 L27.18,8.32 A16.00,16.00 0 0,1 30.65,9.45 L33.98,6.09 A20.50,20.50 0 0,1 37.95,8.98 L35.79,13.18 A16.00,16.00 0 0,1 37.93,16.13 L42.60,15.38 A20.50,20.50 0 0,1 44.11,20.04 L39.90,22.18 A16.00,16.00 0 0,1 39.90,25.82 L44.11,27.96 A20.50,20.50 0 0,1 42.60,32.62 L37.93,31.87 A16.00,16.00 0 0,1 35.79,34.82 L37.95,39.02 A20.50,20.50 0 0,1 33.98,41.91 L30.65,38.55 A16.00,16.00 0 0,1 27.18,39.68 L26.45,44.35 A20.50,20.50 0 0,1 21.55,44.35 L20.82,39.68 A16.00,16.00 0 0,1 17.35,38.55 L14.02,41.91 A20.50,20.50 0 0,1 10.05,39.02 L12.21,34.82 A16.00,16.00 0 0,1 10.07,31.87 L5.40,32.62 A20.50,20.50 0 0,1 3.89,27.96 L8.10,25.82 A16.00,16.00 0 0,1 8.10,22.18 L3.89,20.04 A20.50,20.50 0 0,1 5.40,15.38 L10.07,16.13 A16.00,16.00 0 0,1 12.21,13.18 L10.05,8.98 A20.50,20.50 0 0,1 14.02,6.09 L17.35,9.45 A16.00,16.00 0 0,1 20.82,8.32 Z M15.60,24.00 A8.40,8.40 0 1,0 32.40,24.00 A8.40,8.40 0 1,0 15.60,24.00 Z" android:strokeColor="#FF13202E" android:strokeWidth="1.2" android:strokeLineJoin="round" android:fillType="evenOdd">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="3" android:endX="24" android:endY="45"><item android:offset="0" android:color="#FFE6F4FF"/><item android:offset="0.45" android:color="#FF8FB8DA"/><item android:offset="1" android:color="#FF35577A"/></gradient></aapt:attr>
+    </path>
+    <path android:pathData="M11.80,24.00 A12.20,12.20 0 1,0 36.20,24.00 A12.20,12.20 0 1,0 11.80,24.00 Z" android:strokeColor="#AA2A4560" android:strokeWidth="1.0" android:strokeLineJoin="round" />
+    <path android:pathData="M17.40,24.00 A6.60,6.60 0 1,0 30.60,24.00 A6.60,6.60 0 1,0 17.40,24.00 Z" android:strokeColor="#FF13202E" android:strokeWidth="0.9" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="22.6" android:centerY="22.4" android:gradientRadius="7.5"><item android:offset="0" android:color="#FFE9FBFF"/><item android:offset="0.35" android:color="#FF7FD3FF"/><item android:offset="0.8" android:color="#FF2A7BD0"/><item android:offset="1" android:color="#FF123E73"/></gradient></aapt:attr>
+    </path>
+    <path android:pathData="M20.90,22.10 A1.60,1.60 0 1,0 24.10,22.10 A1.60,1.60 0 1,0 20.90,22.10 Z" android:fillColor="#CCFFFFFF" />
+    <path android:pathData="M12,13 Q24,4 36,13 Q24,8.5 12,13 Z" android:fillColor="#55FFFFFF" />
+</vector>

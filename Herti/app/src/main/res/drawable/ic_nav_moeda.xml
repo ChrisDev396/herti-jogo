@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Moeda de ouro com sol gravado (ouro da navbar). Desenhado por código (vetor), sem imagem gerada. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:pathData="M3.50,25.20 A20.50,20.50 0 1,0 44.50,25.20 A20.50,20.50 0 1,0 3.50,25.20 Z" android:fillColor="#FF7A3E0E" />
+    <path android:pathData="M3.50,23.60 A20.50,20.50 0 1,0 44.50,23.60 A20.50,20.50 0 1,0 3.50,23.60 Z" android:strokeColor="#FF3A1806" android:strokeWidth="1.4" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="3" android:endX="24" android:endY="44"><item android:offset="0" android:color="#FFFFF1C2"/><item android:offset="0.45" android:color="#FFF2C35C"/><item android:offset="1" android:color="#FFA8621E"/></gradient></aapt:attr>
+    </path>
+    <path android:pathData="M8.20,23.60 A15.80,15.80 0 1,0 39.80,23.60 A15.80,15.80 0 1,0 8.20,23.60 Z" android:strokeColor="#FF8A4E14" android:strokeWidth="0.9" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="8" android:endX="24" android:endY="40"><item android:offset="0" android:color="#FFC8862E"/><item android:offset="1" android:color="#FFF4C865"/></gradient></aapt:attr>
+    </path>
+    <path android:pathData="M24.00,11.00 L25.86,16.65 L30.30,12.69 L29.09,18.51 L34.91,17.30 L30.95,21.74 L36.60,23.60 L30.95,25.46 L34.91,29.90 L29.09,28.69 L30.30,34.51 L25.86,30.55 L24.00,36.20 L22.14,30.55 L17.70,34.51 L18.91,28.69 L13.09,29.90 L17.05,25.46 L11.40,23.60 L17.05,21.74 L13.09,17.30 L18.91,18.51 L17.70,12.69 L22.14,16.65 Z" android:strokeColor="#FF8A4E14" android:strokeWidth="0.6" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="11" android:endX="24" android:endY="36"><item android:offset="0" android:color="#FFFFF3C8"/><item android:offset="0.5" android:color="#FFF7CF6A"/><item android:offset="1" android:color="#FFC07A22"/></gradient></aapt:attr>
+    </path>
+    <path android:pathData="M18.60,23.60 A5.40,5.40 0 1,0 29.40,23.60 A5.40,5.40 0 1,0 18.60,23.60 Z" android:strokeColor="#FF8A4E14" android:strokeWidth="0.6" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor"><gradient android:type="radial" android:centerX="22.6" android:centerY="22" android:gradientRadius="6.5"><item android:offset="0" android:color="#FFFFF8DC"/><item android:offset="0.6" android:color="#FFF8D272"/><item android:offset="1" android:color="#FFC27C24"/></gradient></aapt:attr>
+    </path>
+    <path android:pathData="M10,14 Q24,1 38,14 Q24,7 10,14 Z" android:fillColor="#66FFFFFF" />
+    <path android:pathData="M37,6 L38,9 L41,10 L38,11 L37,14 L36,11 L33,10 L36,9 Z" android:fillColor="#FFFFFFFF" />
+</vector>

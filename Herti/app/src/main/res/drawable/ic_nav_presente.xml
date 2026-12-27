@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Caixa de presente vermelha com fita e laço dourados (recompensa diária). Desenhado por código (vetor), sem imagem gerada. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:pathData="M9,22 L39,22 L39,42 Q39,44 37,44 L11,44 Q9,44 9,42 Z" android:strokeColor="#FF3A1806" android:strokeWidth="1.4" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="22" android:endX="24" android:endY="44"><item android:offset="0" android:color="#FFE0503C"/><item android:offset="1" android:color="#FF7E1610"/></gradient></aapt:attr>
+    </path>
+    <path android:pathData="M9.7,22 L38.3,22 L38.3,25 L9.7,25 Z" android:fillColor="#55000000" />
+    <path android:pathData="M6,15.5 Q6,14 7.5,14 L40.5,14 Q42,14 42,15.5 L42,21 Q42,22.5 40.5,22.5 L7.5,22.5 Q6,22.5 6,21 Z" android:strokeColor="#FF3A1806" android:strokeWidth="1.4" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="14" android:endX="24" android:endY="22.5"><item android:offset="0" android:color="#FFF0644E"/><item android:offset="1" android:color="#FF9A1E14"/></gradient></aapt:attr>
+    </path>
+    <path android:pathData="M21,14 L27,14 L27,44 L21,44 Z" android:strokeColor="#FF3A1806" android:strokeWidth="1.0" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="21" android:startY="0" android:endX="27" android:endY="0"><item android:offset="0" android:color="#FFB06F26"/><item android:offset="0.5" android:color="#FFFFE9A8"/><item android:offset="1" android:color="#FFB06F26"/></gradient></aapt:attr>
+    </path>
+    <path android:pathData="M9,30 L39,30 L39,34 L9,34 Z" android:strokeColor="#FF3A1806" android:strokeWidth="1.0" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="0" android:startY="30" android:endX="0" android:endY="34"><item android:offset="0" android:color="#FFFFE9A8"/><item android:offset="1" android:color="#FFB06F26"/></gradient></aapt:attr>
+    </path>
+    <path android:pathData="M24,14 C18,5 9,7 12,12.5 C14,15.5 20,14.6 24,14 Z" android:strokeColor="#FF3A1806" android:strokeWidth="1.2" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="12" android:startY="6" android:endX="24" android:endY="14"><item android:offset="0" android:color="#FFFFEBB0"/><item android:offset="1" android:color="#FFC98A3A"/></gradient></aapt:attr>
+    </path>
+    <path android:pathData="M24,14 C30,5 39,7 36,12.5 C34,15.5 28,14.6 24,14 Z" android:strokeColor="#FF3A1806" android:strokeWidth="1.2" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="36" android:startY="6" android:endX="24" android:endY="14"><item android:offset="0" android:color="#FFFFEBB0"/><item android:offset="1" android:color="#FFC98A3A"/></gradient></aapt:attr>
+    </path>
+    <path android:pathData="M21.40,13.60 A2.60,2.60 0 1,0 26.60,13.60 A2.60,2.60 0 1,0 21.40,13.60 Z" android:strokeColor="#FF3A1806" android:strokeWidth="1.0" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="11" android:endX="24" android:endY="16.2"><item android:offset="0" android:color="#FFFFF1C2"/><item android:offset="1" android:color="#FFB06F26"/></gradient></aapt:attr>
+    </path>
+    <path android:pathData="M8.5,16 L39.5,16 L39.5,17.2 L8.5,17.2 Z" android:fillColor="#40FFFFFF" />
+    <path android:pathData="M33,27 L34,29.5 L36.5,30.5 L34,31.5 L33,34 L32,31.5 L29.5,30.5 L32,29.5 Z" android:fillColor="#CCFFF4C8" />
+</vector>

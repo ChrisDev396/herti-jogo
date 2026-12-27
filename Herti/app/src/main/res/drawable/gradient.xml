@@ -1,0 +1,14 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient xmlns:android="http://schemas.android.com/apk/res/android"
+        android:startColor="#EE646464"
+        android:centerColor="#EE232222"
+        android:endColor="#EE232222"
+        android:angle="270"/>
+<!--    <gradient xmlns:android="http://schemas.android.com/apk/res/android"-->
+<!--        android:startColor="#DD3A4858"-->
+<!--        android:centerColor="#cc2C3644"-->
+<!--        android:endColor="#dd161f24"-->
+<!--        android:angle="270"/>-->
+</shape>
+    <!--        android:startColor="#ee000000"-->
+    <!--        android:endColor="#ee646464"-->

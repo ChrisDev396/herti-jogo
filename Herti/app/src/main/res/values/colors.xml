@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="transparente">#00000000</color>
+    <color name="black">#FF000000</color>
+    <color name="preto_transparente_base">#66000000</color>
+    <color name="preto_transparente">#99000000</color>
+    <color name="preto_transparente_super">#dd000000</color>
+    <color name="preto_super_transparente">#dd000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="azul">#37AEED</color>
+    <color name="ouro">#FFD700</color>
+    <color name="verde">#9EE131</color>
+    <color name="vermelho">#DF3C3C</color>
+    <color name="vermelho2">#CC3437</color>
+    <color name="cinza">#DFDFDF</color>
+
+    <color name="laranja_view">#33EB5A06</color>
+    <color name="laranja_borda">#88813100</color>
+
+    <color name="ui_background">#aa000000</color>
+
+    <!-- Menu principal (redesign) -->
+    <color name="menu_ouro">#FFD36B</color>
+    <color name="menu_creme">#FFF1D6</color>
+
+    <!-- Menu estilo escuro (painéis azul-ardósia + destaque amarelo) -->
+    <color name="ui_painel_topo">#FF24384C</color>
+    <color name="ui_painel_base">#FF12202E</color>
+    <color name="ui_cabecalho">#FF2D4560</color>
+    <color name="ui_borda">#FF3F5A75</color>
+    <color name="ui_texto">#FFE9E4DA</color>
+    <color name="ui_texto_apagado">#FF8FA6BB</color>
+    <color name="ui_destaque">#FFF2C14E</color>
+    <color name="ui_destaque_claro">#FFFFD86B</color>
+    <!-- Barra inferior: texto/ícone cinza; a aba ativa fica branca -->
+    <color name="tab_inativa">#FF9A9A9A</color>
+</resources>

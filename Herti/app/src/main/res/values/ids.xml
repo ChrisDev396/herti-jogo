@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="tag_fonte_original_idioma" type="id" />
+    <item name="tag_fonte_carta_idioma" type="id" />
+    <item name="tag_tamanho_ui_aplicado" type="id" />
+    <item name="tag_arte_pendente" type="id" />
+    <item name="tag_banner_tamanho_base" type="id" />
+    <item name="tag_barra_vida" type="id" />
+    <item name="tag_acao_bot_topo" type="id" />
+    <item name="tag_acao_bot_chip" type="id" />
+    <item name="tag_acao_bot_chip_2" type="id" />
+    <item name="tag_talento_equipado" type="id" />
+</resources>

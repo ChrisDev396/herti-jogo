@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="subminion1" type="drawable">@drawable/minion11</item>
+    <item name="subminion2" type="drawable">@drawable/minion21</item>
+    <item name="subminion3" type="drawable">@drawable/minion31</item>
+    <item name="subminion4" type="drawable">@drawable/minion41</item>
+    <item name="subminion5" type="drawable">@drawable/minion5_sub</item>
+    <item name="subminion6" type="drawable">@drawable/minion61</item>
+</resources>

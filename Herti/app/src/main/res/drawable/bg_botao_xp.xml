@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Botão "comprar XP" no detalhe da carta: ardósia com borda dourada (estilo dos painéis). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="18dp" />
+            <solid android:color="#FF2D4560" />
+            <stroke android:width="2dp" android:color="@color/ui_destaque_claro" />
+        </shape>
+    </item>
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <corners android:radius="18dp" />
+            <solid android:color="#CC12202E" />
+            <stroke android:width="1dp" android:color="@color/ui_borda" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="18dp" />
+            <gradient android:angle="270" android:startColor="#F224384C" android:endColor="#F212202E" />
+            <stroke android:width="2dp" android:color="@color/ui_destaque" />
+        </shape>
+    </item>
+</selector>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cápsula do ouro na navbar: mesmo estilo plano dos botões. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="24dp" />
+    <solid android:color="#66180A03" />
+    <stroke android:width="1.5dp" android:color="#59FFF1D6" />
+</shape>

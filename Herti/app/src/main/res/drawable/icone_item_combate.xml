@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Ícone de tipo das cartas de item de combate do jogador ("arma"): escudo na frente de uma espada
+    e um machado cruzados. Silhueta branca com detalhes gravados, no estilo do ícone de minion.
+    Desenhado em vetor (17/12/2026), substitui a lira (item.png).
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+
+    <!-- Machado: desenhado em pé e girado; a lâmina dupla fica no alto à esquerda. -->
+    <group
+        android:pivotX="50"
+        android:pivotY="50"
+        android:rotation="-45">
+        <path
+            android:fillColor="#FFFFFF"
+            android:strokeColor="#2B2F36"
+            android:strokeWidth="1.6"
+            android:pathData="M47.6,12 L52.4,12 L52.4,93 Q50,95.5 47.6,93 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:strokeColor="#2B2F36"
+            android:strokeWidth="1.6"
+            android:pathData="M47.6,17 C41,15 34,12.5 29,8 C25.5,18 25.5,31 29,41 C34,37 41,35 47.6,35 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:strokeColor="#2B2F36"
+            android:strokeWidth="1.6"
+            android:pathData="M52.4,17 C59,15 66,12.5 71,8 C74.5,18 74.5,31 71,41 C66,37 59,35 52.4,35 Z" />
+        <path
+            android:strokeColor="#2B2F36"
+            android:strokeWidth="1.2"
+            android:strokeLineCap="round"
+            android:pathData="M33,14.5 C30.5,21 30.5,28 33,34.5 M67,14.5 C69.5,21 69.5,28 67,34.5" />
+    </group>
+
+    <!-- Espada: desenhada em pé e girada; a ponta fica no alto à direita. -->
+    <group
+        android:pivotX="50"
+        android:pivotY="50"
+        android:rotation="45">
+        <path
+            android:fillColor="#FFFFFF"
+            android:strokeColor="#2B2F36"
+            android:strokeWidth="1.6"
+            android:strokeLineJoin="round"
+            android:pathData="M45.5,22 L50,7 L54.5,22 L54.5,70 L45.5,70 Z" />
+        <path
+            android:strokeColor="#2B2F36"
+            android:strokeWidth="1.2"
+            android:strokeLineCap="round"
+            android:pathData="M50,17 L50,66" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:strokeColor="#2B2F36"
+            android:strokeWidth="1.6"
+            android:strokeLineJoin="round"
+            android:pathData="M36,70 L64,70 L62,75.5 L38,75.5 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:strokeColor="#2B2F36"
+            android:strokeWidth="1.6"
+            android:pathData="M47.2,75.5 L52.8,75.5 L52.8,86 L47.2,86 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:strokeColor="#2B2F36"
+            android:strokeWidth="1.6"
+            android:pathData="M50,85.5 m-4.2,0 a4.2,4.2 0 1,0 8.4,0 a4.2,4.2 0 1,0 -8.4,0" />
+    </group>
+
+    <!-- Escudo na frente, com borda gravada e um losango no centro. -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#2B2F36"
+        android:strokeWidth="2.4"
+        android:strokeLineJoin="round"
+        android:pathData="M28,31 Q50,25 72,31 L72,52 C72,69 62,80 50,88 C38,80 28,69 28,52 Z" />
+    <path
+        android:strokeColor="#2B2F36"
+        android:strokeWidth="1.4"
+        android:strokeLineJoin="round"
+        android:pathData="M33,35.5 Q50,31 67,35.5 L67,52 C67,66 59,75 50,81.5 C41,75 33,66 33,52 Z" />
+    <path
+        android:fillColor="#2B2F36"
+        android:pathData="M50,46 L56,55 L50,64 L44,55 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50,50.5 L53,55 L50,59.5 L47,55 Z" />
+</vector>

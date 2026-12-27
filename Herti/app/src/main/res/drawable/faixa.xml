@@ -1,0 +1,8 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/preto_transparente_base" /> <!-- Cor de fundo preto transparente (50% opacidade) -->
+    <stroke
+        android:width="0.5dp"
+        android:color="@color/ouro" />
+<!--    <corners android:radius="25dp" />-->
+</shape>

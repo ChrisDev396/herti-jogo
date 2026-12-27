@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/viewMenu"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    tools:context=".MenuActivity">
+
+    <!-- Fundo azul -->
+    <ImageView
+        android:id="@+id/imageView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:importantForAccessibility="no"
+        android:rotation="180"
+        android:scaleType="centerCrop"
+        android:src="@drawable/bg_icone4"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- ===== Barra superior (Menu e Deck): recompensa diária e configurações ===== -->
+    <LinearLayout
+        android:id="@+id/viewNavTopo"
+        android:layout_width="0dp"
+        android:layout_height="70dp"
+        android:background="@drawable/bg_nav_topo_textura"
+        android:elevation="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingTop="0dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="2dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <!-- Configurações à esquerda -->
+        <ImageView
+            android:id="@+id/btnConfiguracoes"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_botao_navbar"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingStart="8dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_nav_engrenagem_v3" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <!-- Ouro do jogador: cápsula da mesma altura dos botões redondos -->
+        <LinearLayout
+            android:id="@+id/viewOuroNavbar"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginEnd="12dp"
+            android:background="@drawable/bg_ouro_navbar"
+            android:gravity="center_vertical"
+            android:minWidth="104dp"
+            android:orientation="horizontal"
+            android:paddingStart="6dp"
+            android:paddingEnd="16dp">
+
+            <ImageView
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_nav_moeda" />
+
+            <TextView
+                android:id="@+id/txtOuroNavbar"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:fontFamily="@font/lugate_regular"
+                android:gravity="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:shadowColor="#AA000000"
+                android:shadowDy="1.5"
+                android:shadowRadius="2"
+                android:text="0"
+                android:textColor="@color/menu_creme"
+                android:textSize="22sp" />
+        </LinearLayout>
+
+        <!-- Recompensa diária à direita -->
+        <FrameLayout
+            android:id="@+id/btnRecompensaDiaria"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_botao_navbar"
+            android:clickable="true"
+            android:focusable="true">
+
+            <ImageView
+                android:id="@+id/imgRecompensaDiaria"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:paddingStart="8dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_nav_presente" />
+
+            <View
+                android:id="@+id/viewBadgeRecompensa"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="2dp"
+                android:layout_marginEnd="2dp"
+                android:background="@drawable/bg_badge_recompensa"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/fragmentContainerView"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="visible"
+        app:layout_constraintBottom_toTopOf="@+id/viewTab"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/viewNavTopo" />
+
+    <ProgressBar
+        android:id="@+id/loadingMenu"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:indeterminateTint="@color/azul"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- ===== Barra inferior: ícones com largura fixa, agrupados no centro (não se espalham em tela larga) ===== -->
+    <LinearLayout
+        android:id="@+id/viewTab"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/gradient"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="6dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <LinearLayout
+            android:id="@+id/viewHome"
+            android:layout_width="120dp"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:id="@+id/viewIconeHome"
+                android:layout_width="56dp"
+                android:layout_height="40dp"
+                android:layout_marginTop="8dp">
+
+                <ImageView
+                    android:id="@+id/imgMenu"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/tab_menu" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/txtHome"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="@font/averiaseriflibre_regular"
+                android:text=""
+                android:textColor="@color/tab_inativa"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/viewBaralho"
+            android:layout_width="120dp"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:id="@+id/viewIconeBaralho"
+                android:layout_width="56dp"
+                android:layout_height="40dp"
+                android:layout_marginTop="8dp">
+
+                <ImageView
+                    android:id="@+id/imgBaralho"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/tab_baralho" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/txtColecao"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="@font/averiaseriflibre_regular"
+                android:text=""
+                android:textColor="@color/tab_inativa"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Loja: pacotes de cartas e de talentos -->
+        <LinearLayout
+            android:id="@+id/viewLoja"
+            android:layout_width="120dp"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:id="@+id/viewIconeLoja"
+                android:layout_width="56dp"
+                android:layout_height="40dp"
+                android:layout_marginTop="8dp">
+
+                <ImageView
+                    android:id="@+id/imgLoja"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/tab_loja" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/txtLoja"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="@font/averiaseriflibre_regular"
+                android:text=""
+                android:textColor="@color/tab_inativa"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/viewCartaSelecionada"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/preto_transparente"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/viewCartaSelecionadaView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

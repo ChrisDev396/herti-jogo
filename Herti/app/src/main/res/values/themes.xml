@@ -1,0 +1,9 @@
+<resources>
+    <!-- Fullscreen theme -->
+    <style name="Theme.Herti" parent="Theme.AppCompat.NoActionBar">
+        <!-- Personalize suas cores e atributos de tema -->
+        <item name="colorPrimary">@color/black</item>
+        <item name="colorPrimaryDark">@color/white</item>
+        <item name="colorAccent">@color/ouro</item>
+    </style>
+</resources>

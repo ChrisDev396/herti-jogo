@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Botão "Evoluir" da barra de XP quando o jogador tem ouro suficiente: amarelo (formato do btn_jogar_compacto). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <corners android:radius="8dp" />
+                    <gradient android:angle="270" android:startColor="#FFDDBE62" android:endColor="#FF8A6C1E" />
+                </shape>
+            </item>
+            <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp">
+                <shape android:shape="rectangle">
+                    <corners android:radius="6dp" />
+                    <gradient android:angle="270" android:startColor="#FFC9A23C"
+                        android:centerColor="#FFB68F30" android:endColor="#FF9C7A26" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item>
+        <layer-list>
+            <!-- contorno claro -->
+            <item>
+                <shape android:shape="rectangle">
+                    <corners android:radius="8dp" />
+                    <gradient android:angle="270" android:startColor="#FFF5DC88" android:endColor="#FFA07E26" />
+                </shape>
+            </item>
+            <!-- miolo amarelo -->
+            <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp">
+                <shape android:shape="rectangle">
+                    <corners android:radius="6dp" />
+                    <gradient android:angle="270" android:startColor="#FFEDC85E"
+                        android:centerColor="#FFE1B84D" android:endColor="#FFC49C34" />
+                </shape>
+            </item>
+            <!-- brilho superior -->
+            <item android:gravity="top|fill_horizontal" android:height="9dp"
+                android:left="12dp" android:top="4dp" android:right="12dp">
+                <shape android:shape="rectangle">
+                    <corners android:radius="4dp" />
+                    <gradient android:angle="270" android:startColor="#59FFFFFF" android:endColor="#00FFFFFF" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</selector>

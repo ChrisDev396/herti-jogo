@@ -1,0 +1,36 @@
+# Só o Herti (Android) e o HertiIOS sobem; o resto da pasta fica no computador.
+/*
+!/.gitignore
+!/.github/
+!/Herti/
+!/HertiIOS/
+.DS_Store
+
+# Compilação e arquivos da máquina
+build/
+.gradle/
+local.properties
+/Herti/.idea/
+/Herti/app/release/
+/Herti/release/
+*.apk
+*.aab
+xcuserdata/
+DerivedData/
+
+# Chaves de assinatura e senhas: nunca sobem
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
+keystore.properties
+.env*
+
+# Material de trabalho que não entra no jogo
+/Herti/backups/
+/Herti/capturas/
+/Herti/audio_source/
+/Herti/prints_*/
+/Herti/docs/
+/Herti/opcoes_sons/

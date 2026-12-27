@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Coroa do Premium: contorno com losango no centro. Traço dourado fino, no estilo dos ícones do AstroIdle. Desenhado por código (vetor), sem imagem gerada. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:pathData="M11.20,16.00 L14.80,30.00 L33.20,30.00 L36.80,16.00 L29.40,21.40 L24.00,11.60 L18.60,21.40 Z" android:fillColor="#26F2C14E" />
+    <path android:pathData="M11.20,16.00 L14.80,30.00 L33.20,30.00 L36.80,16.00 L29.40,21.40 L24.00,11.60 L18.60,21.40 Z M15.40,33.80 L32.60,33.80" android:strokeColor="#99000000" android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+    <path android:pathData="M11.20,16.00 L14.80,30.00 L33.20,30.00 L36.80,16.00 L29.40,21.40 L24.00,11.60 L18.60,21.40 Z M15.40,33.80 L32.60,33.80" android:strokeColor="#FFF2C14E" android:strokeWidth="2.0" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000" />
+    <path android:pathData="M24.00,22.80 L26.40,25.20 L24.00,27.60 L21.60,25.20 Z" android:fillColor="#FFF2C14E" />
+</vector>
