@@ -433,7 +433,7 @@ public class HomeFragment extends Fragment {
     // ===================== Ofertas: Premium e Starter Pack =====================
 
     /** O Starter Pack abre sozinho uma vez a cada vez que o app é aberto (enquanto não for comprado). */
-    private static boolean starterPackJaMostradoNestaAbertura = false;
+    private static boolean vezDoStarterPackJaPassou = false;
 
     private void configurarBotoesOferta() {
         View btnPremium = view.findViewById(R.id.btnPremium);
@@ -457,9 +457,12 @@ public class HomeFragment extends Fragment {
             });
         }
         atualizarBotoesOferta();
-        if (!starterPackJaMostradoNestaAbertura && !com.games.herti.Ferramentas.Progresso.starterPackComprado()
+        // A vez do popup é só a primeira tela depois de abrir o app, mesmo que ele não apareça (modo dev
+        // ligado ou já comprado): senão ele abriria depois, ao voltar da Coleção com o modo dev desligado.
+        boolean primeiraTelaDaAbertura = !vezDoStarterPackJaPassou;
+        vezDoStarterPackJaPassou = true;
+        if (primeiraTelaDaAbertura && !com.games.herti.Ferramentas.Progresso.starterPackComprado()
                 && !com.games.herti.Ferramentas.Progresso.modoDev()) {
-            starterPackJaMostradoNestaAbertura = true;
             btnStarter.postDelayed(() -> {
                 if (isAdded() && !isHidden()) abrirStarterPack();
             }, 700);

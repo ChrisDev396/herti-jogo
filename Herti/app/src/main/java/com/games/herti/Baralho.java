@@ -471,9 +471,9 @@ public class Baralho {
 //            new TalentoDados("talento1", "Golpe firme", "Melhoria preparada para efeitos de ataque."),
 //            new TalentoDados("talento2", "Foco arcano", "Melhoria preparada para efeitos de habilidade."),
 //            new TalentoDados("talento3", "Vigor", "Ganha o dobro de ouro se a carta destruir um inimigo ao ser jogada."),
-            new TalentoDados("talento4", "Precisao", "Recupera a mana da carta se ela destruir um inimigo ao ser jogada."),
-            new TalentoDados("talento5", "Impulso", "Reduz o custo de mana da carta em 1."),
-            new TalentoDados("talento6", "Saque rápido", "Ao usar a carta, compra 1 carta extra.")
+            new TalentoDados("talento4", "Precisão", "Se destruir uma unidade, recupera a mana gasta."),
+            new TalentoDados("talento5", "Impulso", "Custa 1 de mana a menos."),
+            new TalentoDados("talento6", "Saque rápido", "Ao jogar, compra 1 carta.")
     };
 
     private static Map<String, CartaDados> cartasPorNome;

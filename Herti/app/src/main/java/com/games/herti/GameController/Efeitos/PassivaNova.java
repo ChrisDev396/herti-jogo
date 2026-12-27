@@ -1459,6 +1459,7 @@ public class PassivaNova {
      * Clava: alvo único escolhido com a flecha de mira. O golpe é normal: a defesa do alvo absorve
      * primeiro e o resto sai da vida. A animação acerta só esse alvo.
      */
+    /** Clava: remove a defesa da unidade escolhida e, no mesmo impacto, causa o dano (entra inteiro na vida). */
     private void animarClava(ContextoHabilidade contexto) {
         CartaBase alvo = contexto.cartaJogada != null ? contexto.cartaJogada.alvoSelecionado : null;
         PlanoDano plano = reservarDano(contexto, alvo, getDanoCarta(contexto));
@@ -1480,6 +1481,7 @@ public class PassivaNova {
                 return;
             }
             impactoAplicado[0] = true;
+            derreterDefesa(plano.carta);
             aplicarDanoComTexto(plano, () -> {
                 if (contexto.onDanoAplicado != null) {
                     contexto.onDanoAplicado.run();
