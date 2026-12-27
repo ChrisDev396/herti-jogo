@@ -499,7 +499,7 @@ public class Baralho {
     private static final int TAMANHO_DECK_COM_HEROI = 8;
     /** Genéricas usadas para completar o deck padrão, em ordem de prioridade. */
     private static final String[] GENERICAS_PADRAO = {
-            CARTA_BOLA_FOGO, "carta_pocao", "carta_clava", "carta_machado", "carta_veneno", "carta_fantasma", CARTA_LIVRO, CARTA_GARRA_LUFOR
+            CARTA_BOLA_FOGO, "carta_pocao", "carta_clava", "carta_machado", "carta_veneno", "carta_fantasma", "carta_anel", "carta_baunica_b"
     };
 //    public static final String[] HEROIS = {"souzar", "baunica", "veigar", "zuza", "ariedam"};
     public static final String[] HEROIS = {JOGADOR};

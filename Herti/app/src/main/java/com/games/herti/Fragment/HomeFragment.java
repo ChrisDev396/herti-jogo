@@ -274,6 +274,9 @@ public class HomeFragment extends Fragment {
                     intent.putExtra(SalaNovoModoActivity.EXTRA_MODO_FLORESTA_CAOS, false);
                     intent.putExtra(SalaNovoModoActivity.EXTRA_MODO_SOBREVIVENCIA, isModoFlorestaCaos());
                     intent.putExtra(SalaNovoModoActivity.EXTRA_MODO_DUELO, isModoDuelo());
+                    // Primeira vez: o tutorial vem antes e segue direto para esta partida.
+                    intent.putExtra(SalaNovoModoActivity.EXTRA_TUTORIAL,
+                            !SharedPrefUtil.loadBoolean(activity, SharedPrefUtil.PREF_TUTORIAL_FEITO, false));
                     startActivityForResult(intent, 111);
                     activity.overridePendingTransition(0, 0);
                 });

@@ -40,6 +40,16 @@ public final class AcoesBot {
         }
     }
 
+    /** A unidade passa a ter só esta ação, em todos os turnos (tutorial: nada é sorteado). */
+    public static void fixar(CartaBase carta, HabilidadeUnidade habilidade) {
+        if (carta == null) return;
+        carta.habilidadesUnidade.clear();
+        carta.habilidadesUnidade.add(habilidade.getId());
+        carta.indiceHabilidadeUnidade = 0;
+        iniciar(carta);
+        carta.habilidadeUnidade = habilidade.getId();
+    }
+
     /** Passa para as ações do próximo turno (sorteio novo nos minions, próximo do ciclo nos demais). */
     public static void avancar(CartaBase carta) {
         avancar(carta, RANDOM);

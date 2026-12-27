@@ -32,6 +32,8 @@ public class SharedPrefUtil {
     public static final String PREF_SOBREVIVENCIA_SEMANA_ID = "PREF_SOBREVIVENCIA_SEMANA_ID";
     public static final String PREF_SOBREVIVENCIA_RECORDE_DIA = "PREF_SOBREVIVENCIA_RECORDE_DIA";
     public static final String PREF_SOBREVIVENCIA_DIA_ID = "PREF_SOBREVIVENCIA_DIA_ID";
+    /** O jogador já fez (ou pulou) o tutorial que aparece antes da primeira partida. */
+    public static final String PREF_TUTORIAL_FEITO = "PREF_TUTORIAL_FEITO";
     /** Modo desenvolvedor ligado na janela Desenvolvedor (só vale no build de teste). */
     public static final String PREF_MODO_DEV = "PREF_MODO_DEV";
     /** Data (yyyy-MM-dd) do último resgate da recompensa diária. */

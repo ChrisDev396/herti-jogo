@@ -999,6 +999,12 @@ public class MenuActivity extends AppCompatActivity {
                             somDesligado() ? R.drawable.som_nao : R.drawable.som_sim);
                     ((TextView) v.findViewWithTag(TAG_TEXTO_OPCAO)).setText(getTextoSom());
                 }));
+        lista.addView(criarLinhaOpcao(
+                null, R.drawable.ic_tutorial, Textos.t(Textos.CONFIG_TUTORIAL), null, false,
+                v -> {
+                    dialog.dismiss();
+                    abrirTutorial();
+                }));
         if (isBuildTeste()) {
             lista.addView(criarLinhaOpcao(
                     "🛠", null, Textos.t(Textos.CONFIG_DEV), null, false,
@@ -1009,6 +1015,19 @@ public class MenuActivity extends AppCompatActivity {
         }
 
         dialog.show();
+    }
+
+    /** Repete o tutorial da primeira partida; no fim volta para o menu. */
+    private void abrirTutorial() {
+        com.games.herti.Ferramentas.PortalTransicao.abrir(findViewById(android.R.id.content), () -> {
+            if (isFinishing()) return;
+            Intent intent = new Intent(this, SalaNovoModoActivity.class);
+            intent.putExtra(com.games.herti.Ferramentas.PortalTransicao.EXTRA_PORTAL, true);
+            intent.putExtra(SalaNovoModoActivity.EXTRA_TUTORIAL, true);
+            intent.putExtra(SalaNovoModoActivity.EXTRA_TUTORIAL_AVULSO, true);
+            startActivity(intent);
+            overridePendingTransition(0, 0);
+        });
     }
 
     /** Linha "Modo dev": liga/desliga na hora, trocando só a própria linha (a janela fica aberta). */

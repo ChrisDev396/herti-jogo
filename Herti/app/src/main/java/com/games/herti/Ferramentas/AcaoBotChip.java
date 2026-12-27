@@ -353,6 +353,12 @@ public class AcaoBotChip extends View {
         }
     }
 
+    /** Pílula da primeira ação da unidade, ou null se ela não mostra nenhuma. */
+    public static View pilulaVisivel(CartaBase carta) {
+        AcaoBotChip chip = obter(carta, false);
+        return chip != null && chip.isShown() ? chip : null;
+    }
+
     private static AcaoBotChip obter(CartaBase carta, boolean criar) {
         return obter(carta, 0, criar);
     }

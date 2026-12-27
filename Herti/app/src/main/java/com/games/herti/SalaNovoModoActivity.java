@@ -49,6 +49,7 @@ import com.games.herti.Ferramentas.SharedPrefUtil;
 import com.games.herti.Ferramentas.Suporte;
 import com.games.herti.Ferramentas.TamanhoUI;
 import com.games.herti.Ferramentas.Textos;
+import com.games.herti.GameController.AcoesBot;
 import com.games.herti.GameController.CartaBase;
 import com.games.herti.GameController.DueloRegras;
 import com.games.herti.GameController.Efeitos.Tipo;
@@ -70,6 +71,10 @@ public class SalaNovoModoActivity extends AppCompatActivity {
     /** Modo Sobrevivência: minions aleatórios em sequência, do nível 1 ao máximo. */
     public static final String EXTRA_MODO_SOBREVIVENCIA = "EXTRA_MODO_SOBREVIVENCIA";
     public static final String EXTRA_MODO_DUELO = "EXTRA_MODO_DUELO";
+    /** Abre a mesa do tutorial antes da partida pedida nos outros extras. */
+    public static final String EXTRA_TUTORIAL = "EXTRA_TUTORIAL";
+    /** Tutorial aberto pelas configurações: no fim volta para o menu, sem partida. */
+    public static final String EXTRA_TUTORIAL_AVULSO = "EXTRA_TUTORIAL_AVULSO";
     public static String DECK_PLAYER_STRING = "";
 
     private ConstraintLayout viewPrincipal;
@@ -226,6 +231,13 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         com.games.herti.Ferramentas.PortalTransicao.revelar(this);
         modoFlorestaCaos = getIntent().getBooleanExtra(EXTRA_MODO_FLORESTA_CAOS, false);
         modoSobrevivencia = getIntent().getBooleanExtra(EXTRA_MODO_SOBREVIVENCIA, false);
+        modoTutorial = getIntent().getBooleanExtra(EXTRA_TUTORIAL, false);
+        if (modoTutorial) {
+            // A mesa do tutorial é sempre a mesma; o modo escolhido só vale para a partida seguinte.
+            modoFlorestaCaos = false;
+            modoSobrevivencia = false;
+            faseDaPartida = 1;
+        }
         if (modoSobrevivencia) {
             com.games.herti.GameController.ModoSobrevivencia.iniciar(System.nanoTime());
             // Sem fase da campanha: o menu não anima moedas saindo de uma carta de fase.
@@ -235,7 +247,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         }
         // O modo Duelo foi removido do jogo: toda partida é no modo Normal.
         modoDuelo = false;
-        dropTalentosCampanhaPendente = !modoSobrevivencia && !modoFlorestaCaos;
+        dropTalentosCampanhaPendente = !modoSobrevivencia && !modoFlorestaCaos && !modoTutorial;
         // Fundo com a cara do guardião (o modo Floresta do Caos mantém o fundo padrão).
         if (!modoFlorestaCaos) {
             aplicarFundoGuardiao(modoSobrevivencia
@@ -268,6 +280,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         }
         esconderUiAbertura();
         animarAberturaMesa();
+        if (modoTutorial) iniciarTutorial();
         // Depois da distribuição inicial, as próximas entradas (novas waves) voltam ao ritmo normal.
         new Handler(Looper.getMainLooper()).postDelayed(
                 () -> SalaNovoModoCampoAnimador.atrasoAbertura = 0L, ATRASO_DISTRIBUICAO_PORTAL_MS + 200L);
@@ -1100,6 +1113,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         imgTurnoSalaPartida.setOnClickListener(v -> {
             if (podePassarTurno()) {
                 gameController.passarTurnoJogador();
+                concluirPassoTutorial();
             }
         });
         if (comSombra) {
@@ -1896,7 +1910,8 @@ public class SalaNovoModoActivity extends AppCompatActivity {
      * cartas sumiriam e voltariam), nem carta no dedo do jogador.
      */
     private boolean podePassarTurno() {
-        return gameController != null && jogadorPodeAgirPartida && !maoEmMovimento();
+        return gameController != null && jogadorPodeAgirPartida && !maoEmMovimento()
+                && (!modoTutorial || passoTutorial == PassoTutorial.TURNO);
     }
 
     private boolean maoEmMovimento() {
@@ -1910,7 +1925,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
     }
 
     private void agendarPassagemAutomaticaTurno() {
-        if (viewPrincipal == null || gameController == null) {
+        if (viewPrincipal == null || gameController == null || modoTutorial) {
             return;
         }
 
@@ -2188,7 +2203,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
             nomeHeroi = Baralho.deck[0];
         }
 
-        if (!deckPlayerTesteAtivo()) {
+        if (!deckPlayerTesteAtivo() && !modoTutorial) {
             Collections.shuffle(cartasNaoHeroi);
         }
         cartasCompra.clear();
@@ -2274,7 +2289,8 @@ public class SalaNovoModoActivity extends AppCompatActivity {
                         atualizarPilhasPartida();
                     }
                 },
-                modoSobrevivencia ? this::aoMinionSobrevivenciaDerrotado : null,
+                // Tutorial: mesmo sem inimigos em pé não há vitória, prêmio nem progresso.
+                modoTutorial ? () -> true : modoSobrevivencia ? this::aoMinionSobrevivenciaDerrotado : null,
                 this::exibirResultado,
                 this::adicionarMoedasPartida,
                 new GameControllerNovo.VidaHeroiListener() {
@@ -2893,6 +2909,9 @@ public class SalaNovoModoActivity extends AppCompatActivity {
     }
 
     private String[] obterDeckPlayer() {
+        if (modoTutorial) {
+            return new String[]{Baralho.JOGADOR, CARTA_TUTORIAL_ALVO, CARTA_TUTORIAL_ESCUDO, CARTA_TUTORIAL_AREA};
+        }
         if (deckPlayerTesteAtivo()) {
             String[] deckTeste = parseDeckPlayerString(DECK_PLAYER_STRING);
             if (deckTeste.length > 0) {
@@ -2989,21 +3008,35 @@ public class SalaNovoModoActivity extends AppCompatActivity {
     }
 
     private void configurarHordaInicial() {
-        EncontroNivel encontro = new EncontroNivel(GerenciadorNivelBot.getNivelSelecionado(this));
+        EncontroNivel encontro = new EncontroNivel(modoTutorial ? 1 : GerenciadorNivelBot.getNivelSelecionado(this));
         List<String> cartasEncontro = new ArrayList<>(encontro.getCartas());
+        if (modoTutorial) {
+            // Três inimigos na mesa: dá para escolher um alvo e ver o dano em área pegar todos.
+            cartasEncontro.set(0, SUBMINION_TUTORIAL);
+            cartasEncontro.set(2, SUBMINION_TUTORIAL);
+        }
         if (modoSobrevivencia) {
             cartasEncontro.set(EncontroNivel.POSICAO_PRINCIPAL,
                     com.games.herti.GameController.ModoSobrevivencia.getMinionAtual());
         }
         entradaHordaEmAndamento = true;
         reservasHordaLiberadas = true;
-        int ultimo = EncontroNivel.SENTINELAS_ATIVAS ? 2 : EncontroNivel.POSICAO_PRINCIPAL;
+        int ultimo = EncontroNivel.SENTINELAS_ATIVAS || modoTutorial ? 2 : EncontroNivel.POSICAO_PRINCIPAL;
         entradaHordaAbertura = true;
         for (int i = 0; i < MAX_SLOTS_HORDA; i++) {
             configurarCartaHorda(cartasEncontro.get(i), i, false, true, false,
                     i == ultimo ? this::iniciarMovimentoHorda : null);
         }
         entradaHordaAbertura = false;
+        if (modoTutorial) {
+            for (CartaBase inimigo : inimigos) {
+                if (!nomeCartaValido(inimigo.nome)) continue;
+                // Só o do meio ataca: a defesa da carta do tutorial segura o golpe inteiro.
+                AcoesBot.fixar(inimigo, inimigo == inimigos.get(EncontroNivel.POSICAO_PRINCIPAL)
+                        ? com.games.herti.GameController.HabilidadeUnidade.ATAQUE
+                        : com.games.herti.GameController.HabilidadeUnidade.SEM_ACAO);
+            }
+        }
         aplicarSobreposicaoHorda();
         atualizarUnidadesRestantesPartida();
     }
@@ -4398,6 +4431,189 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         });
     }
 
+    // ===================== Tutorial da primeira partida =====================
+
+    private static final String CARTA_TUTORIAL_ALVO = "carta_clava";
+    private static final String CARTA_TUTORIAL_ESCUDO = "carta_anel";
+    private static final String CARTA_TUTORIAL_AREA = "carta_machado";
+    private static final String SUBMINION_TUTORIAL = "subminion1";
+    private static final long INTERVALO_ESPERA_TUTORIAL_MS = 120L;
+    /** Tempo da faixa "Seu turno" antes do primeiro passo. */
+    private static final long ATRASO_PRIMEIRO_PASSO_MS = 1300L;
+    /** Tempo para ver o resultado da carta antes do passo seguinte. */
+    private static final long ATRASO_PROXIMO_PASSO_MS = 700L;
+
+    /**
+     * Passos na ordem. A Clava (1) e o Anel (2) gastam a mana do primeiro turno; por isso o
+     * dano em área vem depois do turno do inimigo, com a mana recarregada.
+     */
+    private enum PassoTutorial { MANA, ALVO, ACOES, ESCUDO, TURNO, AREA }
+
+    private boolean modoTutorial;
+    private com.games.herti.Ferramentas.TutorialPartidaView tutorialView;
+    /** O que o jogador tem que fazer agora; null enquanto a mesa se mexe. */
+    private PassoTutorial passoTutorial;
+
+    private void iniciarTutorial() {
+        btnDesistirPartida.setVisibility(View.GONE);
+        tutorialView = new com.games.herti.Ferramentas.TutorialPartidaView(
+                this, Textos.t(Textos.TUTORIAL_PULAR), this::concluirTutorial);
+        // Acima da HUD e dos efeitos, como os painéis da partida.
+        tutorialView.setTranslationZ(getDp(90));
+        viewPrincipal.addView(tutorialView, new ConstraintLayout.LayoutParams(
+                ConstraintLayout.LayoutParams.MATCH_PARENT, ConstraintLayout.LayoutParams.MATCH_PARENT));
+        aoLiberarMesaTutorial(ATRASO_PRIMEIRO_PASSO_MS, () -> mostrarPassoTutorial(PassoTutorial.MANA));
+    }
+
+    /** Espera a mesa ficar parada na vez do jogador (sem entrada de cartas nem efeito) e mais {@code atraso}. */
+    private void aoLiberarMesaTutorial(long atraso, Runnable acao) {
+        viewPrincipal.postDelayed(() -> {
+            if (isFinishing()) return;
+            if (uiAberturaPendente || !gameController.jogadorPodeAgir() || maoView.temEntradaCartaPendente()) {
+                aoLiberarMesaTutorial(atraso, acao);
+                return;
+            }
+            viewPrincipal.postDelayed(() -> {
+                if (!isFinishing()) acao.run();
+            }, atraso);
+        }, INTERVALO_ESPERA_TUTORIAL_MS);
+    }
+
+    private void mostrarPassoTutorial(PassoTutorial passo) {
+        passoTutorial = passo;
+        com.games.herti.Ferramentas.TutorialPartidaView.Cena cena =
+                new com.games.herti.Ferramentas.TutorialPartidaView.Cena() {
+                    @Override
+                    public RectF origem() {
+                        return passo == PassoTutorial.TURNO ? rectNoPrincipal(imgTurnoSalaPartida)
+                                : rectCartaMaoTutorial(cartaDoPassoTutorial(passo));
+                    }
+
+                    @Override
+                    public List<RectF> alvos() {
+                        return alvosDoPassoTutorial(passo);
+                    }
+
+                    @Override
+                    public boolean arrastando() {
+                        return cartaArrastadaMao != null;
+                    }
+                };
+        Runnable entendi = this::concluirPassoTutorial;
+        switch (passo) {
+            case MANA:
+                tutorialView.mostrarExplicacao(Textos.t(Textos.TUTORIAL_MANA_TITULO),
+                        Textos.t(Textos.TUTORIAL_MANA_TEXTO, Baralho.MANA_JOGADOR), cena,
+                        Textos.t(Textos.GERAL_CONTINUAR), entendi);
+                break;
+            case ACOES:
+                tutorialView.mostrarExplicacao(Textos.t(Textos.TUTORIAL_ACOES_TITULO),
+                        Textos.t(Textos.TUTORIAL_ACOES_TEXTO,
+                                Math.max(0, inimigos.get(EncontroNivel.POSICAO_PRINCIPAL).dano)), cena,
+                        Textos.t(Textos.GERAL_CONTINUAR), entendi);
+                break;
+            case ALVO:
+                tutorialView.mostrarPasso(Textos.t(Textos.TUTORIAL_ALVO_TITULO), Textos.t(Textos.TUTORIAL_ALVO_TEXTO),
+                        cena, com.games.herti.Ferramentas.TutorialPartidaView.Gesto.MIRAR);
+                break;
+            case ESCUDO:
+                tutorialView.mostrarPasso(Textos.t(Textos.TUTORIAL_ESCUDO_TITULO), Textos.t(Textos.TUTORIAL_ESCUDO_TEXTO),
+                        cena, com.games.herti.Ferramentas.TutorialPartidaView.Gesto.SOLTAR_NO_CAMPO);
+                break;
+            case TURNO:
+                tutorialView.mostrarPasso(Textos.t(Textos.TUTORIAL_TURNO_TITULO), Textos.t(Textos.TUTORIAL_TURNO_TEXTO),
+                        cena, com.games.herti.Ferramentas.TutorialPartidaView.Gesto.TOCAR);
+                break;
+            case AREA:
+                tutorialView.mostrarPasso(Textos.t(Textos.TUTORIAL_AREA_TITULO), Textos.t(Textos.TUTORIAL_AREA_TEXTO),
+                        cena, com.games.herti.Ferramentas.TutorialPartidaView.Gesto.SOLTAR_NO_CAMPO);
+                break;
+        }
+    }
+
+    /** Carta que o passo pede para jogar; "" nos passos sem carta. */
+    private String cartaDoPassoTutorial(PassoTutorial passo) {
+        if (passo == PassoTutorial.ALVO) return CARTA_TUTORIAL_ALVO;
+        if (passo == PassoTutorial.ESCUDO) return CARTA_TUTORIAL_ESCUDO;
+        if (passo == PassoTutorial.AREA) return CARTA_TUTORIAL_AREA;
+        return "";
+    }
+
+    private RectF rectCartaMaoTutorial(String nome) {
+        for (CartaBase carta : maoJogador) {
+            if (!nome.isEmpty() && nome.equals(carta.nome)) return rectNoPrincipal(carta.view(CartaBase.VIEW_CARTA));
+        }
+        return null;
+    }
+
+    private List<RectF> alvosDoPassoTutorial(PassoTutorial passo) {
+        List<RectF> alvos = new ArrayList<>();
+        CartaBase principal = inimigos.get(EncontroNivel.POSICAO_PRINCIPAL);
+        if (passo == PassoTutorial.MANA) {
+            if (orbeHudMana != null) alvos.add(rectNoPrincipal(orbeHudMana));
+            for (CartaBase carta : maoJogador) {
+                View custo = nomeCartaValido(carta.nome) ? carta.view(CartaBase.VIEW_MANA) : null;
+                if (custo != null && custo.isShown()) alvos.add(rectNoPrincipal(custo));
+            }
+        } else if (passo == PassoTutorial.ACOES) {
+            RectF r = rectNoPrincipal(principal.view(CartaBase.VIEW_CARTA));
+            View acao = com.games.herti.Ferramentas.AcaoBotChip.pilulaVisivel(principal);
+            if (acao != null) r.union(rectNoPrincipal(acao));
+            alvos.add(r);
+        } else if (passo == PassoTutorial.ALVO || passo == PassoTutorial.AREA) {
+            for (CartaBase inimigo : inimigos) {
+                if (!gameController.alvoValidoParaCarta(inimigo)) continue;
+                // O do meio primeiro: é para ele que o dedo de exemplo aponta.
+                alvos.add(inimigo == principal ? 0 : alvos.size(),
+                        rectNoPrincipal(inimigo.view(CartaBase.VIEW_CARTA)));
+            }
+        }
+        return alvos;
+    }
+
+    private boolean cartaLiberadaTutorial(int indiceMao) {
+        return !modoTutorial || (passoTutorial != null && indiceMao >= 0 && indiceMao < maoJogador.size()
+                && cartaDoPassoTutorial(passoTutorial).equals(maoJogador.get(indiceMao).nome));
+    }
+
+    /** O jogador fez o que o passo pedia: espera a mesa parar e mostra o próximo (ou o painel final). */
+    private void concluirPassoTutorial() {
+        if (!modoTutorial || passoTutorial == null) return;
+        PassoTutorial feito = passoTutorial;
+        boolean explicacao = feito == PassoTutorial.MANA || feito == PassoTutorial.ACOES;
+        passoTutorial = null;
+        tutorialView.esconder();
+        aoLiberarMesaTutorial(explicacao ? 0L : ATRASO_PROXIMO_PASSO_MS, () -> {
+            if (feito == PassoTutorial.AREA) {
+                tutorialView.mostrarFim(Textos.t(Textos.TUTORIAL_FIM_TITULO), Textos.t(Textos.TUTORIAL_FIM_TEXTO),
+                        Textos.t(Textos.GERAL_CONTINUAR), this::concluirTutorial);
+            } else {
+                mostrarPassoTutorial(PassoTutorial.values()[feito.ordinal() + 1]);
+            }
+        });
+    }
+
+    /** Fim ou "Pular": não aparece mais sozinho e segue para a partida que o jogador pediu. */
+    private void concluirTutorial() {
+        SharedPrefUtil.saveBoolean(this, SharedPrefUtil.PREF_TUTORIAL_FEITO, true);
+        Sons.tocar(Sons.CLIQUE);
+        if (getIntent().getBooleanExtra(EXTRA_TUTORIAL_AVULSO, false)) {
+            finish();
+            return;
+        }
+        com.games.herti.Ferramentas.PortalTransicao.abrir(findViewById(android.R.id.content), () -> {
+            if (isFinishing()) return;
+            Intent partida = new Intent(getIntent());
+            partida.removeExtra(EXTRA_TUTORIAL);
+            partida.putExtra(com.games.herti.Ferramentas.PortalTransicao.EXTRA_PORTAL, true);
+            // O menu recebe o resultado da partida, como se ela tivesse sido aberta por ele.
+            partida.addFlags(Intent.FLAG_ACTIVITY_FORWARD_RESULT);
+            startActivity(partida);
+            finish();
+            overridePendingTransition(0, 0);
+        });
+    }
+
     private View faixaResultado;
 
     /**
@@ -4638,7 +4854,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
 
                 // Carta chegando na mão, ou já indo para o descarte (o turno passou): não dá para pegar.
                 if (event.getActionMasked() == MotionEvent.ACTION_DOWN
-                        && (maoView.temEntradaCartaPendente()
+                        && (maoView.temEntradaCartaPendente() || !cartaLiberadaTutorial(indiceMao)
                         || (gameController != null && !gameController.vezDoJogador()))) {
                     toqueBloqueadoPorEntrada = true;
                     return true;
@@ -4691,7 +4907,9 @@ public class SalaNovoModoActivity extends AppCompatActivity {
                                 exibirCartaDetalhe(cartaAoIniciarToque);
                             }
                         };
-                        handlerLongClick.postDelayed(longClickRunnable, ViewConfiguration.getLongPressTimeout());
+                        if (!modoTutorial) {
+                            handlerLongClick.postDelayed(longClickRunnable, ViewConfiguration.getLongPressTimeout());
+                        }
                         modoMira = gameController != null
                                 && gameController.cartaExigeAlvo(getIndiceMaoAtual(cartaAoIniciarToque));
                         alvoMirado = null;
@@ -4789,6 +5007,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
                             }
                             if (cartaUsada) {
                                 animarCartaUsadaNoPonto(nomeCartaUsada, viewCarta.getX(), viewCarta.getY(), viewCarta.getRotation());
+                                concluirPassoTutorial();
                             } else {
                                 voltarCartaParaOrigem(viewCarta, origemX, origemY, origemRotacao, origemTranslationZ, true);
                                 ajustarLequeMao(true);
@@ -4816,6 +5035,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
 
                             if (cartaUsada) {
                                 animarCartaUsadaNoPonto(nomeCartaUsada, soltarX, soltarY, soltarRotacao);
+                                concluirPassoTutorial();
                             } else {
                                 voltarCartaParaOrigem(viewCarta, origemX, origemY, origemRotacao, origemTranslationZ, true);
                             }
