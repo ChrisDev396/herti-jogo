@@ -281,6 +281,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         esconderUiAbertura();
         animarAberturaMesa();
         if (modoTutorial) iniciarTutorial();
+        configurarBotaoVoltar();
         // Depois da distribuição inicial, as próximas entradas (novas waves) voltam ao ritmo normal.
         new Handler(Looper.getMainLooper()).postDelayed(
                 () -> SalaNovoModoCampoAnimador.atrasoAbertura = 0L, ATRASO_DISTRIBUICAO_PORTAL_MS + 200L);
@@ -1225,6 +1226,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
     private static final float DESISTIR_U = 12f;
     private ImageView btnDesistirPartida;
     private ConstraintLayout viewConfirmarDesistir;
+    private View viewEscolhaTalento;
 
     /** Bandeira branca no canto superior direito; abre a confirmação. */
     private void criarBotaoDesistir() {
@@ -1320,6 +1322,28 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         return ultimoCentroFaixaTurno;
     }
 
+    /** O voltar nunca sai direto da partida: fecha o que estiver aberto ou pede a confirmação. */
+    private void configurarBotaoVoltar() {
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (viewResultado.getVisibility() == View.VISIBLE) {
+                    btnContinuar.performClick();
+                } else if (viewConfirmarDesistir != null) {
+                    fecharConfirmacaoDesistir();
+                } else if (viewCartaDetalheBg.getVisibility() == View.VISIBLE) {
+                    viewCartaDetalheBg.setVisibility(View.GONE);
+                } else if (overlayPilha != null) {
+                    fecharPilhaPartida();
+                } else if (viewLojaPartida != null) {
+                    viewLojaPartida.performClick();   // mesmo que tocar fora do painel
+                } else {
+                    exibirConfirmacaoDesistir();
+                }
+            }
+        });
+    }
+
     private void exibirConfirmacaoDesistir() {
         if (gameController == null || gameController.isPartidaEncerrada() || viewConfirmarDesistir != null) {
             return;
@@ -1341,7 +1365,8 @@ public class SalaNovoModoActivity extends AppCompatActivity {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         paramsMensagem.topMargin = getDp(6);
         paramsMensagem.bottomMargin = getDp(16);
-        conteudo.addView(mensagem, paramsMensagem);
+        // No tutorial não há partida para perder: fica só a pergunta.
+        if (!modoTutorial) conteudo.addView(mensagem, paramsMensagem);
 
         TextView confirmar = new TextView(this);
         confirmar.setText(Textos.t(Textos.PARTIDA_DESISTIR_CONFIRMAR));
@@ -1362,7 +1387,8 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         overlay.addView(painel, getParamsPainelPartida());
         viewConfirmarDesistir = overlay;
         viewPrincipal.addView(overlay);
-        overlay.setTranslationZ(dpReal(62));   // cobre o próprio botão de desistir (61dp)
+        // Cobre o próprio botão de desistir (61dp) e a camada do tutorial (getDp(90)).
+        overlay.setTranslationZ(Math.max(dpReal(62), getDp(91)));
         overlay.bringToFront();
         overlay.setAlpha(0f);
         overlay.animate().alpha(1f).setDuration(160).start();
@@ -1379,6 +1405,11 @@ public class SalaNovoModoActivity extends AppCompatActivity {
 
     private void confirmarDesistir() {
         fecharConfirmacaoDesistir();
+        if (modoTutorial) {
+            // Sai sem resultado nem ouro; o tutorial continua pendente para a próxima vez.
+            finish();
+            return;
+        }
         if (btnDesistirPartida != null) btnDesistirPartida.setEnabled(false);
         if (gameController != null) {
             // Desistir ainda no primeiro turno não dá ouro (evita farmar moedas desistindo).
@@ -4234,6 +4265,8 @@ public class SalaNovoModoActivity extends AppCompatActivity {
     private void exibirEscolhaCartaTalento(String titulo, Baralho.TalentoDados talento,
                                            List<GameControllerNovo.CopiaCartaTalento> livres,
                                            Runnable aoConcluir) {
+        // Desistiu antes de o painel aparecer: ele não pode abrir junto com o resultado.
+        if (gameController == null || gameController.isPartidaEncerrada()) return;
         ConstraintLayout overlay = criarOverlayPainelPartida(v -> { });
         LinearLayout painel = PainelMenu.criar(this, titulo);
         LinearLayout conteudo = PainelMenu.conteudo(painel);
@@ -4294,6 +4327,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
                 Sons.tocar(Sons.CLIQUE);
                 gameController.aplicarTalentoNaCarta(copia.id, talento);
                 viewPrincipal.removeView(overlay);
+                viewEscolhaTalento = null;
                 trazerUiLojaPartidaParaFrente();
                 aoConcluir.run();
             });
@@ -4302,6 +4336,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         overlay.addView(painel, getParamsPainelPartida());
         // Acima da HUD (botão de passar turno, pilhas e orbes), como o overlay das pilhas.
         overlay.setTranslationZ(getDp(80));
+        viewEscolhaTalento = overlay;
         viewPrincipal.addView(overlay);
         overlay.bringToFront();
         Sons.tocar(Sons.CARTA_DETALHE);
@@ -4400,6 +4435,13 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         runOnUiThread(() -> {
             if (viewResultado.getVisibility() == View.VISIBLE) {
                 return;
+            }
+            // A partida acabou com a pergunta aberta: ela não pode ficar por cima do resultado.
+            fecharConfirmacaoDesistir();
+            // Desistiu durante a escolha de talento: o painel sai de trás do resultado.
+            if (viewEscolhaTalento != null) {
+                viewPrincipal.removeView(viewEscolhaTalento);
+                viewEscolhaTalento = null;
             }
             // Corta efeitos e música na hora e toca o resultado sem disputar volume.
             Sons.tocarFimDePartida(vitoria);
