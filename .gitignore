@@ -1,6 +1,7 @@
 # Só o Herti (Android) e o HertiIOS sobem; o resto da pasta fica no computador.
 /*
 !/.gitignore
+!/CLAUDE.md
 !/.github/
 !/Herti/
 !/HertiIOS/

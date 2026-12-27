@@ -4,9 +4,20 @@ Jogo de cartas Android (Java) em `Herti/`, com port iOS (SwiftUI) em `../HertiIO
 
 ## Geral
 - Responda em pt-BR.
-- Não há git. Antes de editar, copie os arquivos para `backups/<nome>_<data>/`.
+- No Mac, antes de editar, copie os arquivos para `backups/<nome>_<data>/` (essa pasta não vai para o GitHub; na nuvem, o histórico do git basta).
 - Nunca use imagem gerada por IA. Arte, ícones e animações são feitos por código (Canvas / vector XML).
 - Não use visual de pergaminho nem os assets legados (`pepel`, `carta_info` etc.).
+
+## Git: sempre commit e push (obrigatório, no Mac e no celular/nuvem)
+O projeto fica no repositório privado `ChrisDev396/herti-jogo`, com a raiz na pasta acima de `Herti/` (inclui `HertiIOS/`). O usuário edita pelo Mac e pelo celular, então os dois lados precisam estar sempre iguais.
+- Antes de editar: `git pull --ff-only`. Se houver mudança local pendente ou conflito, não descarte nada: avise o usuário.
+- Ao terminar cada pedido que mudou arquivos: rode os testes, faça o commit (mensagem curta em pt-BR) e o push, sem perguntar. Se os testes falharem, corrija antes; se não der, não envie para o `main` e avise.
+- No Mac, trabalhe e envie direto no `main`. Na nuvem, faça o mesmo se for permitido; se a sessão só puder enviar para o ramo dela, envie nele e avise que falta juntar no `main`.
+- Nunca use `push --force`, não apague ramos e não reescreva o histórico.
+- Nunca envie chaves de assinatura (`.jks`, `.keystore`), senhas nem código `TESTE_TEMP`.
+- Cada push gera um APK de teste no GitHub Actions, publicado em Releases > `apk-teste`. Mudança só em `.md` não gera APK.
+- Ao relatar, diga que foi enviado (ou por que não foi).
+- As regras de emulador e de estado do app, abaixo, só valem no Mac.
 
 ## Valores das cartas: `planilhas/status_cartas.txt` (obrigatório)
 - `planilhas/status_cartas.txt` é a fonte dos valores das cartas: mana, vida, dano, defesa, valor efeito e o crescimento por nível. Nos minions e subminions, "por nível" vale por fase. O usuário edita só esse arquivo.

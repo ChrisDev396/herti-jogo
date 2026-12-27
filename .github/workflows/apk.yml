@@ -4,6 +4,7 @@ name: APK de teste
 on:
   push:
     branches: ['**']
+    paths-ignore: ['**/*.md']
   workflow_dispatch:
 
 permissions:
