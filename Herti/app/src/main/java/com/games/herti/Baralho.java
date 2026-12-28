@@ -335,23 +335,23 @@ public class Baralho {
 //            new CartaDados("dalcur", 15, "heroi", 3, 3),
             // Minions: cada um tem atributos próprios. Os status escritos aqui são a BASE (nível da
             // fase 1); na fase N o minion soma (valor por nível × N) − valor por nível em dano, vida e
-            // defesa (.porNivel(dano, vida, defesa)). Rebalanceado em 20/12/2026 com simulação.
-            // Status na própria fase (vida / dano / defesa): 270/45/20, 445/56/35, 570/62/80,
-            // 700/73/55, 860/79/75, 1000/90/75. Minions 1 e 2 ganharam defesa em 20/12/2026
+            // defesa (.porNivel(dano, vida, defesa)). Valores do usuário (28/12/2026).
+            // Status na própria fase (vida / dano / defesa): 350/30/20, 500/45/35, 650/60/80,
+            // 800/75/55, 950/90/75, 1100/105/75. Minions 1 e 2 ganharam defesa em 20/12/2026
             // (antes 0: a ação de defesa sorteada não fazia nada).
             // Ações (20/12/2026): 2 por turno, sorteadas sem repetir de acoesMinion(...).
-            new CartaDados("minion1", 270, "unidade", 45, 0, 20, acoesMinion())
-                    .porNivel(11, 120, 10),
-            new CartaDados("minion2", 325, "unidade", 45, 0, 25, acoesMinion(HabilidadeUnidade.ARMADURA_FOGO))
-                    .porNivel(11, 120, 10).valorEfeito(15, 5),
-            new CartaDados("minion3", 330, "unidade", 40, 0, 60, acoesMinion(HabilidadeUnidade.POLUIR_DECK))
-                    .porNivel(11, 120, 10),
-            new CartaDados("minion4", 340, "unidade", 40, 0, 25, acoesMinion(HabilidadeUnidade.INVERTER_CURA))
-                    .porNivel(11, 120, 10),
-            new CartaDados("minion5", 380, "unidade", 35, 0, 35, acoesMinion(HabilidadeUnidade.CONGELAR_MAO))
-                    .porNivel(11, 120, 10),
-            new CartaDados("minion6", 400, "unidade", 35, 0, 25, acoesMinion(HabilidadeUnidade.TAXA_MANA))
-                    .porNivel(11, 120, 10),
+            new CartaDados("minion1", 350, "unidade", 30, 0, 20, acoesMinion())
+                    .porNivel(15, 150, 10),
+            new CartaDados("minion2", 350, "unidade", 30, 0, 25, acoesMinion(HabilidadeUnidade.ARMADURA_FOGO))
+                    .porNivel(15, 150, 10).valorEfeito(15, 5),
+            new CartaDados("minion3", 350, "unidade", 30, 0, 60, acoesMinion(HabilidadeUnidade.POLUIR_DECK))
+                    .porNivel(15, 150, 10),
+            new CartaDados("minion4", 350, "unidade", 30, 0, 25, acoesMinion(HabilidadeUnidade.INVERTER_CURA))
+                    .porNivel(15, 150, 10),
+            new CartaDados("minion5", 350, "unidade", 30, 0, 35, acoesMinion(HabilidadeUnidade.CONGELAR_MAO))
+                    .porNivel(15, 150, 10),
+            new CartaDados("minion6", 350, "unidade", 30, 0, 25, acoesMinion(HabilidadeUnidade.TAXA_MANA))
+                    .porNivel(15, 150, 10),
 
 //            new CartaDados("rangbane", 30, "chefe", 5, 0, 0, HabilidadeUnidade.MAGIA),
 //            new CartaDados("sentinela2", 30, "sentinela", 5, 0, 0, HabilidadeUnidade.MAGIA),

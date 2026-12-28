@@ -12,12 +12,21 @@ public class ProgressoXpTest {
 
     @Test
     public void xpAteNivelMaximo_somaOsNiveisQueFaltam() {
-        // 100 + 200 + 350 + 500
-        assertEquals(1150, Progresso.xpAteNivelMaximo(1));
-        assertEquals(1050, Progresso.xpAteNivelMaximo(2));
-        assertEquals(850, Progresso.xpAteNivelMaximo(3));
-        assertEquals(500, Progresso.xpAteNivelMaximo(4));
+        // 100 + 200 + 350 + 500 + 700
+        assertEquals(6, Progresso.NIVEL_MAXIMO);
+        assertEquals(1850, Progresso.xpAteNivelMaximo(1));
+        assertEquals(1750, Progresso.xpAteNivelMaximo(2));
+        assertEquals(1550, Progresso.xpAteNivelMaximo(3));
+        assertEquals(1200, Progresso.xpAteNivelMaximo(4));
+        assertEquals(700, Progresso.xpAteNivelMaximo(5));
         assertEquals(0, Progresso.xpAteNivelMaximo(Progresso.NIVEL_MAXIMO));
+    }
+
+    /** Cada nível antes do máximo precisa ter XP e custo em ouro definidos. */
+    @Test
+    public void xpECustoCobremTodosOsNiveis() {
+        assertEquals(Progresso.NIVEL_MAXIMO - 1, Progresso.XP_PARA_PROXIMO_NIVEL.length);
+        assertEquals(Progresso.NIVEL_MAXIMO - 1, Progresso.CUSTO_EVOLUIR.length);
     }
 
     @Test
@@ -28,18 +37,19 @@ public class ProgressoXpTest {
 
     @Test
     public void acumularXp_paraNoNecessarioParaONivelMaximo() {
-        assertEquals(1150, Progresso.acumularXp(1, 1000, 500));
-        assertEquals(500, Progresso.acumularXp(4, 450, 200));
+        assertEquals(1850, Progresso.acumularXp(1, 1500, 500));
+        assertEquals(700, Progresso.acumularXp(5, 650, 200));
     }
 
     @Test
     public void sobraAoEvoluir_levaOExcedenteParaOProximoNivel() {
         assertEquals(40, Progresso.sobraAoEvoluir(1, 140));
         assertEquals(0, Progresso.sobraAoEvoluir(1, 100));
-        // Pacote grande: 1150 acumulado no nível 1 → sobra 1050 no nível 2, 850 no 3, 500 no 4.
-        assertEquals(1050, Progresso.sobraAoEvoluir(1, 1150));
-        assertEquals(850, Progresso.sobraAoEvoluir(2, 1050));
-        assertEquals(500, Progresso.sobraAoEvoluir(3, 850));
+        // Pacote grande: 1850 acumulado no nível 1 → sobra 1750 no nível 2, 1550 no 3, 1200 no 4, 700 no 5.
+        assertEquals(1750, Progresso.sobraAoEvoluir(1, 1850));
+        assertEquals(1550, Progresso.sobraAoEvoluir(2, 1750));
+        assertEquals(1200, Progresso.sobraAoEvoluir(3, 1550));
+        assertEquals(700, Progresso.sobraAoEvoluir(4, 1200));
     }
 
     @Test

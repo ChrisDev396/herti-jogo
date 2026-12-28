@@ -32,9 +32,9 @@ public final class Progresso {
      */
     public static final boolean NIVEIS_ATIVOS = true;
 
-    public static final int NIVEL_MAXIMO = 5;
+    public static final int NIVEL_MAXIMO = 6;
     /** XP para sair do nível N (índice N-1) para o N+1. */
-    public static final int[] XP_PARA_PROXIMO_NIVEL = {100, 200, 350, 500};
+    public static final int[] XP_PARA_PROXIMO_NIVEL = {100, 200, 350, 500, 700};
     /** XP dado pelo botão "+50 XP" do detalhe da carta. */
     public static final int XP_POR_COMPRA = 50;
     public static final int OURO_VITORIA = 50;
@@ -398,7 +398,7 @@ public final class Progresso {
     }
 
     /** Ouro para evoluir do nível N para o N+1 (índice N-1). */
-    public static final int[] CUSTO_EVOLUIR = {50, 100, 150, 200};
+    public static final int[] CUSTO_EVOLUIR = {50, 100, 150, 200, 250};
 
     public static int getCustoEvoluir(String nomeCarta) {
         int nivel = getNivel(nomeCarta);
