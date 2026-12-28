@@ -71,11 +71,13 @@ public class ProgressoXpTest {
             assertTrue(carta.nome, carta.nome.startsWith("carta_"));
         }
         for (String antigo : new String[]{"clava", "fantasma", "machado", "bola_fogo", "baunica_b", "souzar_a",
-                "cetro_vampirico", "gume_do_trovao", "magia3", "pocao", "anel", "veneno", "mana"}) {
+                "cetro_vampirico", "gume_do_trovao", "magia3", "pocao", "anel", "veneno"}) {
             assertEquals("carta_" + antigo, Progresso.nomeAtualCarta(antigo));
             assertEquals("carta_" + antigo, Baralho.buscarPorNome("carta_" + antigo).nome);
         }
         // Reforço está desativado (27/12/2026), mas o progresso salvo continua sendo convertido.
         assertEquals("carta_reforco", Progresso.nomeAtualCarta("reforco"));
+        // Mana Pura também (desativada em 28/12/2026).
+        assertEquals("carta_mana", Progresso.nomeAtualCarta("mana"));
     }
 }

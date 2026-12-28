@@ -84,7 +84,7 @@ public final class ModoSobrevivencia {
 
     /**
      * Sorteia as cartas do drop entre as cartas do deck do jogador (podem repetir cartas do deck)
-     * e as cartas exclusivas de drop ({@link Baralho#SO_DROP_SOBREVIVENCIA}: Mana e Reforço).
+     * e as cartas exclusivas de drop ({@link Baralho#SO_DROP_SOBREVIVENCIA}, hoje nenhuma).
      */
     /** Talentos ainda sem efeito implementado na partida: não caem no drop. */
     private static final List<String> TALENTOS_SEM_EFEITO = java.util.Arrays.asList("talento2");

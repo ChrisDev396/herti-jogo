@@ -343,7 +343,7 @@ public class Baralho {
             new CartaDados("minion1", 350, "unidade", 30, 0, 20, acoesMinion())
                     .porNivel(15, 150, 10),
             new CartaDados("minion2", 350, "unidade", 30, 0, 25, acoesMinion(HabilidadeUnidade.ARMADURA_FOGO))
-                    .porNivel(15, 150, 10).valorEfeito(15, 5),
+                    .porNivel(15, 150, 10).valorEfeito(5, 5),
             new CartaDados("minion3", 350, "unidade", 30, 0, 60, acoesMinion(HabilidadeUnidade.POLUIR_DECK))
                     .porNivel(15, 150, 10),
             new CartaDados("minion4", 350, "unidade", 30, 0, 25, acoesMinion(HabilidadeUnidade.INVERTER_CURA))
@@ -373,22 +373,23 @@ public class Baralho {
 //            new CartaDados("carta_sedenta", 8, "arma", 3, 1),
             // Balanceamento (20/12/2026): o crescimento por nível das cartas caiu (+10 → +5 nas de
             // 1 de mana, +3 nas de vários golpes) e a defesa do Anel e do Veneno passou a crescer.
-            new CartaDados("carta_clava", 70, "arma", 30, 1).porNivelCarta(5),
+            new CartaDados("carta_clava", 0, "arma", 30, 1).porNivelCarta(5),
             // Foice Sombria: mira com flecha num inimigo; dano ignora a defesa.
             // Foice Sombria (kit) desativada: fora da coleção e dos decks.
 //            new CartaDados(CARTA_FOICE, 7, "arma", 3, 1).porNivelCarta(1),
             // Fantasma: X em cada unidade de uma fileira inimiga aleatória.
-            new CartaDados("carta_fantasma", 60, "arma", 30, 1).porNivelCarta(5),
-            new CartaDados("carta_machado", 90, "arma", 20, 2).porNivelCarta(5),
-            new CartaDados("carta_anel", 70, "arma", 0, 2, 50).defesaPorNivelCarta(10),
-            new CartaDados("carta_pocao", 70, "arma", 20, 1).porNivelCarta(5),
+            new CartaDados("carta_fantasma", 0, "arma", 30, 1).porNivelCarta(5),
+            new CartaDados("carta_machado", 0, "arma", 20, 2).porNivelCarta(5),
+            new CartaDados("carta_anel", 0, "arma", 0, 2, 50).defesaPorNivelCarta(10),
+            new CartaDados("carta_pocao", 0, "arma", 20, 1).porNivelCarta(5),
 //            new CartaDados("sentinela", 8, "arma", 4, 2),
-            new CartaDados("carta_veneno", 40, "arma", 0, 1, 20).defesaPorNivelCarta(5),
-            new CartaDados("carta_mana", 70, "arma", 2, 1).usosPorNivel(1),
+            new CartaDados("carta_veneno", 0, "arma", 0, 1, 20).defesaPorNivelCarta(5),
+            // Mana Pura (só drop da Sobrevivência): desativada em 28/12/2026, fora do jogo.
+//            new CartaDados("carta_mana", 0, "arma", 2, 1).usosPorNivel(1),
             // Bola de fogo: mira com flecha num inimigo e causa dano só nele.
-            new CartaDados(CARTA_BOLA_FOGO, 70, "arma", 60, 2).porNivelCarta(10),
+            new CartaDados(CARTA_BOLA_FOGO, 0, "arma", 40, 2).porNivelCarta(10),
             // Espíritos (antiga habilidade da Baunica): 5 espíritos em alvos aleatórios.
-            new CartaDados("carta_baunica_b", 80, "arma", 10, 1).porNivelCarta(3),
+            new CartaDados("carta_baunica_b", 0, "arma", 10, 1).porNivelCarta(3),
             // Antigas habilidades de heróis, agora cartas comuns da coleção.
             // Desativada (14/12/2026): fora da coleção e dos decks.
 //            new CartaDados("veigar_a", 80, "arma", 20, 1).porNivelCarta(10),   // +20 no efeito das cartas da mão
@@ -403,12 +404,12 @@ public class Baralho {
             // Desativadas da coleção (14/12/2026); os dados seguem em especiaisPartida para o bot do Duelo.
 //            new CartaDados("magia1", 0, "arma", 20, 1),      // Espírito do Bosque: X de dano no minion e cura X
 //            new CartaDados("magia2", 0, "arma", 30, 2),      // Sombra da Mata: 2 golpes de X (minion, depois o inimigo mais fraco)
-            new CartaDados("carta_magia3", 0, "arma", 60, 3),      // Vórtice (alvo): X só no alvo e remove as ações dele
+            new CartaDados("carta_magia3", 0, "arma", 40, 3),      // Vórtice (alvo): X só no alvo e remove as ações dele
             // Antigas habilidades do Souzar, agora cartas comuns da coleção.
             // Martelo (27/12/2026): X só no alvo e remove o ataque dele no turno.
-            new CartaDados(CARTA_MARTELO, 80, "arma", 15, 1).porNivelCarta(5),
-            // Cetro Vampírico (23/12/2026): 5 de dano em cada inimigo e cura o que entrou na vida deles.
-            new CartaDados(CARTA_CETRO_VAMPIRICO, 80, "arma", 5, 1).porNivelCarta(5),
+            new CartaDados(CARTA_MARTELO, 0, "arma", 20, 1).porNivelCarta(5),
+            // Cetro Vampírico (23/12/2026): X de dano em cada inimigo e cura o que entrou na vida deles.
+            new CartaDados(CARTA_CETRO_VAMPIRICO, 0, "arma", 10, 1).porNivelCarta(5),
             // Desativada (14/12/2026): fora da coleção e dos decks.
 //            new CartaDados("souzar_b", 60, "arma", 150, 3).porNivelCarta(10),  // 150 de dano numa fileira aleatória
             // Livro Arcano: mira num inimigo; remove a ação atual dele e causa X de dano.
@@ -423,7 +424,7 @@ public class Baralho {
 //            new CartaDados(CARTA_LUZ, 70, "arma", 0, 1),
             // Gume do Trovão (27/12/2026): X × cartas inimigas em campo, em cada uma delas.
             // Reativada em 23/12/2026.
-            new CartaDados(CARTA_GUME_DO_TROVAO, 70, "arma", 40, 2).porNivelCarta(10),
+            new CartaDados(CARTA_GUME_DO_TROVAO, 0, "arma", 30, 2).porNivelCarta(5),
             // Lua (24/12/2026): mira; X de dano para cada mana que o jogador tem (antes de pagar a carta).
             // Desativada (27/12/2026): fora da coleção e dos decks.
 //            new CartaDados(CARTA_LUA, 70, "arma", 15, 1).porNivelCarta(3),
@@ -441,22 +442,22 @@ public class Baralho {
     };
 
     public static CartaDados[] especiaisPartida = {
-            // Subminions: só habilidades genéricas. Como nos minions, os status são a BASE (fase 1,
-            // orçamento 205) e cada fase soma (valor por nível × fase) − valor por nível.
-            // Status na própria fase (vida / dano / defesa): 70/15/0, 115/16/0, 140/19/33,
-            // 150/30/27, 170/32/36, 200/35/38.
-            new CartaDados("subminion1", 70, "unidade", 15, 0, 0,        // 205: 70 + 3×45
-                    HabilidadeUnidade.ATAQUE).porNivel(4, 20, 0),
-            new CartaDados("subminion2", 95, "unidade", 12, 0, 0,        // 203: 95 + 3×36
-                    HabilidadeUnidade.ATAQUE).porNivel(4, 20, 0),
-            new CartaDados("subminion3", 100, "unidade", 11, 0, 25,      // 205,8: 100 + 3×(33+37,5)/2
-                    HabilidadeUnidade.ATAQUE, HabilidadeUnidade.DEFESA).porNivel(4, 20, 4),
-            new CartaDados("subminion4", 90, "unidade", 18, 0, 15,       // 204,8: 90 + 3×(54+22,5)/2
-                    HabilidadeUnidade.ATAQUE, HabilidadeUnidade.DEFESA).porNivel(4, 20, 4),
-            new CartaDados("subminion5", 90, "unidade", 16, 0, 20,       // 207: 90 + 3×(48+30)/2
-                    HabilidadeUnidade.ATAQUE, HabilidadeUnidade.DEFESA).porNivel(4, 20, 4),
-            new CartaDados("subminion6", 100, "unidade", 15, 0, 18,      // 208: 100 + 3×(45+27)/2
-                    HabilidadeUnidade.ATAQUE, HabilidadeUnidade.DEFESA).porNivel(4, 20, 4),
+            // Subminions: só habilidades genéricas. Como nos minions, os status são a BASE (fase 1) e
+            // cada fase soma (valor por nível × fase) − valor por nível. Valores do usuário (28/12/2026).
+            // Status na própria fase (vida / dano / defesa): 100/15/30, 120/20/35, 140/25/40,
+            // 160/30/45, 180/35/50, 200/40/55.
+            new CartaDados("subminion1", 100, "unidade", 15, 0, 30,
+                    HabilidadeUnidade.ATAQUE, HabilidadeUnidade.DEFESA).porNivel(5, 20, 5),
+            new CartaDados("subminion2", 100, "unidade", 15, 0, 30,
+                    HabilidadeUnidade.ATAQUE, HabilidadeUnidade.DEFESA).porNivel(5, 20, 5),
+            new CartaDados("subminion3", 100, "unidade", 15, 0, 30,
+                    HabilidadeUnidade.ATAQUE, HabilidadeUnidade.DEFESA).porNivel(5, 20, 5),
+            new CartaDados("subminion4", 100, "unidade", 15, 0, 30,
+                    HabilidadeUnidade.ATAQUE, HabilidadeUnidade.DEFESA).porNivel(5, 20, 5),
+            new CartaDados("subminion5", 100, "unidade", 15, 0, 30,
+                    HabilidadeUnidade.ATAQUE, HabilidadeUnidade.DEFESA).porNivel(5, 20, 5),
+            new CartaDados("subminion6", 100, "unidade", 15, 0, 30,
+                    HabilidadeUnidade.ATAQUE, HabilidadeUnidade.DEFESA).porNivel(5, 20, 5),
             new CartaDados("pocao_bot", 10, "consumivel", 0, 1),
             // Espírito do Bosque e Sombra da Mata: fora da coleção do jogador (desativadas em
             // 14/12/2026), mas continuam como magias do bot no Duelo.
@@ -569,8 +570,9 @@ public class Baralho {
 
     /**
      * Cartas que não ficam na coleção nem no deck: só aparecem como drop do modo Sobrevivência.
+     * Vazia desde 28/12/2026 (a Mana Pura era a última e foi desativada).
      */
-    public static final List<String> SO_DROP_SOBREVIVENCIA = Arrays.asList("carta_mana");
+    public static final List<String> SO_DROP_SOBREVIVENCIA = Collections.emptyList();
 
     public static boolean isSoDropSobrevivencia(String nome) {
         return nome != null && SO_DROP_SOBREVIVENCIA.contains(nome.trim().toLowerCase(Locale.ROOT));

@@ -51,8 +51,9 @@ public final class BalanceamentoJogo {
     // minion6 com facilidade. Agora a vida cresce bem mais por fase que o dano das cartas por nível.
     public static final int ORCAMENTO_MINION_FASE_1 = 620;
     public static final int ORCAMENTO_MINION_POR_FASE = 150;
-    public static final int ORCAMENTO_SUBMINION_FASE_1 = 205;
+    public static final int ORCAMENTO_SUBMINION_FASE_1 = 235;
     public static final int ORCAMENTO_SUBMINION_POR_FASE = 30;
+    // 28/12/2026: subminion 205 → 235 (100 de vida, 15 de dano e 30 de defesa, valores do usuário).
     // 20/12/2026: base 520/160 → 620/205 (inimigos batiam pouco: nível 1 vencia a fase 6).
     // A progressão entre fases passou a vir dos valores por nível de cada unidade;
     // os orçamentos "por fase" acima ficam só como referência (orcamentoMinion/orcamentoSubminion).
