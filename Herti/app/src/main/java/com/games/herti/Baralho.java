@@ -336,22 +336,22 @@ public class Baralho {
             // Minions: cada um tem atributos próprios. Os status escritos aqui são a BASE (nível da
             // fase 1); na fase N o minion soma (valor por nível × N) − valor por nível em dano, vida e
             // defesa (.porNivel(dano, vida, defesa)). Valores do usuário (28/12/2026).
-            // Status na própria fase (vida / dano / defesa): 500/50/50, 650/65/60, 800/80/70,
-            // 950/95/80, 1100/110/90, 1250/125/100. Minions 1 e 2 ganharam defesa em 20/12/2026
+            // Status na própria fase (vida / dano / defesa): 500/50/50, 700/70/60, 900/90/70,
+            // 1100/110/80, 1300/130/90, 1500/150/100. Minions 1 e 2 ganharam defesa em 20/12/2026
             // (antes 0: a ação de defesa sorteada não fazia nada).
             // Ações (20/12/2026): 2 por turno, sorteadas sem repetir de acoesMinion(...).
             new CartaDados("minion1", 500, "unidade", 50, 0, 50, acoesMinion())
-                    .porNivel(15, 150, 10),
+                    .porNivel(20, 200, 10),
             new CartaDados("minion2", 500, "unidade", 50, 0, 50, acoesMinion(HabilidadeUnidade.ARMADURA_FOGO))
-                    .porNivel(15, 150, 10).valorEfeito(5, 5),
+                    .porNivel(20, 200, 10).valorEfeito(5, 5),
             new CartaDados("minion3", 500, "unidade", 50, 0, 50, acoesMinion(HabilidadeUnidade.POLUIR_DECK))
-                    .porNivel(15, 150, 10),
+                    .porNivel(20, 200, 10),
             new CartaDados("minion4", 500, "unidade", 50, 0, 50, acoesMinion(HabilidadeUnidade.INVERTER_CURA))
-                    .porNivel(15, 150, 10),
+                    .porNivel(20, 200, 10),
             new CartaDados("minion5", 500, "unidade", 50, 0, 50, acoesMinion(HabilidadeUnidade.CONGELAR_MAO))
-                    .porNivel(15, 150, 10),
+                    .porNivel(20, 200, 10),
             new CartaDados("minion6", 500, "unidade", 50, 0, 50, acoesMinion(HabilidadeUnidade.TAXA_MANA))
-                    .porNivel(15, 150, 10),
+                    .porNivel(20, 200, 10),
 
 //            new CartaDados("rangbane", 30, "chefe", 5, 0, 0, HabilidadeUnidade.MAGIA),
 //            new CartaDados("sentinela2", 30, "sentinela", 5, 0, 0, HabilidadeUnidade.MAGIA),
