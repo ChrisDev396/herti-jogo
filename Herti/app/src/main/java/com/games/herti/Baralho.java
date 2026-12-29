@@ -337,10 +337,11 @@ public class Baralho {
             // fase 1); na fase N o minion soma (valor por nível × N) − valor por nível em dano, vida e
             // defesa (.porNivel(dano, vida, defesa)). Valores do usuário (28/12/2026).
             // Status na própria fase (vida / dano / defesa): 500/50/50, 700/70/60, 900/90/70,
-            // 1100/110/80, 1300/130/90, 1500/150/100. Minions 1 e 2 ganharam defesa em 20/12/2026
+            // 1100/110/80, 1300/130/90, 1500/150/100. O minion 1 tem
+            // 10 de vida base (29/12/2026), os outros 500. Minions 1 e 2 ganharam defesa em 20/12/2026
             // (antes 0: a ação de defesa sorteada não fazia nada).
             // Ações (20/12/2026): 2 por turno, sorteadas sem repetir de acoesMinion(...).
-            new CartaDados("minion1", 500, "unidade", 50, 0, 50, acoesMinion())
+            new CartaDados("minion1", 10, "unidade", 50, 0, 50, acoesMinion())
                     .porNivel(20, 200, 10),
             new CartaDados("minion2", 500, "unidade", 50, 0, 50, acoesMinion(HabilidadeUnidade.ARMADURA_FOGO))
                     .porNivel(20, 200, 10).valorEfeito(5, 5),
