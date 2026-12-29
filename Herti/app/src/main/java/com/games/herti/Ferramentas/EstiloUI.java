@@ -28,6 +28,13 @@ public final class EstiloUI {
     public static final int BOTAO_QUADRADO = 3;
     public static final String[] NOMES_BOTAO = {"Cristal", "Arredondado", "Pílula", "Quadrado"};
 
+    // Mostrador de moedas da barra do topo (só no Arcano azul).
+    public static final int MOEDAS_CRISTAL = 0;
+    public static final int MOEDAS_EMBUTIDO = 1;
+    public static final int MOEDAS_SALTADO = 2;
+    public static final int MOEDAS_PLACA = 3;
+    public static final String[] NOMES_MOEDAS = {"Cristal", "Embutido", "Moeda saltada", "Placa azul"};
+
     /** Código de operadora que não existe: nunca coincide com o de um chip de verdade. */
     private static final int MCC = 901;
 
@@ -44,8 +51,19 @@ public final class EstiloUI {
     }
 
     public static int formatoEscolhido(Context context) {
-        int formato = SharedPrefUtil.loadInt(context, SharedPrefUtil.PREF_FORMATO_BOTAO, BOTAO_CRISTAL);
-        return formato >= 0 && formato < NOMES_BOTAO.length ? formato : BOTAO_CRISTAL;
+        int formato = SharedPrefUtil.loadInt(context, SharedPrefUtil.PREF_FORMATO_BOTAO, BOTAO_ARREDONDADO);
+        return formato >= 0 && formato < NOMES_BOTAO.length ? formato : BOTAO_ARREDONDADO;
+    }
+
+    public static int moedasEscolhidas(Context context) {
+        int moedas = SharedPrefUtil.loadInt(context, SharedPrefUtil.PREF_FORMATO_MOEDAS, MOEDAS_CRISTAL);
+        return moedas >= 0 && moedas < NOMES_MOEDAS.length ? moedas : MOEDAS_CRISTAL;
+    }
+
+    /** Como o formato dos botões: escolher um já liga o Arcano azul. */
+    public static void escolherMoedas(Context context, int moedas) {
+        SharedPrefUtil.saveInt(context, SharedPrefUtil.PREF_FORMATO_MOEDAS, moedas);
+        escolher(context, ARCANO_AZUL);
     }
 
     /** Os formatos são do Arcano azul: escolher um já liga esse estilo. */
@@ -60,15 +78,15 @@ public final class EstiloUI {
     }
 
     public static Context contexto(Context base, int estilo) {
-        return contexto(base, estilo, formatoEscolhido(base));
+        return contexto(base, estilo, formatoEscolhido(base), moedasEscolhidas(base));
     }
 
-    public static Context contexto(Context base, int estilo, int formato) {
+    public static Context contexto(Context base, int estilo, int formato, int moedas) {
         if (estilo == ATUAL) return base;
         Configuration config = new Configuration(base.getResources().getConfiguration());
         config.mcc = MCC;
-        // Estilo na unidade e formato do botão na dezena (o Arcano azul não tem pasta mnc própria).
-        config.mnc = estilo == ARCANO_AZUL ? estilo + 10 * formato : estilo;
+        // Estilo na unidade, botão na dezena e moedas na centena (o Arcano azul não tem pasta mnc própria).
+        config.mnc = estilo == ARCANO_AZUL ? estilo + 10 * formato + 100 * moedas : estilo;
         return base.createConfigurationContext(config);
     }
 
@@ -82,7 +100,16 @@ public final class EstiloUI {
     }
 
     static int formatoDe(Configuration config) {
-        return config.mcc == MCC ? config.mnc / 10 : BOTAO_CRISTAL;
+        return config.mcc == MCC ? config.mnc / 10 % 10 : BOTAO_CRISTAL;
+    }
+
+    /** Mostrador de moedas em uso neste contexto. */
+    public static int moedasDe(Context context) {
+        return moedasDe(context.getResources().getConfiguration());
+    }
+
+    static int moedasDe(Configuration config) {
+        return config.mcc == MCC ? config.mnc / 100 : MOEDAS_CRISTAL;
     }
 
     /** Mesma cor com outra opacidade. */

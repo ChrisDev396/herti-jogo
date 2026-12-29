@@ -52,6 +52,8 @@ public class EstiloDrawable extends Drawable {
     private boolean azul;
     /** Formato do botão (EstiloUI.BOTAO_*). */
     private int formato;
+    /** Mostrador de moedas (EstiloUI.MOEDAS_*). */
+    private int moedas;
     private float d = 1f;
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -80,6 +82,7 @@ public class EstiloDrawable extends Drawable {
         if (valor != null) peca = valor;
         definirEstilo(EstiloUI.de(res.getConfiguration()));
         formato = EstiloUI.formatoDe(res.getConfiguration());
+        moedas = EstiloUI.moedasDe(res.getConfiguration());
         d = res.getDisplayMetrics().density;
     }
 
@@ -176,6 +179,7 @@ public class EstiloDrawable extends Drawable {
                 outline.setRoundRect(b, raioBotao(b.height()));
                 break;
             case "capsula":
+            case "moedas":
                 outline.setRoundRect(b, b.height() * 0.35f);
                 break;
             default:
@@ -207,6 +211,7 @@ public class EstiloDrawable extends Drawable {
             case "medalha": medalha(c, true, false); break;
             case "medalha_ativa": medalha(c, true, true); break;
             case "capsula": capsula(c); break;
+            case "moedas": moedas(c); break;
             case "nav_topo": faixa(c, false); break;
             case "nav_base": faixa(c, true); break;
             case "fundo": fundo(c); break;
@@ -602,6 +607,43 @@ public class EstiloDrawable extends Drawable {
             cheio(c, forma, 0xFF2F7F4C, 0xFF144329, t, b);
             traco(c, forma, 1.6f * d, 0xFFEBD08A, 0xFF7D5B22, t, b);
         }
+    }
+
+    /** Mostrador de moedas da barra do topo. No Arcano azul há opções lisas, com os cantos do botão. */
+    private void moedas(Canvas c) {
+        if (!azul || moedas == EstiloUI.MOEDAS_CRISTAL) {
+            capsula(c);
+            return;
+        }
+        float l = r.left, t = r.top, rr = r.right, b = r.bottom, h = altura();
+        if (moedas == EstiloUI.MOEDAS_PLACA) {
+            // Placa em relevo, como o botão arredondado, em azul.
+            float raio = h * 0.27f;
+            redondo(forma, l, t, rr, b, raio);
+            cor(c, forma, 0xFF12263B);
+            b -= h * 0.07f;
+            redondo(forma, l, t, rr, b, raio);
+            cheio(c, forma, 0xFF5A90C4, 0xFF2B527C, t, b);
+            int s = c.save();
+            c.clipPath(forma);
+            linhaFade(c, l, t, rr, t + h * 0.46f, 0x33FFFFFF, 0x0AFFFFFF, false);
+            reflexos(c, l + (rr - l) * 0.45f, t, b, h);
+            c.restoreToCount(s);
+            return;
+        }
+        // Encaixe escuro afundado na barra; na moeda saltada ele é mais baixo e começa atrás dela.
+        boolean saltado = moedas == EstiloUI.MOEDAS_SALTADO;
+        float folga = h * (saltado ? 0.16f : 0.06f);
+        t += folga;
+        b -= folga;
+        if (saltado) l += h * 0.4f;
+        redondo(forma, l, t, rr, b, (b - t) * (saltado ? 0.32f : 0.29f));
+        cheio(c, forma, 0xFF081019, 0xFF15273A, t, b);
+        int s = c.save();
+        c.clipPath(forma);
+        linhaFade(c, l, t, rr, t + h * 0.22f, 0x80000000, 0, false);
+        c.restoreToCount(s);
+        traco(c, forma, d, 0x40000000, 0x4D9CC8EE, t, b);
     }
 
     /** Cápsula das moedas e do botão de XP. */

@@ -85,6 +85,7 @@ public class MenuActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         com.games.herti.Ferramentas.Progresso.iniciar(this);
         setContentView(R.layout.activity_menu);
+        ajustarMostradorMoedas(findViewById(R.id.viewOuroNavbar), EstiloUI.moedasDe(this));
 
         Window window = getWindow();
         window.getDecorView().setBackgroundColor(getColor(R.color.black));
@@ -1027,6 +1028,14 @@ public class MenuActivity extends AppCompatActivity {
                         abrirPickerBotao();
                     }));
             lista.addView(criarLinhaOpcao(
+                    "🪙", null, "Moedas",
+                    EstiloUI.de(this) == EstiloUI.ARCANO_AZUL
+                            ? EstiloUI.NOMES_MOEDAS[EstiloUI.moedasDe(this)] : "Arcano azul", false,
+                    v -> {
+                        dialog.dismiss();
+                        abrirPickerMoedas();
+                    }));
+            lista.addView(criarLinhaOpcao(
                     "🛠", null, Textos.t(Textos.CONFIG_DEV), null, false,
                     v -> {
                         dialog.dismiss();
@@ -1065,7 +1074,7 @@ public class MenuActivity extends AppCompatActivity {
         for (int formato = 0; formato < EstiloUI.NOMES_BOTAO.length; formato++) {
             int opcao = formato;
             android.content.Context contexto = EstiloUI.contexto(
-                    getApplicationContext(), EstiloUI.ARCANO_AZUL, opcao);
+                    getApplicationContext(), EstiloUI.ARCANO_AZUL, opcao, EstiloUI.MOEDAS_CRISTAL);
             lista.addView(criarAmostraEstilo(contexto, EstiloUI.NOMES_BOTAO[opcao], opcao == atual, v -> {
                 dialog.dismiss();
                 if (opcao == atual) return;
@@ -1076,8 +1085,88 @@ public class MenuActivity extends AppCompatActivity {
         dialog.show();
     }
 
+    /** Escolha do mostrador de moedas do Arcano azul (teste); escolher um já liga o Arcano azul. */
+    private void abrirPickerMoedas() {
+        LinearLayout lista = new LinearLayout(this);
+        lista.setOrientation(LinearLayout.VERTICAL);
+        Dialog dialog = criarDialogPainel("Moedas", lista);
+        int atual = EstiloUI.de(this) == EstiloUI.ARCANO_AZUL ? EstiloUI.moedasDe(this) : -1;
+        for (int moedas = 0; moedas < EstiloUI.NOMES_MOEDAS.length; moedas++) {
+            int opcao = moedas;
+            android.content.Context contexto = EstiloUI.contexto(getApplicationContext(),
+                    EstiloUI.ARCANO_AZUL, EstiloUI.formatoEscolhido(this), opcao);
+            String titulo = EstiloUI.NOMES_MOEDAS[opcao] + (opcao == atual ? "\nEm uso" : "");
+            lista.addView(criarAmostra(contexto, titulo, opcao == atual, criarAmostraMoedas(contexto, opcao), v -> {
+                dialog.dismiss();
+                if (opcao == atual) return;
+                EstiloUI.escolherMoedas(getApplicationContext(), opcao);
+                recreate();
+            }));
+        }
+        dialog.show();
+    }
+
+    /** Cópia do mostrador da barra do topo, com o saldo de agora. */
+    private View criarAmostraMoedas(android.content.Context contexto, int moedas) {
+        LinearLayout mostrador = new LinearLayout(this);
+        mostrador.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        mostrador.setBackground(contexto.getDrawable(R.drawable.bg_ouro_navbar));
+        mostrador.setPadding(getDp(6), 0, getDp(16), 0);
+        ImageView moeda = new ImageView(this);
+        moeda.setImageResource(R.drawable.ic_nav_moeda);
+        mostrador.addView(moeda, new LinearLayout.LayoutParams(getDp(36), getDp(36)));
+        TextView valor = new TextView(this);
+        valor.setText(txtOuroNavbar.getText());
+        valor.setGravity(android.view.Gravity.END);
+        valor.setIncludeFontPadding(false);
+        valor.setTextColor(contexto.getColor(R.color.menu_creme));
+        valor.setTypeface(ResourcesCompat.getFont(this, R.font.lugate_regular));
+        valor.setShadowLayer(2f, 0f, 1.5f, 0xAA000000);
+        TamanhoUI.aplicarTexto(valor, 22);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        params.setMarginStart(getDp(8));
+        mostrador.addView(valor, params);
+        ajustarMostradorMoedas(mostrador, moedas);
+        mostrador.setLayoutParams(new LinearLayout.LayoutParams(getDp(130), getDp(48)));
+        return mostrador;
+    }
+
+    /** Acerta a moeda e o texto ao fundo escolhido; as medidas partem da moeda de 36dp do layout. */
+    private static void ajustarMostradorMoedas(LinearLayout mostrador, int moedas) {
+        View moeda = mostrador.getChildAt(0);
+        ViewGroup.LayoutParams params = moeda.getLayoutParams();
+        int lado = params.width;
+        int fim = mostrador.getPaddingEnd();
+        if (moedas == EstiloUI.MOEDAS_SALTADO) {
+            // Moeda na altura toda da barra, por cima da ponta do encaixe.
+            params.width = params.height = lado * 48 / 36;
+            moeda.setLayoutParams(params);
+            mostrador.setPaddingRelative(0, 0, fim * 12 / 16, 0);
+        } else if (moedas == EstiloUI.MOEDAS_PLACA) {
+            // Centraliza na face da placa, acima da base escura.
+            mostrador.setPaddingRelative(lado * 7 / 36, 0, fim * 14 / 16, lado * 3 / 36);
+        } else if (moedas == EstiloUI.MOEDAS_EMBUTIDO) {
+            mostrador.setPaddingRelative(lado * 7 / 36, 0, fim * 14 / 16, 0);
+        }
+    }
+
     private View criarAmostraEstilo(android.content.Context contexto, String titulo, boolean emUso,
                                     View.OnClickListener click) {
+        TextView botao = new TextView(this);
+        botao.setText(emUso ? "Em uso" : "Usar");
+        botao.setGravity(android.view.Gravity.CENTER);
+        botao.setTextColor(contexto.getColor(R.color.ui_botao_texto));
+        botao.setTypeface(ResourcesCompat.getFont(this, R.font.berkshireswash_regular));
+        botao.setShadowLayer(2f, 0f, 1f, 0xAA000000);
+        botao.setBackground(contexto.getDrawable(R.drawable.btn_jogar_compacto));
+        TamanhoUI.aplicarTexto(botao, 17);
+        botao.setLayoutParams(new LinearLayout.LayoutParams(getDp(130), getDp(44)));
+        return criarAmostra(contexto, titulo, emUso, botao, click);
+    }
+
+    /** Painel com o nome da opção e a peça de exemplo ao lado. */
+    private View criarAmostra(android.content.Context contexto, String titulo, boolean emUso, View peca,
+                              View.OnClickListener click) {
         LinearLayout amostra = new LinearLayout(this);
         amostra.setGravity(android.view.Gravity.CENTER_VERTICAL);
         amostra.setBackground(contexto.getDrawable(R.drawable.bg_painel_menu));
@@ -1092,15 +1181,7 @@ public class MenuActivity extends AppCompatActivity {
         TamanhoUI.aplicarTexto(nome, 18);
         amostra.addView(nome, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
 
-        TextView botao = new TextView(this);
-        botao.setText(emUso ? "Em uso" : "Usar");
-        botao.setGravity(android.view.Gravity.CENTER);
-        botao.setTextColor(contexto.getColor(R.color.ui_botao_texto));
-        botao.setTypeface(ResourcesCompat.getFont(this, R.font.berkshireswash_regular));
-        botao.setShadowLayer(2f, 0f, 1f, 0xAA000000);
-        botao.setBackground(contexto.getDrawable(R.drawable.btn_jogar_compacto));
-        TamanhoUI.aplicarTexto(botao, 17);
-        amostra.addView(botao, new LinearLayout.LayoutParams(getDp(130), getDp(44)));
+        amostra.addView(peca);
 
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
