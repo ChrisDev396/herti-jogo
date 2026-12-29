@@ -53,7 +53,7 @@ public class Tipo {
             carta.valorEfeito = cartaDados.valorEfeitoNaFase(Math.max(1, faseEfeito));
         }
         if ("heroi".equals(carta.tipo)) {
-            // Jogador: 50 de vida na fase 1 e +10 por fase.
+            // Jogador: 100 de vida em todas as fases.
             int fase = com.games.herti.GameController.ModoSobrevivencia.isAtivo()
                     ? com.games.herti.GameController.ModoSobrevivencia.getNivel()
                     : (context != null ? com.games.herti.GameController.GerenciadorNivelBot.getNivelSelecionado(context) : 1);

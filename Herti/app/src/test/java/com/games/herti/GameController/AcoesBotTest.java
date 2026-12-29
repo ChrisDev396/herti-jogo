@@ -94,9 +94,9 @@ public class AcoesBotTest {
         assertEquals(Arrays.asList(HabilidadeUnidade.ATAQUE), AcoesBot.acoes(sub));
     }
 
-    @Test public void vidaDoJogadorComecaEm50ESobe10PorFase() {
-        assertEquals(50, Baralho.vidaJogadorNaFase(1));
-        assertEquals(60, Baralho.vidaJogadorNaFase(2));
+    @Test public void vidaDoJogadorEh100EmTodasAsFases() {
+        assertEquals(100, Baralho.vidaJogadorNaFase(1));
+        assertEquals(100, Baralho.vidaJogadorNaFase(2));
         assertEquals(100, Baralho.vidaJogadorNaFase(6));
     }
 }
