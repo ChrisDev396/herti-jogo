@@ -23,6 +23,8 @@ import androidx.annotation.Nullable;
 
 import org.xmlpull.v1.XmlPullParser;
 
+import com.games.herti.R;
+
 import java.util.Random;
 
 /**
@@ -32,6 +34,7 @@ import java.util.Random;
  *
  * Forja: placas de pedra com cantos cortados, moldura de bronze e rebites.
  * Arcano: cristal violeta com cantos côncavos, gemas e fio de luz ciano.
+ * Arcano azul: o Arcano com painéis azuis, gemas amarelas e botões laranja.
  * Bosque: tábuas de madeira com moldura, folhas nos cantos e botões de esmeralda.
  */
 public class EstiloDrawable extends Drawable {
@@ -47,6 +50,10 @@ public class EstiloDrawable extends Drawable {
 
     private String peca = "painel";
     private int estilo = EstiloUI.FORJA;
+    /** Arcano nas cores do visual atual (azul, amarelo e laranja). */
+    private boolean azul;
+    /** Textura laranja da barra do topo (só no Arcano azul). */
+    private Drawable texturaTopo;
     private float d = 1f;
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -63,7 +70,7 @@ public class EstiloDrawable extends Drawable {
     }
 
     public EstiloDrawable(Resources res, int estilo, String peca) {
-        this.estilo = estilo;
+        definirEstilo(estilo);
         this.peca = peca;
         this.d = res.getDisplayMetrics().density;
     }
@@ -73,8 +80,19 @@ public class EstiloDrawable extends Drawable {
                         @Nullable Resources.Theme theme) {
         String valor = attrs.getAttributeValue(null, "peca");
         if (valor != null) peca = valor;
-        estilo = EstiloUI.de(res.getConfiguration());
+        definirEstilo(EstiloUI.de(res.getConfiguration()));
         d = res.getDisplayMetrics().density;
+        if (azul && "nav_topo".equals(peca)) texturaTopo = res.getDrawable(R.drawable.textura5, theme).mutate();
+    }
+
+    private void definirEstilo(int novo) {
+        azul = novo == EstiloUI.ARCANO_AZUL;
+        estilo = azul ? ARCANO : novo;
+    }
+
+    /** Cor da peça no Arcano: a roxa ou a do Arcano azul. */
+    private int tom(int roxo, int corAzul) {
+        return azul ? corAzul : roxo;
     }
 
     // ===================== Estado =====================
@@ -229,14 +247,14 @@ public class EstiloDrawable extends Drawable {
         } else if (estilo == ARCANO) {
             float raio = 13 * d;
             concavo(forma, l + 1.5f * d, t + 1.5f * d, rr - 1.5f * d, b - 1.5f * d, raio);
-            cheio(c, forma, 0xFF332059, 0xFF130927, t, b);
+            cheio(c, forma, tom(0xFF332059, 0xFF284766), tom(0xFF130927, 0xFF0F1C2B), t, b);
             int s = c.save();
             c.clipPath(forma);
-            radial(c, r.centerX(), b, largura() * 0.7f, 0x38A04DFF, 0);
+            radial(c, r.centerX(), b, largura() * 0.7f, tom(0x38A04DFF, 0x2E3F8FD0), 0);
             c.restoreToCount(s);
-            traco(c, forma, 2f * d, 0xFFB79BFF, 0xFF5A3BB0, t, b);
+            traco(c, forma, 2f * d, tom(0xFFB79BFF, 0xFF8FBCE6), tom(0xFF5A3BB0, 0xFF3A6592), t, b);
             concavo(forma, l + 5 * d, t + 5 * d, rr - 5 * d, b - 5 * d, raio);
-            traco(c, forma, 0.8f * d, 0x59A9ECFF, 0x26A9ECFF, t, b);
+            traco(c, forma, 0.8f * d, tom(0x59A9ECFF, 0x59FFD86B), tom(0x26A9ECFF, 0x26FFD86B), t, b);
             if (altura() > 60 * d) {
                 float g = 5.2f * d;
                 gema(c, l + g, t + g, 4.6f * d);
@@ -297,19 +315,19 @@ public class EstiloDrawable extends Drawable {
             aux.quadTo(rr - m - raio * 0.75f, t + m + raio * 0.75f, rr - m, t + m + raio);
             aux.lineTo(rr - m, b);
             aux.close();
-            cheio(c, aux, 0xFF56379A, 0xFF33205E, t, b);
+            cheio(c, aux, tom(0xFF56379A, 0xFF3F6288), tom(0xFF33205E, 0xFF28425D), t, b);
             int s = c.save();
             c.clipPath(aux);
             // Círculos de runa apagados, à direita do título.
             float cx = rr - 46 * d, cy = r.centerY();
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(d);
-            p.setColor(0x33C9B6FF);
+            p.setColor(tom(0x33C9B6FF, 0x33A9CCEE));
             for (int i = 1; i <= 3; i++) c.drawCircle(cx, cy, i * 13 * d, p);
             p.setStyle(Paint.Style.FILL);
             for (int i = 0; i < 8; i++) {
                 double a = Math.PI * i / 4;
-                losango(c, cx + (float) Math.cos(a) * 26 * d, cy + (float) Math.sin(a) * 26 * d, 2.2f * d, 0x4DD8CBFF);
+                losango(c, cx + (float) Math.cos(a) * 26 * d, cy + (float) Math.sin(a) * 26 * d, 2.2f * d, tom(0x4DD8CBFF, 0x59FFE9A8));
             }
             c.restoreToCount(s);
         } else {
@@ -335,8 +353,8 @@ public class EstiloDrawable extends Drawable {
 
     private void filete(Canvas c) {
         float m = estilo == FORJA ? 2.4f * d : estilo == ARCANO ? 1.6f * d : 3.4f * d;
-        int forte = estilo == FORJA ? 0xFFF0B873 : estilo == ARCANO ? 0xFFB4F4FF : 0xFFD9B565;
-        int fraca = estilo == FORJA ? 0xFF7A4C22 : estilo == ARCANO ? 0x337F5CE0 : 0xFF6E5226;
+        int forte = estilo == FORJA ? 0xFFF0B873 : estilo == ARCANO ? tom(0xFFB4F4FF, 0xFFFFD86B) : 0xFFD9B565;
+        int fraca = estilo == FORJA ? 0xFF7A4C22 : estilo == ARCANO ? tom(0x337F5CE0, 0x33F2C14E) : 0xFF6E5226;
         p.setColor(0xFF000000);
         p.setShader(new LinearGradient(r.left, 0, r.right, 0, new int[]{fraca, forte, fraca}, null, Shader.TileMode.CLAMP));
         c.drawRect(r.left + m, r.top, r.right - m, r.bottom, p);
@@ -397,9 +415,9 @@ public class EstiloDrawable extends Drawable {
         float ponta = Math.min(h * 0.42f, largura() * 0.14f);
         float m = Math.max(1.6f * d, h * 0.05f);
         int[] corpo = variante == CINZA ? new int[]{0xFF77718A, 0xFF454058}
-                : variante == OURO ? new int[]{0xFF2FA9C9, 0xFF14587F} : new int[]{0xFF9A45F0, 0xFF4C17A6};
+                : variante == OURO ? new int[]{tom(0xFF2FA9C9, 0xFFF0CB5C), tom(0xFF14587F, 0xFFB98A24)} : new int[]{tom(0xFF9A45F0, 0xFFF3954A), tom(0xFF4C17A6, 0xFFB0501A)};
         int[] borda = variante == CINZA ? new int[]{0xFFC4BFD4, 0xFF6B6680}
-                : variante == OURO ? new int[]{0xFFD3FBFF, 0xFF3E93BE} : new int[]{0xFFEBD4FF, 0xFF7C4BE0};
+                : variante == OURO ? new int[]{tom(0xFFD3FBFF, 0xFFFFF0BC), tom(0xFF3E93BE, 0xFFA37A22)} : new int[]{tom(0xFFEBD4FF, 0xFFFFD9AC), tom(0xFF7C4BE0, 0xFFB0571F)};
         bico(forma, l, t, rr, b, ponta);
         cheio(c, forma, borda[0], borda[1], t, b);
         l += m; rr -= m; t += m; b -= m;
@@ -467,11 +485,11 @@ public class EstiloDrawable extends Drawable {
 
     private void opcao(Canvas c) {
         contorno(forma, 0.7f * d, 7 * d);
-        int realce = estilo == FORJA ? 0xE8A95C : estilo == ARCANO ? 0x8FE6FF : 0xB9D65C;
-        int borda = estilo == FORJA ? 0xC08A55 : estilo == ARCANO ? 0x9C82F0 : 0xB98E55;
+        int realce = estilo == FORJA ? 0xE8A95C : estilo == ARCANO ? tom(0x8FE6FF, 0xF2C14E) : 0xB9D65C;
+        int borda = estilo == FORJA ? 0xC08A55 : estilo == ARCANO ? tom(0x9C82F0, 0x6E9CC6) : 0xB98E55;
         if (pressionado) cor(c, forma, 0x59000000 | realce);
         else if (selecionado) cheio(c, forma, 0x4D000000 | realce, 0x1F000000 | realce, r.top, r.bottom);
-        else cor(c, forma, estilo == ARCANO ? 0x47080218 : 0x4D0C0705);
+        else cor(c, forma, estilo == ARCANO ? tom(0x47080218, 0x47060E18) : 0x4D0C0705);
         tracoCor(c, forma, 1.2f * d, (selecionado || pressionado ? 0xE6000000 : 0x73000000) | borda);
         if (selecionado) tracoCor(c, forma, 1.2f * d, 0xCC000000 | realce);
     }
@@ -484,9 +502,9 @@ public class EstiloDrawable extends Drawable {
             contorno(forma, d, 11 * d);
             traco(c, forma, 2 * d, 0xFFD39F67, 0xFF69421F, r.top, r.bottom);
         } else if (estilo == ARCANO) {
-            cheio(c, forma, 0xF2221343, 0xF2100722, r.top, r.bottom);
+            cheio(c, forma, tom(0xF2221343, 0xF2223850), tom(0xF2100722, 0xF20E1A27), r.top, r.bottom);
             contorno(forma, d, 11 * d);
-            traco(c, forma, 1.6f * d, 0xFFA98BFF, 0xFF5637A8, r.top, r.bottom);
+            traco(c, forma, 1.6f * d, tom(0xFFA98BFF, 0xFF7FADD8), tom(0xFF5637A8, 0xFF34587D), r.top, r.bottom);
         } else {
             cheio(c, forma, 0xFF3B2919, 0xFF22160D, r.top, r.bottom);
             int s = c.save();
@@ -506,8 +524,8 @@ public class EstiloDrawable extends Drawable {
             textura(c, forma, 130);
             traco(c, forma, 1.4f * d, 0xFFF0BE84, 0xFF7E4E24, t, b);
         } else if (estilo == ARCANO) {
-            cheio(c, forma, 0xFF6E3BC8, 0xFF3A1A82, t, b);
-            traco(c, forma, 1.4f * d, 0xFFC9F6FF, 0xFF6FA9E8, t, b);
+            cheio(c, forma, tom(0xFF6E3BC8, 0xFF4A759F), tom(0xFF3A1A82, 0xFF29476A), t, b);
+            traco(c, forma, 1.4f * d, tom(0xFFC9F6FF, 0xFFFFE08A), tom(0xFF6FA9E8, 0xFFB98B2C), t, b);
         } else {
             cheio(c, forma, 0xFF2F7F4C, 0xFF144329, t, b);
             traco(c, forma, 1.6f * d, 0xFFEBD08A, 0xFF7D5B22, t, b);
@@ -522,7 +540,7 @@ public class EstiloDrawable extends Drawable {
         else if (estilo == ARCANO) bico(forma, r.left + d, t + d, r.right - d, b - d, h * 0.3f);
         else redondo(forma, r.left + d, t + d, r.right - d, b - d, h * 0.45f);
         int[] corpo = estilo == FORJA ? new int[]{0xE6191513, 0xE62C2522}
-                : estilo == ARCANO ? new int[]{0xE6120828, 0xE62A1850} : new int[]{0xE6190F08, 0xE6332114};
+                : estilo == ARCANO ? new int[]{tom(0xE6120828, 0xE60A1420), tom(0xE62A1850, 0xE6213A54)} : new int[]{0xE6190F08, 0xE6332114};
         cheio(c, forma, corpo[0], corpo[1], t, b);
         bordaMetal(c, 2 * d);
         if (pressionado) cor(c, forma, 0x26FFFFFF);
@@ -531,7 +549,7 @@ public class EstiloDrawable extends Drawable {
     /** Contorno padrão do estilo na forma atual. */
     private void bordaMetal(Canvas c, float espessura) {
         if (estilo == FORJA) traco(c, forma, espessura, 0xFFE9B983, 0xFF6E451F, r.top, r.bottom);
-        else if (estilo == ARCANO) traco(c, forma, espessura, 0xFFC7B0FF, 0xFF5F3FBC, r.top, r.bottom);
+        else if (estilo == ARCANO) traco(c, forma, espessura, tom(0xFFC7B0FF, 0xFFE9BE5C), tom(0xFF5F3FBC, 0xFF8A6424), r.top, r.bottom);
         else traco(c, forma, espessura, 0xFFE9CD8B, 0xFF76531F, r.top, r.bottom);
     }
 
@@ -551,12 +569,12 @@ public class EstiloDrawable extends Drawable {
             textura(c, forma, 200);
         } else if (estilo == ARCANO) {
             float disco = moldura ? raio * 0.93f : raio;
-            circulo(c, cx, cy, disco, forte ? 0xFFD5F8FF : 0xFFC7B0FF, forte ? 0xFF4C8FD0 : 0xFF5F3FBC);
-            circulo(c, cx, cy, disco - m, 0xFF4A2C86, 0xFF170A30);
+            circulo(c, cx, cy, disco, forte ? tom(0xFFD5F8FF, 0xFFFFE9A8) : tom(0xFFC7B0FF, 0xFFE9BE5C), forte ? tom(0xFF4C8FD0, 0xFFB98B2C) : tom(0xFF5F3FBC, 0xFF8A6424));
+            circulo(c, cx, cy, disco - m, tom(0xFF4A2C86, 0xFF2C4A68), tom(0xFF170A30, 0xFF0D1926));
             if (moldura) {
                 p.setStyle(Paint.Style.STROKE);
                 p.setStrokeWidth(0.8f * d);
-                p.setColor(0x59A9ECFF);
+                p.setColor(tom(0x59A9ECFF, 0x59FFD86B));
                 c.drawCircle(cx, cy, disco - m * 2.1f, p);
                 p.setStyle(Paint.Style.FILL);
                 float g = raio * 0.13f;
@@ -590,11 +608,11 @@ public class EstiloDrawable extends Drawable {
             cor(c, forma, ativo ? 0xFFB12C2C : 0xFF1B1716);
         } else if (estilo == ARCANO) {
             if (ativo) {
-                losango(c, cx, cy, 8 * u, 0x408FE6FF);
+                losango(c, cx, cy, 8 * u, tom(0x408FE6FF, 0x40FFD45E));
                 gema(c, cx, cy, 6 * u);
             } else {
-                losango(c, cx, cy, 5.6f * u, 0xFF8D78CC);
-                losango(c, cx, cy, 4 * u, 0xFF1A0E35);
+                losango(c, cx, cy, 5.6f * u, tom(0xFF8D78CC, 0xFF8FA6BB));
+                losango(c, cx, cy, 4 * u, tom(0xFF1A0E35, 0xFF142333));
             }
         } else {
             folha(c, cx - 5 * u, cy + 5 * u, 15 * u, -45, ativo ? 0xFFA9CE52 : 0xFF5F5136, ativo ? 0xFFEFF9BE : 0xFF8F7C55);
@@ -606,7 +624,7 @@ public class EstiloDrawable extends Drawable {
         redondo(forma, r.left + m, r.top + m, r.right - m, r.bottom - m, altura() / (estilo == FORJA ? 6 : 2));
         if (cheio) {
             int[] cores = estilo == FORJA ? new int[]{0xFFFFB45E, 0xFFC4521F}
-                    : estilo == ARCANO ? new int[]{0xFFA8F1FF, 0xFF5A8CF0} : new int[]{0xFFC9E86B, 0xFF4F9A3F};
+                    : estilo == ARCANO ? new int[]{tom(0xFFA8F1FF, 0xFF9FE3FF), tom(0xFF5A8CF0, 0xFF4FA8FF)} : new int[]{0xFFC9E86B, 0xFF4F9A3F};
             cheio(c, forma, cores[0], cores[1], r.top, r.bottom);
         } else {
             cor(c, forma, 0xE6080504);
@@ -629,9 +647,15 @@ public class EstiloDrawable extends Drawable {
             textura(c, forma, 255);
             blocos(c, l, t, rr, b, altura() / 2f, 0x4D000000, 0x14FFE8D0);
         } else if (estilo == ARCANO) {
-            cheio(c, forma, 0xFF3A2268, 0xFF150A2C, t, b);
-            radial(c, r.centerX(), t, largura() * 0.55f, 0x4D9B5CFF, 0);
-            estrelas(c, 26, 3);
+            cheio(c, forma, tom(0xFF3A2268, 0xFF2A4663), tom(0xFF150A2C, 0xFF0F1C2B), t, b);
+            radial(c, r.centerX(), t, largura() * 0.55f, tom(0x4D9B5CFF, 0x4D4E9AD8), 0);
+            if (texturaTopo != null) {
+                texturaTopo.setBounds(getBounds());
+                texturaTopo.draw(c);
+                linhaFade(c, l, t, rr, b, 0x55000000, 0x00000000, false);
+            } else {
+                estrelas(c, 26, 3);
+            }
         } else {
             cheio(c, forma, 0xFF54392A, 0xFF2B1C12, t, b);
             tabuas(c, l, t, rr, b, altura() / 2f, 0x59140A04, 0x1AFFE3B0);
@@ -644,7 +668,7 @@ public class EstiloDrawable extends Drawable {
         if (estilo == FORJA) cheio(c, forma, 0xFFECBC85, 0xFF6E451F, y, y + e);
         else if (estilo == ARCANO) {
             p.setColor(0xFF000000);
-            p.setShader(new LinearGradient(l, 0, rr, 0, new int[]{0xFF5B3BB8, 0xFFB4F4FF, 0xFF5B3BB8}, null,
+            p.setShader(new LinearGradient(l, 0, rr, 0, new int[]{tom(0xFF5B3BB8, 0xFF8A6424), tom(0xFFB4F4FF, 0xFFFFD86B), tom(0xFF5B3BB8, 0xFF8A6424)}, null,
                     Shader.TileMode.CLAMP));
             c.drawRect(l, y + d * 0.5f, rr, y + e - d * 0.5f, p);
             p.setShader(null);
@@ -668,7 +692,7 @@ public class EstiloDrawable extends Drawable {
             cheio(c, forma, 0xFF292422, 0xFF0F0D0C, r.top, r.bottom);
             textura(c, forma, 255);
         } else if (estilo == ARCANO) {
-            cheio(c, forma, 0xFF22133F, 0xFF090414, r.top, r.bottom);
+            cheio(c, forma, tom(0xFF22133F, 0xFF1B2F44), tom(0xFF090414, 0xFF080F18), r.top, r.bottom);
             estrelas(c, 40, 5);
         } else {
             cheio(c, forma, 0xFF35241A, 0xFF150D07, r.top, r.bottom);
@@ -691,14 +715,14 @@ public class EstiloDrawable extends Drawable {
             radial(c, r.centerX(), b, w * 0.95f, 0x59C2451C, 0);
             radial(c, r.centerX(), t + h * 0.4f, w * 0.8f, 0x1FFFB066, 0);
         } else if (estilo == ARCANO) {
-            cheio(c, forma, 0xFF150A30, 0xFF07031A, t, b);
-            radial(c, l + w * 0.15f, t + h * 0.25f, w * 0.85f, 0x5C6A2BD9, 0);
-            radial(c, l + w * 0.95f, t + h * 0.7f, w * 0.8f, 0x4D1F6FC4, 0);
+            cheio(c, forma, tom(0xFF150A30, 0xFF06223C), tom(0xFF07031A, 0xFF020A14), t, b);
+            radial(c, l + w * 0.15f, t + h * 0.25f, w * 0.85f, tom(0x5C6A2BD9, 0x5C0F5C9C), 0);
+            radial(c, l + w * 0.95f, t + h * 0.7f, w * 0.8f, tom(0x4D1F6FC4, 0x4D1B4F86), 0);
             estrelas(c, 110, 9);
             // Círculo mágico apagado atrás das cartas.
             float cx = r.centerX(), cy = t + h * 0.45f, raio = w * 0.62f;
             p.setStyle(Paint.Style.STROKE);
-            p.setColor(0x24B79BFF);
+            p.setColor(tom(0x24B79BFF, 0x24FFD86B));
             p.setStrokeWidth(1.4f * d);
             c.drawCircle(cx, cy, raio, p);
             c.drawCircle(cx, cy, raio * 0.86f, p);
@@ -714,7 +738,7 @@ public class EstiloDrawable extends Drawable {
             p.setStyle(Paint.Style.FILL);
             for (int i = 0; i < 12; i++) {
                 double a = Math.PI * i / 6;
-                losango(c, cx + (float) Math.cos(a) * raio * 0.93f, cy + (float) Math.sin(a) * raio * 0.93f, 4 * d, 0x33B4F0FF);
+                losango(c, cx + (float) Math.cos(a) * raio * 0.93f, cy + (float) Math.sin(a) * raio * 0.93f, 4 * d, tom(0x33B4F0FF, 0x33FFE08A));
             }
         } else {
             cheio(c, forma, 0xFF1E3A29, 0xFF0A140D, t, b);
@@ -766,7 +790,7 @@ public class EstiloDrawable extends Drawable {
     private void turno(Canvas c) {
         medalha(c, true, true);
         float cx = r.centerX(), cy = r.centerY(), u = Math.min(largura(), altura()) / 100f;
-        int claro = estilo == FORJA ? 0xFFFFE9CC : estilo == ARCANO ? 0xFFE6FBFF : 0xFFF9F3D8;
+        int claro = estilo == FORJA ? 0xFFFFE9CC : estilo == ARCANO ? tom(0xFFE6FBFF, 0xFFFFF6DA) : 0xFFF9F3D8;
         // Ampulheta.
         p.setColor(claro);
         c.drawRoundRect(cx - 19 * u, cy - 28 * u, cx + 19 * u, cy - 22 * u, 2 * u, 2 * u, p);
@@ -824,11 +848,11 @@ public class EstiloDrawable extends Drawable {
     }
 
     private void gema(Canvas c, float x, float y, float raio) {
-        losango(c, x, y, raio * 1.25f, 0xFF1A0B36);
-        poligono(c, 0xFFD9FBFF, x, y - raio, x, y, x - raio, y, x - raio, y);
-        poligono(c, 0xFF8FE6FF, x, y - raio, x + raio, y, x, y, x, y);
-        poligono(c, 0xFF5AB2E8, x, y + raio, x - raio, y, x, y, x, y);
-        poligono(c, 0xFF2F78C4, x, y + raio, x + raio, y, x, y, x, y);
+        losango(c, x, y, raio * 1.25f, tom(0xFF1A0B36, 0xFF101C2A));
+        poligono(c, tom(0xFFD9FBFF, 0xFFFFF6D0), x, y - raio, x, y, x - raio, y, x - raio, y);
+        poligono(c, tom(0xFF8FE6FF, 0xFFFFDF7E), x, y - raio, x + raio, y, x, y, x, y);
+        poligono(c, tom(0xFF5AB2E8, 0xFFE9AE3A), x, y + raio, x - raio, y, x, y, x, y);
+        poligono(c, tom(0xFF2F78C4, 0xFFB0741A), x, y + raio, x + raio, y, x, y, x, y);
     }
 
     /** Três folhas saindo do canto do painel. */

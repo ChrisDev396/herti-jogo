@@ -5,7 +5,7 @@ import android.content.res.Configuration;
 
 /**
  * Estilo visual dos painéis e botões, para comparar opções antes de trocar de vez.
- * 0 = atual (padrão, nada muda); 1 = Forja; 2 = Arcano; 3 = Bosque.
+ * 0 = atual (padrão, nada muda); 1 = Forja; 2 = Arcano; 3 = Bosque; 4 = Arcano azul.
  *
  * Cada estilo é um conjunto de recursos com o mesmo nome dos atuais, nas pastas
  * drawable-mcc901 (desenhos, todos no {@link EstiloDrawable}) e values-mcc901-mnc00N (cores).
@@ -17,7 +17,9 @@ public final class EstiloUI {
     public static final int FORJA = 1;
     public static final int ARCANO = 2;
     public static final int BOSQUE = 3;
-    public static final String[] NOMES = {"Atual", "Forja", "Arcano", "Bosque"};
+    /** Usa as cores normais do app (não tem pasta values própria). */
+    public static final int ARCANO_AZUL = 4;
+    public static final String[] NOMES = {"Atual", "Forja", "Arcano", "Bosque", "Arcano azul"};
 
     /** Código de operadora que não existe: nunca coincide com o de um chip de verdade. */
     private static final int MCC = 901;
