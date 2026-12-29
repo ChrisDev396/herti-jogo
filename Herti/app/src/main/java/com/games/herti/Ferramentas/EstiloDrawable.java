@@ -23,8 +23,6 @@ import androidx.annotation.Nullable;
 
 import org.xmlpull.v1.XmlPullParser;
 
-import com.games.herti.R;
-
 import java.util.Random;
 
 /**
@@ -52,8 +50,6 @@ public class EstiloDrawable extends Drawable {
     private int estilo = EstiloUI.FORJA;
     /** Arcano nas cores do visual atual (azul, amarelo e laranja). */
     private boolean azul;
-    /** Textura laranja da barra do topo (só no Arcano azul). */
-    private Drawable texturaTopo;
     private float d = 1f;
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
@@ -82,7 +78,6 @@ public class EstiloDrawable extends Drawable {
         if (valor != null) peca = valor;
         definirEstilo(EstiloUI.de(res.getConfiguration()));
         d = res.getDisplayMetrics().density;
-        if (azul && "nav_topo".equals(peca)) texturaTopo = res.getDrawable(R.drawable.textura5, theme).mutate();
     }
 
     private void definirEstilo(int novo) {
@@ -649,13 +644,8 @@ public class EstiloDrawable extends Drawable {
         } else if (estilo == ARCANO) {
             cheio(c, forma, tom(0xFF3A2268, 0xFF2A4663), tom(0xFF150A2C, 0xFF0F1C2B), t, b);
             radial(c, r.centerX(), t, largura() * 0.55f, tom(0x4D9B5CFF, 0x4D4E9AD8), 0);
-            if (texturaTopo != null) {
-                texturaTopo.setBounds(getBounds());
-                texturaTopo.draw(c);
-                linhaFade(c, l, t, rr, b, 0x55000000, 0x00000000, false);
-            } else {
-                estrelas(c, 26, 3);
-            }
+            if (azul && !linhaEmCima) cristalLaranja(c);
+            else estrelas(c, 26, 3);
         } else {
             cheio(c, forma, 0xFF54392A, 0xFF2B1C12, t, b);
             tabuas(c, l, t, rr, b, altura() / 2f, 0x59140A04, 0x1AFFE3B0);
@@ -681,6 +671,23 @@ public class EstiloDrawable extends Drawable {
                 folha(c, dx, b - e * 0.4f, 13 * d, -28, 0xFF3E8A4A, 0xFF86C878);
                 folha(c, dx, b - e * 0.4f, 11 * d, -150, 0xFF57A652, 0xFFA6DB90);
             }
+        }
+    }
+
+    /** Barra do topo do Arcano azul: o mesmo cristal laranja dos botões, de ponta a ponta. */
+    private void cristalLaranja(Canvas c) {
+        float l = r.left, t = r.top, rr = r.right, b = r.bottom, w = largura(), h = altura();
+        cheio(c, forma, 0xFFF0924A, 0xFFA84A18, t, b);
+        // Facetas: luz na borda de cima, sombra na de baixo e cortes inclinados no meio.
+        float mesa = h * 0.16f;
+        poligono(c, 0x40FFFFFF, l, t, rr, t, rr - h * 0.3f, t + mesa, l + h * 0.3f, t + mesa);
+        poligono(c, 0x33000000, l, b, rr, b, rr - h * 0.3f, b - mesa, l + h * 0.3f, b - mesa);
+        poligono(c, 0x1FFFFFFF, l, t, l + h * 0.3f, t + mesa, l + h * 0.3f, b - mesa, l, b);
+        poligono(c, 0x33000000, rr, t, rr - h * 0.3f, t + mesa, rr - h * 0.3f, b - mesa, rr, b);
+        float[] cortes = {0.24f, 0.1f, 0.38f, 0.03f, 0.74f, 0.06f};
+        for (int i = 0; i < cortes.length; i += 2) {
+            float x = l + w * cortes[i], e = w * cortes[i + 1], k = h * 0.4f;
+            poligono(c, 0x1FFFFFFF, x + k, t, x + k + e, t, x + e, b, x, b);
         }
     }
 
