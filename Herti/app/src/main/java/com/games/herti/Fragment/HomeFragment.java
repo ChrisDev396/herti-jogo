@@ -1279,8 +1279,7 @@ public class HomeFragment extends Fragment {
             }
             float densidade = context.getResources().getDisplayMetrics().density;
             // Divisórias discretas: fio dourado fino e meio transparente, com sombra suave.
-            filete.setColor(EstiloUI.alfa(EstiloUI.de(getContext()) == EstiloUI.ATUAL ? 0xFFF2C766
-                    : ContextCompat.getColor(getContext(), R.color.ui_destaque), 0xB3));
+            filete.setColor(EstiloUI.alfa(ContextCompat.getColor(getContext(), R.color.ui_destaque), 0xB3));
             filete.setStrokeWidth(1f * densidade);
             sombraFilete.setColor(0x55000000);
             sombraFilete.setStrokeWidth(3f * densidade);

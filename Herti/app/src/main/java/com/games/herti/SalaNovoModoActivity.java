@@ -222,11 +222,6 @@ public class SalaNovoModoActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void attachBaseContext(android.content.Context base) {
-        super.attachBaseContext(com.games.herti.Ferramentas.EstiloUI.aplicar(base));
-    }
-
-    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_sala_novo_modo);
@@ -431,40 +426,15 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         return "azul_menu".equals(temaHud().nome);
     }
 
-    /**
-     * Fundo no padrão dos painéis do app, de ponta a ponta e opaco: degradê azul-ardósia, linha de
-     * borda em cima e embaixo (sem bordas laterais), faixa clara de cabeçalho e filete amarelo.
-     */
+    /** Barra de ponta a ponta no padrão do app. */
     private Drawable criarFundoPainelMenuHud() {
-        int estilo = EstiloUI.de(this);
-        if (estilo != EstiloUI.ATUAL) return new EstiloDrawable(getResources(), estilo, "hud_barra");
-        int borda = Math.max(1, getDp(1));
-        GradientDrawable linhaBorda = new GradientDrawable();
-        linhaBorda.setColor(getColor(R.color.ui_borda));
-        GradientDrawable corpo = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{getColor(R.color.ui_painel_topo), getColor(R.color.ui_painel_base)});
-        // Faixa clara no topo, como o cabeçalho dos painéis (opaca, sobre o corpo).
-        GradientDrawable cabecalho = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xFF34506B, getColor(R.color.ui_painel_topo)});
-        Drawable filete = getDrawable(R.drawable.bg_filete_destaque);
-        android.graphics.drawable.LayerDrawable camadas = new android.graphics.drawable.LayerDrawable(
-                new Drawable[]{linhaBorda, corpo, cabecalho, filete});
-        camadas.setLayerInset(1, 0, borda, 0, borda);
-        camadas.setLayerInset(2, 0, borda, 0, 0);
-        camadas.setLayerHeight(2, u(4.5f));
-        camadas.setLayerInset(3, 0, borda, 0, 0);
-        camadas.setLayerHeight(3, Math.max(2, getDp(2)));
-        return camadas;
+        return new EstiloDrawable(getResources(), "hud_barra");
     }
 
     private TemaHud temaHud() {
         return TEMAS_HUD[Math.max(0, Math.min(TEMAS_HUD.length - 1, TEMA_HUD))];
     }
 
-    /** Espessura da linha de cima da barra. */
-    private int espessuraLinhaHud() {
-        return Math.max(2, u(0.45f));
-    }
     private FrameLayout hudJogador;
     private TextView txtHudMana;
     private View orbeHudMana;
@@ -865,15 +835,8 @@ public class SalaNovoModoActivity extends AppCompatActivity {
     private View brasaoVidaHud;
 
     private void criarBrasaoVidaHud(float medalhao) {
-        TemaHud tema = temaHud();
         brasaoVidaHud = new View(this);
-        GradientDrawable fundo = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{tema.medalhaoTopo, tema.medalhaoBase});
-        fundo.setShape(GradientDrawable.OVAL);
-        fundo.setStroke(Math.max(3, u(0.7f)), tema.linha);
-        int estilo = EstiloUI.de(this);
-        brasaoVidaHud.setBackground(estilo == EstiloUI.ATUAL ? fundo
-                : new EstiloDrawable(getResources(), estilo, "brasao"));
+        brasaoVidaHud.setBackground(new EstiloDrawable(getResources(), "brasao"));
         ConstraintLayout.LayoutParams vida = getParamsVidaHud();
         int tamanho = u(medalhao);
         ConstraintLayout.LayoutParams params = new ConstraintLayout.LayoutParams(tamanho, tamanho);
@@ -1144,52 +1107,14 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         hudJogador.addView(imgTurnoSalaPartida, paramsTurno);
     }
 
-    /** Barra: textura da navbar escurecida, filete dourado em cima e brilho leve. */
+    /** Barra da partida: a mesma das abas do menu. */
     private Drawable criarFundoBarraHud(int alturaBarra) {
-        int estilo = EstiloUI.de(this);
-        if (estilo != EstiloUI.ATUAL) return new EstiloDrawable(getResources(), estilo, "hud_barra");
-        TemaHud tema = temaHud();
-        int linha = espessuraLinhaHud();
-        GradientDrawable ouro = new GradientDrawable();
-        ouro.setColor(tema.linha);
-        Drawable textura = getDrawable(R.drawable.textura5).mutate();
-        if (textura instanceof android.graphics.drawable.BitmapDrawable) {
-            ((android.graphics.drawable.BitmapDrawable) textura).setGravity(Gravity.FILL);
-        }
-        textura.setAlpha(tema.alphaTextura);
-        GradientDrawable escurecer = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{tema.fundoTopo, tema.fundoBase});
-        // Tema azul do menu: brilho azul-claro (como o topo dos painéis), não dourado.
-        int corBrilho = temaAzulMenu() ? 0x553F5A75 : (tema.linha & 0x00FFFFFF) | 0x46000000;
-        GradientDrawable brilho = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{corBrilho, Color.TRANSPARENT});
-        android.graphics.drawable.LayerDrawable camadas = new android.graphics.drawable.LayerDrawable(
-                new Drawable[]{ouro, textura, escurecer, brilho});
-        camadas.setLayerInset(1, 0, linha, 0, 0);
-        camadas.setLayerInset(2, 0, linha, 0, 0);
-        camadas.setLayerInset(3, 0, linha, 0, Math.round(alturaBarra * 0.55f));
-        return camadas;
+        return new EstiloDrawable(getResources(), "hud_barra");
     }
 
-    /** Fundo da mão: a mesma textura da barra, bem escurecida, com sombra interna no topo. */
+    /** Fundo da mão, embaixo da barra. */
     private Drawable criarFundoBandejaMao() {
-        int estilo = EstiloUI.de(this);
-        if (estilo != EstiloUI.ATUAL) return new EstiloDrawable(getResources(), estilo, "hud_bandeja");
-        Drawable textura = getDrawable(R.drawable.textura5).mutate();
-        if (textura instanceof android.graphics.drawable.BitmapDrawable) {
-            ((android.graphics.drawable.BitmapDrawable) textura).setGravity(Gravity.FILL);
-        }
-        TemaHud tema = temaHud();
-        textura.setAlpha(tema.alphaTextura);
-        GradientDrawable escurecer = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{tema.bandejaTopo, tema.bandejaBase});
-        GradientDrawable sombraTopo = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Color.argb(150, 0, 0, 0), Color.TRANSPARENT});
-        android.graphics.drawable.LayerDrawable camadas = new android.graphics.drawable.LayerDrawable(
-                new Drawable[]{textura, escurecer, sombraTopo});
-        camadas.setLayerInset(2, 0, u(HUD_BARRA_U * 0.5f), 0, 0);
-        camadas.setLayerHeight(2, u(6f));
-        return camadas;
+        return new EstiloDrawable(getResources(), "hud_bandeja");
     }
 
     private GradientDrawable criarFundoPilulaHud(int altura) {
@@ -1201,8 +1126,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
     }
 
     private GradientDrawable criarFundoAnelTurnoHud() {
-        int ouro = EstiloUI.de(this) != EstiloUI.ATUAL ? getColor(R.color.ui_destaque)
-                : ESTILO_HUD == 3 ? temaHud().linha : getColor(R.color.ouro);
+        int ouro = getColor(R.color.ui_destaque);
         GradientDrawable anel = new GradientDrawable();
         anel.setShape(GradientDrawable.OVAL);
         anel.setColor(Color.argb(50, Color.red(ouro), Color.green(ouro), Color.blue(ouro)));
@@ -1247,7 +1171,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
     /** Bandeira branca no canto superior direito; abre a confirmação. */
     private void criarBotaoDesistir() {
         btnDesistirPartida = new ImageView(this);
-        btnDesistirPartida.setImageResource(R.drawable.surrender);
+        btnDesistirPartida.setImageResource(R.drawable.btn_desistir);
         btnDesistirPartida.setScaleType(ImageView.ScaleType.FIT_CENTER);
         btnDesistirPartida.setContentDescription(Textos.t(Textos.PARTIDA_DESISTIR_CONFIRMAR));
         btnDesistirPartida.setOnClickListener(v -> exibirConfirmacaoDesistir());

@@ -677,7 +677,7 @@ public final class DetalheCartaUI {
         int claro = PainelMenu.cor(context, R.color.ui_destaque_claro);
         halo.setGradientRadius(Math.max(grupo.getWidth(), grupo.getHeight()) * 0.75f);
         halo.setColors(new int[]{EstiloUI.alfa(claro, 0), EstiloUI.alfa(claro, 0x55),
-                EstiloUI.alfa(EstiloUI.de(context) == EstiloUI.ATUAL ? 0xFFFFC94A : claro, 0xCC)});
+                EstiloUI.alfa(claro, 0xCC)});
         halo.setStroke(px(3), claro);
         brilho.setBackground(halo);
         brilho.setAlpha(0f);

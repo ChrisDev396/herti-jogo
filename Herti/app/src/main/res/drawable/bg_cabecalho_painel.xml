@@ -1,6 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Faixa de título no topo dos painéis. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <corners android:topLeftRadius="7dp" android:topRightRadius="7dp" />
-    <gradient android:angle="270" android:startColor="#FF34506B" android:endColor="@color/ui_cabecalho" />
-</shape>
+<!-- Estilos de teste (EstiloUI): desenhado em código no EstiloDrawable. -->
+<drawable class="com.games.herti.Ferramentas.EstiloDrawable" peca="cabecalho" />
