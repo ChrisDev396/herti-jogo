@@ -33,6 +33,7 @@ import com.games.herti.Ferramentas.AdMobHelper;
 import com.games.herti.Ferramentas.Animacao;
 import com.games.herti.Ferramentas.ConfiguracoesUsuario;
 import com.games.herti.Ferramentas.DetalheCartaUI;
+import com.games.herti.Ferramentas.EstiloUI;
 import com.games.herti.Ferramentas.FonteIdioma;
 import com.games.herti.Ferramentas.GerenciadorRemoveAds;
 import com.games.herti.Ferramentas.Idioma;
@@ -74,6 +75,11 @@ public class MenuActivity extends AppCompatActivity {
     private ConstraintLayout viewCartaSelecionada;
     private ConstraintLayout viewCartaSelecionadaView;
     public Animacao animacao = new Animacao();
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(com.games.herti.Ferramentas.EstiloUI.aplicar(base));
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -636,7 +642,7 @@ public class MenuActivity extends AppCompatActivity {
         botao.setMinWidth(getDp(96));
         botao.setPadding(getDp(14), 0, getDp(14), getDp(2));
         botao.setBackgroundResource(R.drawable.btn_jogar_compacto);
-        botao.setTextColor(0xFFFFF4E6);
+        botao.setTextColor(getColor(R.color.ui_botao_texto));
         botao.setTypeface(ResourcesCompat.getFont(this, R.font.berkshireswash_regular));
         botao.setIncludeFontPadding(false);
         botao.setShadowLayer(2f, 0f, 1f, 0xAA000000);
@@ -941,7 +947,7 @@ public class MenuActivity extends AppCompatActivity {
         botao.setText(texto);
         botao.setGravity(android.view.Gravity.CENTER);
         botao.setBackgroundResource(R.drawable.btn_jogar_compacto);
-        botao.setTextColor(0xFFFFF4E6);
+        botao.setTextColor(getColor(R.color.ui_botao_texto));
         botao.setTypeface(ResourcesCompat.getFont(this, R.font.berkshireswash_regular));
         botao.setIncludeFontPadding(false);
         botao.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
@@ -1007,6 +1013,12 @@ public class MenuActivity extends AppCompatActivity {
                 }));
         if (isBuildTeste()) {
             lista.addView(criarLinhaOpcao(
+                    "🎨", null, "Estilo visual", EstiloUI.NOMES[EstiloUI.de(this)], false,
+                    v -> {
+                        dialog.dismiss();
+                        abrirPickerEstilo();
+                    }));
+            lista.addView(criarLinhaOpcao(
                     "🛠", null, Textos.t(Textos.CONFIG_DEV), null, false,
                     v -> {
                         dialog.dismiss();
@@ -1015,6 +1027,57 @@ public class MenuActivity extends AppCompatActivity {
         }
 
         dialog.show();
+    }
+
+    /** Escolha do estilo visual (teste): cada opção mostra um painel e um botão no próprio estilo. */
+    private void abrirPickerEstilo() {
+        LinearLayout lista = new LinearLayout(this);
+        lista.setOrientation(LinearLayout.VERTICAL);
+        Dialog dialog = criarDialogPainel("Estilo visual", lista);
+        int atual = EstiloUI.de(this);
+        for (int estilo = 0; estilo < EstiloUI.NOMES.length; estilo++) {
+            int opcao = estilo;
+            lista.addView(criarAmostraEstilo(opcao, opcao == atual, v -> {
+                dialog.dismiss();
+                if (opcao == atual) return;
+                EstiloUI.escolher(getApplicationContext(), opcao);
+                recreate();
+            }));
+        }
+        dialog.show();
+    }
+
+    private View criarAmostraEstilo(int estilo, boolean emUso, View.OnClickListener click) {
+        android.content.Context contexto = EstiloUI.contexto(getApplicationContext(), estilo);
+        LinearLayout amostra = new LinearLayout(this);
+        amostra.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        amostra.setBackground(contexto.getDrawable(R.drawable.bg_painel_menu));
+        amostra.setPadding(getDp(20), getDp(12), getDp(16), getDp(12));
+        amostra.setMinimumHeight(getDp(72));
+        amostra.setOnClickListener(click);
+
+        TextView nome = new TextView(this);
+        nome.setText(EstiloUI.NOMES[estilo]);
+        nome.setTextColor(contexto.getColor(emUso ? R.color.ui_destaque_claro : R.color.ui_texto));
+        nome.setTypeface(FonteIdioma.getTypefaceComFallback(this, R.font.averiaseriflibre_regular, Typeface.BOLD));
+        TamanhoUI.aplicarTexto(nome, 18);
+        amostra.addView(nome, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView botao = new TextView(this);
+        botao.setText(emUso ? "Em uso" : "Usar");
+        botao.setGravity(android.view.Gravity.CENTER);
+        botao.setTextColor(contexto.getColor(R.color.ui_botao_texto));
+        botao.setTypeface(ResourcesCompat.getFont(this, R.font.berkshireswash_regular));
+        botao.setShadowLayer(2f, 0f, 1f, 0xAA000000);
+        botao.setBackground(contexto.getDrawable(R.drawable.btn_jogar_compacto));
+        TamanhoUI.aplicarTexto(botao, 17);
+        amostra.addView(botao, new LinearLayout.LayoutParams(getDp(130), getDp(44)));
+
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin = getDp(10);
+        amostra.setLayoutParams(params);
+        return amostra;
     }
 
     /** Repete o tutorial da primeira partida; no fim volta para o menu. */

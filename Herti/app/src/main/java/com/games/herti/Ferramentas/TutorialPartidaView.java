@@ -46,7 +46,6 @@ public final class TutorialPartidaView extends FrameLayout {
 
     private static final int COR_VEU = 0xFF050A10;
     private static final int ALPHA_VEU = 185;
-    private static final int COR_DESTAQUE = 0xFFF2C14E;
     private static final long CICLO_DEDO_MS = 2200L;
     private static final float PASSO_FADE = 0.12f;
 
@@ -123,7 +122,7 @@ public final class TutorialPartidaView extends FrameLayout {
         botao.setText(textoBotao);
         botao.setGravity(Gravity.CENTER);
         botao.setBackgroundResource(R.drawable.btn_jogar_compacto);
-        botao.setTextColor(0xFFFFF4E6);
+        botao.setTextColor(PainelMenu.cor(getContext(), R.color.ui_botao_texto));
         botao.setTypeface(FonteIdioma.getTypefaceComFallback(getContext(),
                 R.font.averiaseriflibre_regular, Typeface.BOLD));
         TamanhoUI.aplicarTexto(botao, 18);
@@ -235,7 +234,7 @@ public final class TutorialPartidaView extends FrameLayout {
         aux.set(r);
         aux.inset(-6 * dp, -6 * dp);
         traco.setPathEffect(null);
-        traco.setColor(COR_DESTAQUE);
+        traco.setColor(PainelMenu.cor(getContext(), R.color.ui_destaque));
         traco.setAlpha(Math.round(255 * alpha));
         traco.setStrokeWidth(2.5f * dp);
         canvas.drawRoundRect(aux, 12 * dp, 12 * dp, traco);
@@ -260,7 +259,7 @@ public final class TutorialPartidaView extends FrameLayout {
         caminho.moveTo(x0, y0);
         caminho.quadTo(x0, (y0 + y1) / 2f, x1, y1);
 
-        traco.setColor(COR_DESTAQUE);
+        traco.setColor(PainelMenu.cor(getContext(), R.color.ui_destaque));
         traco.setAlpha(Math.round(150 * visivel));
         traco.setStrokeWidth(3 * dp);
         traco.setPathEffect(new DashPathEffect(new float[]{1f, 10 * dp}, 0f));
@@ -299,7 +298,7 @@ public final class TutorialPartidaView extends FrameLayout {
     private void desenharToque(Canvas canvas, RectF botao, long tempo) {
         for (int i = 0; i < 2; i++) {
             float onda = ((tempo + i * 600L) % 1200L) / 1200f;
-            traco.setColor(COR_DESTAQUE);
+            traco.setColor(PainelMenu.cor(getContext(), R.color.ui_destaque));
             traco.setStrokeWidth(3 * dp);
             traco.setAlpha(Math.round(220 * (1f - onda) * visivel));
             canvas.drawCircle(botao.centerX(), botao.centerY(), botao.width() * (0.5f + 0.55f * onda), traco);

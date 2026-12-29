@@ -31,6 +31,11 @@ public class MainActivity extends AppCompatActivity {
     private boolean menuAberto;
 
     @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(com.games.herti.Ferramentas.EstiloUI.aplicar(base));
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);

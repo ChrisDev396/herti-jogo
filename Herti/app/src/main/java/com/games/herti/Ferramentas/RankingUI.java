@@ -64,7 +64,7 @@ public final class RankingUI {
         TextView etiqueta = texto(c, Textos.t(Textos.RANKING_POSICAO_CURTA, posicao), 10, ESCURO);
         etiqueta.setGravity(Gravity.CENTER);
         etiqueta.setPadding(dp(c, 6), dp(c, 2), dp(c, 6), dp(c, 2));
-        etiqueta.setBackground(new FormasRanking.Forma(c, FormasRanking.PILULA, OURO_CLARO, OURO, 0xFF0E1E2B, 1.5f));
+        etiqueta.setBackground(new FormasRanking.Forma(c, FormasRanking.PILULA, OURO_CLARO, OURO, PainelMenu.cor(c, R.color.ui_fundo_escuro), 1.5f));
         etiqueta.setElevation(dp(c, 8));
         FrameLayout.LayoutParams pe = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
@@ -72,7 +72,7 @@ public final class RankingUI {
         caixa.addView(etiqueta, pe);
         btn.addView(caixa, new LinearLayout.LayoutParams(dp(c, 72), dp(c, 56)));
 
-        TextView rotulo = texto(c, Textos.t(Textos.RANKING), 12, 0xFFFFD36B);
+        TextView rotulo = texto(c, Textos.t(Textos.RANKING), 12, PainelMenu.cor(c, R.color.menu_ouro));
         rotulo.setShadowLayer(2, 0, 1, 0xCC000000);
         LinearLayout.LayoutParams pr = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);

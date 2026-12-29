@@ -33,6 +33,7 @@ import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.Fragment;
 
 import com.games.herti.Baralho;
+import com.games.herti.Ferramentas.EstiloUI;
 import com.games.herti.Ferramentas.Animacao;
 import com.games.herti.Ferramentas.ConfiguracoesUsuario;
 import com.games.herti.Ferramentas.FonteIdioma;
@@ -727,6 +728,14 @@ public class HomeFragment extends Fragment {
         scroll.smoothScrollTo(Math.max(0, alvo), 0);
     }
 
+    /** Véu escuro por cima da arte, na cor do estilo, com as opacidades pedidas. */
+    private int[] coresVeu(int... alfas) {
+        int veu = ContextCompat.getColor(requireContext(), R.color.ui_veu);
+        int[] cores = new int[alfas.length];
+        for (int i = 0; i < alfas.length; i++) cores[i] = EstiloUI.alfa(veu, alfas[i]);
+        return cores;
+    }
+
     private View criarCartaFase(int fase, int largura, int altura,
                                 boolean selecionada, boolean bloqueada, boolean concluida) {
         int corOuro = ContextCompat.getColor(requireContext(), R.color.menu_ouro);
@@ -737,9 +746,10 @@ public class HomeFragment extends Fragment {
         FrameLayout carta = new FrameLayout(requireContext());
         GradientDrawable fundo = new GradientDrawable();
         fundo.setCornerRadius(raio);
-        fundo.setColor(0xFF0E1E2B);
+        fundo.setColor(ContextCompat.getColor(requireContext(), R.color.ui_fundo_escuro));
         fundo.setStroke(borda, selecionada ? corOuro
-                : bloqueada ? 0xFF2C3E4C : concluida ? 0x99FFD36B : 0xFF4D6B7F);
+                : bloqueada ? ContextCompat.getColor(requireContext(), R.color.ui_fase_bloqueada)
+                : concluida ? EstiloUI.alfa(corOuro, 0x99) : ContextCompat.getColor(requireContext(), R.color.ui_fase_borda));
         carta.setBackground(fundo);
         carta.setPadding(borda, borda, borda, borda);
         carta.setElevation(selecionada ? getDp(10) : getDp(3));
@@ -752,7 +762,7 @@ public class HomeFragment extends Fragment {
         FrameLayout miolo = new FrameLayout(requireContext());
         GradientDrawable formaMiolo = new GradientDrawable();
         formaMiolo.setCornerRadius(Math.max(0, raio - borda));
-        formaMiolo.setColor(0xFF0E1E2B);
+        formaMiolo.setColor(ContextCompat.getColor(requireContext(), R.color.ui_fundo_escuro));
         miolo.setBackground(formaMiolo);
         miolo.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
         miolo.setClipToOutline(true);
@@ -794,7 +804,7 @@ public class HomeFragment extends Fragment {
         // Degradê para legibilidade do título.
         View scrim = new View(requireContext());
         scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
-                new int[]{0xF20A1520, 0x990A1520, 0x000A1520}));
+                coresVeu(0xF2, 0x99, 0x00)));
         miolo.addView(scrim, new FrameLayout.LayoutParams(-1, Math.round(altura * 0.5f), Gravity.BOTTOM));
 
         // Número da fase (selo).
@@ -805,11 +815,12 @@ public class HomeFragment extends Fragment {
         selo.setIncludeFontPadding(false);
         selo.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.lugate_regular), Typeface.BOLD);
         selo.setTextSize(TypedValue.COMPLEX_UNIT_PX, tamanhoSelo * 0.55f);
-        selo.setTextColor(bloqueada ? 0xFFB7C3CC : 0xFF3A1E06);
+        selo.setTextColor(bloqueada ? 0xFFB7C3CC : ContextCompat.getColor(requireContext(), R.color.ui_selo_texto));
         GradientDrawable fundoSelo = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                bloqueada ? new int[]{0xFF4A5966, 0xFF2A3640} : new int[]{0xFFFFE7A3, 0xFFD99A2B});
+                bloqueada ? new int[]{0xFF4A5966, 0xFF2A3640} : new int[]{ContextCompat.getColor(requireContext(), R.color.ui_selo_topo),
+                            ContextCompat.getColor(requireContext(), R.color.ui_selo_base)});
         fundoSelo.setShape(GradientDrawable.OVAL);
-        fundoSelo.setStroke(Math.max(1, getDp(1)), bloqueada ? 0xFF6D7C88 : 0xFF8A5A1C);
+        fundoSelo.setStroke(Math.max(1, getDp(1)), bloqueada ? 0xFF6D7C88 : ContextCompat.getColor(requireContext(), R.color.ui_selo_borda));
         selo.setBackground(fundoSelo);
         // Número de carta: mantém a Lugate em qualquer idioma (a troca de fonte da tela não mexe nele,
         // senão as cartas recriadas ao trocar de fase ficavam com fonte diferente das outras).
@@ -822,11 +833,12 @@ public class HomeFragment extends Fragment {
         if (concluida && !bloqueada) {
             ImageView check = new ImageView(requireContext());
             check.setImageResource(R.drawable.check_on);
-            check.setColorFilter(0xFF3A1E06, android.graphics.PorterDuff.Mode.SRC_IN);
+            check.setColorFilter(ContextCompat.getColor(requireContext(), R.color.ui_selo_texto), android.graphics.PorterDuff.Mode.SRC_IN);
             GradientDrawable fundoCheck = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{0xFFFFE7A3, 0xFFD99A2B});
+                    new int[]{ContextCompat.getColor(requireContext(), R.color.ui_selo_topo),
+                            ContextCompat.getColor(requireContext(), R.color.ui_selo_base)});
             fundoCheck.setShape(GradientDrawable.OVAL);
-            fundoCheck.setStroke(Math.max(1, getDp(1)), 0xFF8A5A1C);
+            fundoCheck.setStroke(Math.max(1, getDp(1)), ContextCompat.getColor(requireContext(), R.color.ui_selo_borda));
             check.setBackground(fundoCheck);
             int folga = Math.round(tamanhoSelo * 0.2f);
             check.setPadding(folga, folga, folga, folga);
@@ -1021,7 +1033,7 @@ public class HomeFragment extends Fragment {
         FrameLayout carta = new FrameLayout(requireContext());
         GradientDrawable fundo = new GradientDrawable();
         fundo.setCornerRadius(raio);
-        fundo.setColor(0xFF0E1E2B);
+        fundo.setColor(ContextCompat.getColor(requireContext(), R.color.ui_fundo_escuro));
         fundo.setStroke(borda, corOuro);
         carta.setBackground(fundo);
         carta.setPadding(borda, borda, borda, borda);
@@ -1030,7 +1042,7 @@ public class HomeFragment extends Fragment {
         FrameLayout miolo = new FrameLayout(requireContext());
         GradientDrawable formaMiolo = new GradientDrawable();
         formaMiolo.setCornerRadius(raio - borda);
-        formaMiolo.setColor(0xFF0E1E2B);
+        formaMiolo.setColor(ContextCompat.getColor(requireContext(), R.color.ui_fundo_escuro));
         miolo.setBackground(formaMiolo);
         miolo.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
         miolo.setClipToOutline(true);
@@ -1042,11 +1054,11 @@ public class HomeFragment extends Fragment {
         // Degradês para leitura do selo (topo) e do título (base).
         View scrimTopo = new View(requireContext());
         scrimTopo.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0x990A1520, 0x000A1520}));
+                coresVeu(0x99, 0x00)));
         miolo.addView(scrimTopo, new FrameLayout.LayoutParams(-1, Math.round(altura * 0.22f), Gravity.TOP));
         View scrim = new View(requireContext());
         scrim.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,
-                new int[]{0xF20A1520, 0xB30A1520, 0x000A1520}));
+                coresVeu(0xF2, 0xB3, 0x00)));
         miolo.addView(scrim, new FrameLayout.LayoutParams(-1, Math.round(altura * 0.46f), Gravity.BOTTOM));
 
         // Selo "∞" no lugar do número da fase.
@@ -1057,11 +1069,12 @@ public class HomeFragment extends Fragment {
         selo.setIncludeFontPadding(false);
         selo.setTypeface(Typeface.DEFAULT_BOLD);
         selo.setTextSize(TypedValue.COMPLEX_UNIT_PX, tamanhoSelo * 0.62f);
-        selo.setTextColor(0xFF3A1E06);
+        selo.setTextColor(ContextCompat.getColor(requireContext(), R.color.ui_selo_texto));
         GradientDrawable fundoSelo = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xFFFFE7A3, 0xFFD99A2B});
+                new int[]{ContextCompat.getColor(requireContext(), R.color.ui_selo_topo),
+                            ContextCompat.getColor(requireContext(), R.color.ui_selo_base)});
         fundoSelo.setShape(GradientDrawable.OVAL);
-        fundoSelo.setStroke(Math.max(1, getDp(1)), 0xFF8A5A1C);
+        fundoSelo.setStroke(Math.max(1, getDp(1)), ContextCompat.getColor(requireContext(), R.color.ui_selo_borda));
         selo.setBackground(fundoSelo);
         FrameLayout.LayoutParams paramsSelo = new FrameLayout.LayoutParams(tamanhoSelo, tamanhoSelo,
                 Gravity.TOP | Gravity.CENTER_HORIZONTAL);
@@ -1266,7 +1279,8 @@ public class HomeFragment extends Fragment {
             }
             float densidade = context.getResources().getDisplayMetrics().density;
             // Divisórias discretas: fio dourado fino e meio transparente, com sombra suave.
-            filete.setColor(0xB3F2C766);
+            filete.setColor(EstiloUI.alfa(EstiloUI.de(getContext()) == EstiloUI.ATUAL ? 0xFFF2C766
+                    : ContextCompat.getColor(getContext(), R.color.ui_destaque), 0xB3));
             filete.setStrokeWidth(1f * densidade);
             sombraFilete.setColor(0x55000000);
             sombraFilete.setStrokeWidth(3f * densidade);
@@ -1470,7 +1484,8 @@ public class HomeFragment extends Fragment {
             if (divisoria > 0 && indice == 0 && total > 1) {
                 View filete = new View(requireContext());
                 filete.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                        new int[]{0x00FFD36B, 0xCCFFD36B, 0x00FFD36B}));
+                        new int[]{EstiloUI.alfa(ContextCompat.getColor(requireContext(), R.color.menu_ouro), 0),
+                                EstiloUI.alfa(ContextCompat.getColor(requireContext(), R.color.menu_ouro), 0xCC), EstiloUI.alfa(ContextCompat.getColor(requireContext(), R.color.menu_ouro), 0)}));
                 LinearLayout.LayoutParams paramsFilete = new LinearLayout.LayoutParams(
                         Math.max(1, getDp(1)), Math.round(altura * 0.8f));
                 paramsFilete.gravity = Gravity.CENTER_VERTICAL;
@@ -1487,11 +1502,11 @@ public class HomeFragment extends Fragment {
         vazio.setText("+");
         vazio.setGravity(Gravity.CENTER);
         vazio.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18);
-        vazio.setTextColor(0x66F2C14E);
+        vazio.setTextColor(EstiloUI.alfa(ContextCompat.getColor(requireContext(), R.color.ui_destaque), 0x66));
         GradientDrawable fundo = new GradientDrawable();
-        fundo.setColor(0x33081018);
+        fundo.setColor(ContextCompat.getColor(requireContext(), R.color.ui_fundo_item));
         fundo.setCornerRadius(getDp(5));
-        fundo.setStroke(Math.max(1, getDp(1.2f)), 0x66F2C14E, getDp(4), getDp(3));
+        fundo.setStroke(Math.max(1, getDp(1.2f)), EstiloUI.alfa(ContextCompat.getColor(requireContext(), R.color.ui_destaque), 0x66), getDp(4), getDp(3));
         vazio.setBackground(fundo);
         vazio.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         return vazio;

@@ -23,6 +23,7 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.games.herti.Baralho;
+import com.games.herti.Ferramentas.EstiloUI;
 import com.games.herti.Ferramentas.FonteIdioma;
 import com.games.herti.Ferramentas.PainelMenu;
 import com.games.herti.Ferramentas.Progresso;
@@ -385,11 +386,11 @@ public class DeckFragment extends Fragment {
         vazio.setText("+");
         vazio.setGravity(Gravity.CENTER);
         vazio.setTextSize(TypedValue.COMPLEX_UNIT_SP, 26);
-        vazio.setTextColor(0x66F2C14E);
+        vazio.setTextColor(EstiloUI.alfa(cor(R.color.ui_destaque), 0x66));
         GradientDrawable fundo = new GradientDrawable();
-        fundo.setColor(0x33081018);
+        fundo.setColor(cor(R.color.ui_fundo_item));
         fundo.setCornerRadius(getDp(8));
-        fundo.setStroke(Math.max(1, getDp(1.5f)), 0x66F2C14E, getDp(6), getDp(4));
+        fundo.setStroke(Math.max(1, getDp(1.5f)), EstiloUI.alfa(cor(R.color.ui_destaque), 0x66), getDp(6), getDp(4));
         vazio.setBackground(fundo);
         vazio.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         return vazio;
@@ -401,9 +402,9 @@ public class DeckFragment extends Fragment {
      */
     private void animarAlertaSlotVazio(TextView vazio, int ordem) {
         GradientDrawable fundo = (GradientDrawable) vazio.getBackground();
-        int corNormal = 0x66F2C14E;
+        int corNormal = EstiloUI.alfa(cor(R.color.ui_destaque), 0x66);
         int corAlerta = 0xFFFF3B30;
-        int fundoNormal = 0x33081018;
+        int fundoNormal = cor(R.color.ui_fundo_item);
         int fundoAlerta = 0x55FF3B30;
         android.animation.ValueAnimator pulso = android.animation.ValueAnimator.ofFloat(0f, 1f, 0f);
         pulso.setDuration(520);
@@ -592,8 +593,8 @@ public class DeckFragment extends Fragment {
         item.setPadding(pad, getDp(8), pad, pad);
         GradientDrawable fundo = new GradientDrawable();
         fundo.setCornerRadius(getDp(10));
-        fundo.setColor(selecionado ? 0x55F2C14E : 0x33081018);
-        fundo.setStroke(getDp(selecionado ? 2f : 1f), selecionado ? 0xFFF2C14E : 0x40F2C14E);
+        fundo.setColor(selecionado ? EstiloUI.alfa(cor(R.color.ui_destaque), 0x55) : cor(R.color.ui_fundo_item));
+        fundo.setStroke(getDp(selecionado ? 2f : 1f), selecionado ? cor(R.color.ui_destaque) : EstiloUI.alfa(cor(R.color.ui_destaque), 0x40));
         item.setBackground(fundo);
 
         int tamIcone = Math.round(largura * 0.68f);
@@ -635,7 +636,7 @@ public class DeckFragment extends Fragment {
         qtd.setPadding(getDp(7), getDp(3), getDp(7), getDp(3));
         GradientDrawable selo = new GradientDrawable();
         selo.setCornerRadius(getDp(10));
-        selo.setColor(0xFFF2C14E);
+        selo.setColor(cor(R.color.ui_destaque));
         selo.setStroke(getDp(1.5f), 0xFF2A1404);
         qtd.setBackground(selo);
         Suporte.marcarViewCarta(qtd);

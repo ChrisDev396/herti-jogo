@@ -39,6 +39,8 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.core.widget.TextViewCompat;
 
+import com.games.herti.Ferramentas.EstiloDrawable;
+import com.games.herti.Ferramentas.EstiloUI;
 import com.games.herti.Ferramentas.Animacao;
 import com.games.herti.Ferramentas.FonteIdioma;
 import com.games.herti.Ferramentas.PainelMenu;
@@ -217,6 +219,11 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         int indice = raiz.indexOfChild(anterior != null ? anterior : imagemPadrao) + 1;
         raiz.addView(novo[0], indice,
                 new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    @Override
+    protected void attachBaseContext(android.content.Context base) {
+        super.attachBaseContext(com.games.herti.Ferramentas.EstiloUI.aplicar(base));
     }
 
     @Override
@@ -429,6 +436,8 @@ public class SalaNovoModoActivity extends AppCompatActivity {
      * borda em cima e embaixo (sem bordas laterais), faixa clara de cabeçalho e filete amarelo.
      */
     private Drawable criarFundoPainelMenuHud() {
+        int estilo = EstiloUI.de(this);
+        if (estilo != EstiloUI.ATUAL) return new EstiloDrawable(getResources(), estilo, "hud_barra");
         int borda = Math.max(1, getDp(1));
         GradientDrawable linhaBorda = new GradientDrawable();
         linhaBorda.setColor(getColor(R.color.ui_borda));
@@ -862,7 +871,9 @@ public class SalaNovoModoActivity extends AppCompatActivity {
                 new int[]{tema.medalhaoTopo, tema.medalhaoBase});
         fundo.setShape(GradientDrawable.OVAL);
         fundo.setStroke(Math.max(3, u(0.7f)), tema.linha);
-        brasaoVidaHud.setBackground(fundo);
+        int estilo = EstiloUI.de(this);
+        brasaoVidaHud.setBackground(estilo == EstiloUI.ATUAL ? fundo
+                : new EstiloDrawable(getResources(), estilo, "brasao"));
         ConstraintLayout.LayoutParams vida = getParamsVidaHud();
         int tamanho = u(medalhao);
         ConstraintLayout.LayoutParams params = new ConstraintLayout.LayoutParams(tamanho, tamanho);
@@ -1135,6 +1146,8 @@ public class SalaNovoModoActivity extends AppCompatActivity {
 
     /** Barra: textura da navbar escurecida, filete dourado em cima e brilho leve. */
     private Drawable criarFundoBarraHud(int alturaBarra) {
+        int estilo = EstiloUI.de(this);
+        if (estilo != EstiloUI.ATUAL) return new EstiloDrawable(getResources(), estilo, "hud_barra");
         TemaHud tema = temaHud();
         int linha = espessuraLinhaHud();
         GradientDrawable ouro = new GradientDrawable();
@@ -1160,6 +1173,8 @@ public class SalaNovoModoActivity extends AppCompatActivity {
 
     /** Fundo da mão: a mesma textura da barra, bem escurecida, com sombra interna no topo. */
     private Drawable criarFundoBandejaMao() {
+        int estilo = EstiloUI.de(this);
+        if (estilo != EstiloUI.ATUAL) return new EstiloDrawable(getResources(), estilo, "hud_bandeja");
         Drawable textura = getDrawable(R.drawable.textura5).mutate();
         if (textura instanceof android.graphics.drawable.BitmapDrawable) {
             ((android.graphics.drawable.BitmapDrawable) textura).setGravity(Gravity.FILL);
@@ -1186,7 +1201,8 @@ public class SalaNovoModoActivity extends AppCompatActivity {
     }
 
     private GradientDrawable criarFundoAnelTurnoHud() {
-        int ouro = ESTILO_HUD == 3 ? temaHud().linha : getColor(R.color.ouro);
+        int ouro = EstiloUI.de(this) != EstiloUI.ATUAL ? getColor(R.color.ui_destaque)
+                : ESTILO_HUD == 3 ? temaHud().linha : getColor(R.color.ouro);
         GradientDrawable anel = new GradientDrawable();
         anel.setShape(GradientDrawable.OVAL);
         anel.setColor(Color.argb(50, Color.red(ouro), Color.green(ouro), Color.blue(ouro)));
@@ -4713,7 +4729,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         halo.setShape(GradientDrawable.OVAL);
         halo.setGradientType(GradientDrawable.RADIAL_GRADIENT);
         halo.setGradientRadius(getDp(22));
-        halo.setColors(new int[]{0x99FFD36B, 0x00FFD36B});
+        halo.setColors(new int[]{EstiloUI.alfa(getColor(R.color.menu_ouro), 0x99), EstiloUI.alfa(getColor(R.color.menu_ouro), 0)});
         brilho.setBackground(halo);
         moedaBox.addView(brilho, new FrameLayout.LayoutParams(getDp(46), getDp(46), Gravity.CENTER));
         ImageView moeda = new ImageView(this);
@@ -4777,7 +4793,8 @@ public class SalaNovoModoActivity extends AppCompatActivity {
      * embaixo, e dentro dela linhas douradas com losangos dos dois lados da moeda e do número.
      */
     private View envolverRecompensa(LinearLayout linha) {
-        int ouro = 0xFFFFD36B;
+        int ouro = getColor(R.color.menu_ouro);
+        int semOuro = EstiloUI.alfa(ouro, 0);
 
         LinearLayout conteudo = new LinearLayout(this);
         conteudo.setOrientation(LinearLayout.HORIZONTAL);
@@ -4796,9 +4813,9 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         GradientDrawable banda = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                 new int[]{0x00000000, 0xD9100804, 0xD9100804, 0x00000000});
         GradientDrawable linhaCima = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{0x00FFD36B, ouro, 0x00FFD36B});
+                new int[]{semOuro, ouro, semOuro});
         GradientDrawable linhaBaixo = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{0x00FFD36B, ouro, 0x00FFD36B});
+                new int[]{semOuro, ouro, semOuro});
         android.graphics.drawable.LayerDrawable camadas = new android.graphics.drawable.LayerDrawable(
                 new Drawable[]{banda, linhaCima, linhaBaixo});
         camadas.setLayerGravity(1, Gravity.TOP | Gravity.FILL_HORIZONTAL);
@@ -4817,14 +4834,15 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         FrameLayout box = new FrameLayout(this);
         View linhaOuro = new View(this);
         linhaOuro.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                direita ? new int[]{0xFFFFD36B, 0x00FFD36B} : new int[]{0x00FFD36B, 0xFFFFD36B}));
+                direita ? new int[]{getColor(R.color.menu_ouro), EstiloUI.alfa(getColor(R.color.menu_ouro), 0)}
+                        : new int[]{EstiloUI.alfa(getColor(R.color.menu_ouro), 0), getColor(R.color.menu_ouro)}));
         FrameLayout.LayoutParams paramsLinha = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, Math.max(2, getDp(1.5f)), Gravity.CENTER_VERTICAL);
         if (direita) paramsLinha.leftMargin = getDp(6); else paramsLinha.rightMargin = getDp(6);
         box.addView(linhaOuro, paramsLinha);
         View losango = new View(this);
         GradientDrawable forma = new GradientDrawable();
-        forma.setColor(0xFFFFD36B);
+        forma.setColor(getColor(R.color.menu_ouro));
         losango.setBackground(forma);
         losango.setRotation(45f);
         box.addView(losango, new FrameLayout.LayoutParams(getDp(8), getDp(8),

@@ -54,7 +54,6 @@ public final class DetalheCartaUI {
     }
 
     private static final Pattern NUMEROS = Pattern.compile("\\+?\\d+%?");
-    private static final int TEXTO_BOTAO = 0xFFFFF4E6;
 
     private static final float LARGURA_PAINEL_DP = 352;
     private static final float ALTURA_FAIXA_DP = 50;
@@ -503,7 +502,7 @@ public final class DetalheCartaUI {
         botaoEvoluir.setGravity(Gravity.CENTER);
         TextView txtEvoluir = new TextView(context);
         txtEvoluir.setText(Textos.t(Textos.PROGRESSO_EVOLUIR));
-        txtEvoluir.setTextColor(TEXTO_BOTAO);
+        txtEvoluir.setTextColor(PainelMenu.cor(context, R.color.ui_botao_texto));
         txtEvoluir.setTypeface(FonteIdioma.getTypefaceComFallback(context,
                 R.font.berkshireswash_regular, Typeface.NORMAL));
         txtEvoluir.setIncludeFontPadding(false);
@@ -630,7 +629,7 @@ public final class DetalheCartaUI {
             TextView desequipar = new TextView(context);
             desequipar.setText(Textos.t(Textos.TALENTO_DESEQUIPAR));
             desequipar.setGravity(Gravity.CENTER);
-            desequipar.setTextColor(TEXTO_BOTAO);
+            desequipar.setTextColor(PainelMenu.cor(context, R.color.ui_botao_texto));
             desequipar.setTypeface(FonteIdioma.getTypefaceComFallback(context,
                     R.font.berkshireswash_regular, Typeface.NORMAL));
             TamanhoUI.aplicarTexto(desequipar, 14);
@@ -675,9 +674,11 @@ public final class DetalheCartaUI {
         View brilho = new View(context);
         GradientDrawable halo = new GradientDrawable();
         halo.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        int claro = PainelMenu.cor(context, R.color.ui_destaque_claro);
         halo.setGradientRadius(Math.max(grupo.getWidth(), grupo.getHeight()) * 0.75f);
-        halo.setColors(new int[]{0x00FFD86B, 0x55FFD86B, 0xCCFFC94A});
-        halo.setStroke(px(3), 0xFFFFD86B);
+        halo.setColors(new int[]{EstiloUI.alfa(claro, 0), EstiloUI.alfa(claro, 0x55),
+                EstiloUI.alfa(EstiloUI.de(context) == EstiloUI.ATUAL ? 0xFFFFC94A : claro, 0xCC)});
+        halo.setStroke(px(3), claro);
         brilho.setBackground(halo);
         brilho.setAlpha(0f);
         brilho.setElevation(px(4));

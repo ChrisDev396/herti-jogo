@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Estilo Bosque: madeira, folhas e esmeralda (EstiloUI). -->
+<resources>
+    <color name="ui_painel_topo">#FF4C3524</color>
+    <color name="ui_painel_base">#FF2A1C12</color>
+    <color name="ui_cabecalho">#FF26472F</color>
+    <color name="ui_borda">#FF8C6A3E</color>
+    <color name="ui_texto">#FFF7EDD6</color>
+    <color name="ui_texto_apagado">#FFC2AD8A</color>
+    <color name="ui_destaque">#FFB9D65C</color>
+    <color name="ui_destaque_claro">#FFDDF08E</color>
+    <color name="menu_ouro">#FFE6EE9C</color>
+    <color name="menu_creme">#FFF7EED8</color>
+    <color name="tab_inativa">#FFA59478</color>
+    <color name="ui_botao_texto">#FFFAFFEA</color>
+    <color name="ui_fundo_escuro">#FF1C130C</color>
+    <color name="ui_fundo_item">#40100903</color>
+    <color name="ui_veu">#FF0F1A10</color>
+    <color name="ui_selo_topo">#FFF3E3A0</color>
+    <color name="ui_selo_base">#FFB98F35</color>
+    <color name="ui_selo_borda">#FF5C4215</color>
+    <color name="ui_selo_texto">#FF2B1D05</color>
+    <color name="ui_fase_borda">#FF7D6A48</color>
+    <color name="ui_fase_bloqueada">#FF3A3226</color>
+</resources>

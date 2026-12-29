@@ -286,7 +286,7 @@
                 android:stateListAnimator="@null"
                 android:text=""
                 android:textAllCaps="false"
-                android:textColor="#FFFFF4E6"
+                android:textColor="@color/ui_botao_texto"
                 android:textSize="30dp"
                 android:layout_marginBottom="28dp"
                 app:layout_constraintBottom_toBottomOf="parent"

@@ -25,6 +25,7 @@ import androidx.fragment.app.Fragment;
 
 import com.games.herti.Baralho;
 import com.games.herti.MenuActivity;
+import com.games.herti.Ferramentas.EstiloUI;
 import com.games.herti.Ferramentas.FonteIdioma;
 import com.games.herti.Ferramentas.PainelMenu;
 import com.games.herti.Ferramentas.Progresso;
@@ -221,7 +222,7 @@ public class LojaFragment extends Fragment {
         TextView preco = new TextView(requireContext());
         preco.setText(java.text.NumberFormat.getCurrencyInstance(new java.util.Locale("pt", "BR"))
                 .format(oferta.precoCentavos / 100.0).replace('\u00A0', ' '));
-        preco.setTextColor(0xFFFFF4E6);
+        preco.setTextColor(ContextCompat.getColor(requireContext(), R.color.ui_botao_texto));
         preco.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.lugate_regular));
         preco.setIncludeFontPadding(false);
         preco.setMaxLines(1);
@@ -406,7 +407,7 @@ public class LojaFragment extends Fragment {
         botao.setPadding(getDp(8), 0, getDp(8), getDp(2));
         TextView valor = new TextView(requireContext());
         valor.setText("+" + OURO_BOTAO);
-        valor.setTextColor(0xFFFFF4E6);
+        valor.setTextColor(ContextCompat.getColor(requireContext(), R.color.ui_botao_texto));
         valor.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.lugate_regular));
         valor.setIncludeFontPadding(false);
         valor.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
@@ -436,7 +437,7 @@ public class LojaFragment extends Fragment {
         botao.setPadding(getDp(6), 0, getDp(6), getDp(2));
         TextView valor = new TextView(requireContext());
         valor.setText(String.valueOf(custo));
-        valor.setTextColor(0xFFFFF4E6);
+        valor.setTextColor(ContextCompat.getColor(requireContext(), R.color.ui_botao_texto));
         valor.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.lugate_regular));
         valor.setIncludeFontPadding(false);
         valor.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
@@ -550,7 +551,8 @@ public class LojaFragment extends Fragment {
             halo.setShape(GradientDrawable.OVAL);
             halo.setGradientType(GradientDrawable.RADIAL_GRADIENT);
             halo.setGradientRadius(tamBrilho / 2f);
-            halo.setColors(new int[]{0xCCFFD86B, 0x55F2C14E, 0x00000000});
+            halo.setColors(new int[]{EstiloUI.alfa(ContextCompat.getColor(requireContext(), R.color.ui_destaque_claro), 0xCC),
+                    EstiloUI.alfa(ContextCompat.getColor(requireContext(), R.color.ui_destaque), 0x55), 0x00000000});
             brilho.setBackground(halo);
             brilho.setAlpha(0f);
             brilho.setScaleX(0.4f);
@@ -560,9 +562,9 @@ public class LojaFragment extends Fragment {
             // Orbe fechado: círculo escuro com borda dourada e um "?" no meio.
             FrameLayout circulo = new FrameLayout(requireContext());
             GradientDrawable fundo = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                    new int[]{0xFF2D4560, 0xFF12202E});
+                    new int[]{ContextCompat.getColor(requireContext(), R.color.ui_cabecalho), ContextCompat.getColor(requireContext(), R.color.ui_painel_base)});
             fundo.setShape(GradientDrawable.OVAL);
-            fundo.setStroke(getDp(2), 0xFFF2C14E);
+            fundo.setStroke(getDp(2), ContextCompat.getColor(requireContext(), R.color.ui_destaque));
             circulo.setBackground(fundo);
             circulo.setCameraDistance(orbe * 40f);
             TextView interrogacao = criarTexto("?", 30, R.color.ui_destaque_claro, false);
@@ -608,7 +610,7 @@ public class LojaFragment extends Fragment {
         TextView continuar = new TextView(requireContext());
         continuar.setText(Textos.t(Textos.LOJA_CONTINUAR));
         continuar.setGravity(Gravity.CENTER);
-        continuar.setTextColor(0xFFFFF4E6);
+        continuar.setTextColor(ContextCompat.getColor(requireContext(), R.color.ui_botao_texto));
         continuar.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.berkshireswash_regular));
         continuar.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         continuar.setShadowLayer(2f, 0f, 1f, 0xAA000000);
@@ -730,7 +732,7 @@ public class LojaFragment extends Fragment {
         TextView continuar = new TextView(requireContext());
         continuar.setText(Textos.t(Textos.LOJA_CONTINUAR));
         continuar.setGravity(Gravity.CENTER);
-        continuar.setTextColor(0xFFFFF4E6);
+        continuar.setTextColor(ContextCompat.getColor(requireContext(), R.color.ui_botao_texto));
         continuar.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.berkshireswash_regular));
         continuar.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
         continuar.setShadowLayer(2f, 0f, 1f, 0xAA000000);
@@ -886,7 +888,7 @@ public class LojaFragment extends Fragment {
         selo.setPadding(getDp(7), getDp(3), getDp(7), getDp(3));
         GradientDrawable fundo = new GradientDrawable();
         fundo.setCornerRadius(getDp(10));
-        fundo.setColor(0xFFF2C14E);
+        fundo.setColor(ContextCompat.getColor(requireContext(), R.color.ui_destaque));
         fundo.setStroke(getDp(1.5f), 0xFF2A1404);
         selo.setBackground(fundo);
         Suporte.marcarViewCarta(selo);
@@ -925,8 +927,8 @@ public class LojaFragment extends Fragment {
     private GradientDrawable criarFundoItem(boolean destaque) {
         GradientDrawable fundo = new GradientDrawable();
         fundo.setCornerRadius(getDp(10));
-        fundo.setColor(destaque ? 0x40F2C14E : 0x33081018);
-        fundo.setStroke(getDp(destaque ? 1.5f : 1f), destaque ? 0xCCF2C14E : 0x40F2C14E);
+        fundo.setColor(destaque ? EstiloUI.alfa(ContextCompat.getColor(requireContext(), R.color.ui_destaque), 0x40) : ContextCompat.getColor(requireContext(), R.color.ui_fundo_item));
+        fundo.setStroke(getDp(destaque ? 1.5f : 1f), destaque ? EstiloUI.alfa(ContextCompat.getColor(requireContext(), R.color.ui_destaque), 0xCC) : EstiloUI.alfa(ContextCompat.getColor(requireContext(), R.color.ui_destaque), 0x40));
         return fundo;
     }
 
