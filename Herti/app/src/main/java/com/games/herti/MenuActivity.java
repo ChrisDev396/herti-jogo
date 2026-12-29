@@ -1019,6 +1019,14 @@ public class MenuActivity extends AppCompatActivity {
                         abrirPickerEstilo();
                     }));
             lista.addView(criarLinhaOpcao(
+                    "🔶", null, "Botões",
+                    EstiloUI.de(this) == EstiloUI.ARCANO_AZUL
+                            ? EstiloUI.NOMES_BOTAO[EstiloUI.formatoEscolhido(this)] : "Arcano azul", false,
+                    v -> {
+                        dialog.dismiss();
+                        abrirPickerBotao();
+                    }));
+            lista.addView(criarLinhaOpcao(
                     "🛠", null, Textos.t(Textos.CONFIG_DEV), null, false,
                     v -> {
                         dialog.dismiss();
@@ -1037,7 +1045,8 @@ public class MenuActivity extends AppCompatActivity {
         int atual = EstiloUI.de(this);
         for (int estilo = 0; estilo < EstiloUI.NOMES.length; estilo++) {
             int opcao = estilo;
-            lista.addView(criarAmostraEstilo(opcao, opcao == atual, v -> {
+            android.content.Context contexto = EstiloUI.contexto(getApplicationContext(), opcao);
+            lista.addView(criarAmostraEstilo(contexto, EstiloUI.NOMES[opcao], opcao == atual, v -> {
                 dialog.dismiss();
                 if (opcao == atual) return;
                 EstiloUI.escolher(getApplicationContext(), opcao);
@@ -1047,8 +1056,28 @@ public class MenuActivity extends AppCompatActivity {
         dialog.show();
     }
 
-    private View criarAmostraEstilo(int estilo, boolean emUso, View.OnClickListener click) {
-        android.content.Context contexto = EstiloUI.contexto(getApplicationContext(), estilo);
+    /** Escolha do formato dos botões do Arcano azul (teste); escolher um já liga o Arcano azul. */
+    private void abrirPickerBotao() {
+        LinearLayout lista = new LinearLayout(this);
+        lista.setOrientation(LinearLayout.VERTICAL);
+        Dialog dialog = criarDialogPainel("Botões", lista);
+        int atual = EstiloUI.de(this) == EstiloUI.ARCANO_AZUL ? EstiloUI.formatoEscolhido(this) : -1;
+        for (int formato = 0; formato < EstiloUI.NOMES_BOTAO.length; formato++) {
+            int opcao = formato;
+            android.content.Context contexto = EstiloUI.contexto(
+                    getApplicationContext(), EstiloUI.ARCANO_AZUL, opcao);
+            lista.addView(criarAmostraEstilo(contexto, EstiloUI.NOMES_BOTAO[opcao], opcao == atual, v -> {
+                dialog.dismiss();
+                if (opcao == atual) return;
+                EstiloUI.escolherFormato(getApplicationContext(), opcao);
+                recreate();
+            }));
+        }
+        dialog.show();
+    }
+
+    private View criarAmostraEstilo(android.content.Context contexto, String titulo, boolean emUso,
+                                    View.OnClickListener click) {
         LinearLayout amostra = new LinearLayout(this);
         amostra.setGravity(android.view.Gravity.CENTER_VERTICAL);
         amostra.setBackground(contexto.getDrawable(R.drawable.bg_painel_menu));
@@ -1057,7 +1086,7 @@ public class MenuActivity extends AppCompatActivity {
         amostra.setOnClickListener(click);
 
         TextView nome = new TextView(this);
-        nome.setText(EstiloUI.NOMES[estilo]);
+        nome.setText(titulo);
         nome.setTextColor(contexto.getColor(emUso ? R.color.ui_destaque_claro : R.color.ui_texto));
         nome.setTypeface(FonteIdioma.getTypefaceComFallback(this, R.font.averiaseriflibre_regular, Typeface.BOLD));
         TamanhoUI.aplicarTexto(nome, 18);

@@ -21,6 +21,13 @@ public final class EstiloUI {
     public static final int ARCANO_AZUL = 4;
     public static final String[] NOMES = {"Atual", "Forja", "Arcano", "Bosque", "Arcano azul"};
 
+    // Formatos dos botões (só no Arcano azul).
+    public static final int BOTAO_CRISTAL = 0;
+    public static final int BOTAO_ARREDONDADO = 1;
+    public static final int BOTAO_PILULA = 2;
+    public static final int BOTAO_QUADRADO = 3;
+    public static final String[] NOMES_BOTAO = {"Cristal", "Arredondado", "Pílula", "Quadrado"};
+
     /** Código de operadora que não existe: nunca coincide com o de um chip de verdade. */
     private static final int MCC = 901;
 
@@ -36,16 +43,32 @@ public final class EstiloUI {
         SharedPrefUtil.saveInt(context, SharedPrefUtil.PREF_ESTILO_VISUAL, estilo);
     }
 
+    public static int formatoEscolhido(Context context) {
+        int formato = SharedPrefUtil.loadInt(context, SharedPrefUtil.PREF_FORMATO_BOTAO, BOTAO_CRISTAL);
+        return formato >= 0 && formato < NOMES_BOTAO.length ? formato : BOTAO_CRISTAL;
+    }
+
+    /** Os formatos são do Arcano azul: escolher um já liga esse estilo. */
+    public static void escolherFormato(Context context, int formato) {
+        SharedPrefUtil.saveInt(context, SharedPrefUtil.PREF_FORMATO_BOTAO, formato);
+        escolher(context, ARCANO_AZUL);
+    }
+
     /** Para o attachBaseContext das telas. */
     public static Context aplicar(Context base) {
         return contexto(base, escolhido(base));
     }
 
     public static Context contexto(Context base, int estilo) {
+        return contexto(base, estilo, formatoEscolhido(base));
+    }
+
+    public static Context contexto(Context base, int estilo, int formato) {
         if (estilo == ATUAL) return base;
         Configuration config = new Configuration(base.getResources().getConfiguration());
         config.mcc = MCC;
-        config.mnc = estilo;
+        // Estilo na unidade e formato do botão na dezena (o Arcano azul não tem pasta mnc própria).
+        config.mnc = estilo == ARCANO_AZUL ? estilo + 10 * formato : estilo;
         return base.createConfigurationContext(config);
     }
 
@@ -55,7 +78,11 @@ public final class EstiloUI {
     }
 
     static int de(Configuration config) {
-        return config.mcc == MCC ? config.mnc : ATUAL;
+        return config.mcc == MCC ? config.mnc % 10 : ATUAL;
+    }
+
+    static int formatoDe(Configuration config) {
+        return config.mcc == MCC ? config.mnc / 10 : BOTAO_CRISTAL;
     }
 
     /** Mesma cor com outra opacidade. */

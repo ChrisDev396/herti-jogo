@@ -38,6 +38,8 @@ public class SharedPrefUtil {
     public static final String PREF_MODO_DEV = "PREF_MODO_DEV";
     /** Estilo visual dos painéis e botões (EstiloUI); 0 = atual. */
     public static final String PREF_ESTILO_VISUAL = "PREF_ESTILO_VISUAL";
+    /** Formato dos botões do Arcano azul (EstiloUI); 0 = cristal. */
+    public static final String PREF_FORMATO_BOTAO = "PREF_FORMATO_BOTAO";
     /** Data (yyyy-MM-dd) do último resgate da recompensa diária. */
     public static final String PREF_RECOMPENSA_DIARIA = "PREF_RECOMPENSA_DIARIA";
     /** Data (yyyy-MM-dd) e quantidade dos anúncios premiados assistidos nesse dia. */
