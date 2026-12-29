@@ -1,5 +1,6 @@
 package com.games.herti.Ferramentas;
 
+import android.animation.ValueAnimator;
 import android.content.res.Resources;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -14,6 +15,8 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
+import android.os.SystemClock;
 import android.util.AttributeSet;
 
 import androidx.annotation.NonNull;
@@ -32,6 +35,8 @@ public class EstiloDrawable extends Drawable {
     private static final int NORMAL = 0;
     private static final int OURO = 1;
     private static final int CINZA = 2;
+    /** Intervalo entre os quadros dos pontinhos (cerca de 30 por segundo, para poupar bateria). */
+    private static final long QUADRO_MS = 33;
 
     private String peca = "painel";
     private float d = 1f;
@@ -44,6 +49,7 @@ public class EstiloDrawable extends Drawable {
     private boolean pressionado;
     private boolean selecionado;
     private boolean desativado;
+    private final Runnable proximoQuadro = this::invalidateSelf;
 
     /** Usado pelo XML. */
     public EstiloDrawable() {
@@ -532,13 +538,41 @@ public class EstiloDrawable extends Drawable {
         poligono(c, 0xFFB0741A, x, y + raio, x + raio, y, x, y, x, y);
     }
 
+    /**
+     * Pontinhos de luz que sobem devagar, balançam para os lados e cintilam. Cada um some perto das
+     * bordas de cima e de baixo, para não aparecer nem sumir de repente ao dar a volta.
+     */
     private void estrelas(Canvas c, int quantas, long semente) {
+        boolean anima = animacoesLigadas();
+        double s = anima ? SystemClock.uptimeMillis() / 1000.0 : 0;
+        float w = largura(), h = altura();
+        float borda = Math.min(24 * d, h * 0.2f);
         Random sorte = new Random(semente);
         for (int i = 0; i < quantas; i++) {
-            p.setColor(Color.argb(50 + sorte.nextInt(130), 214, 206, 255));
-            c.drawCircle(r.left + sorte.nextFloat() * largura(), r.top + sorte.nextFloat() * altura(),
-                    (0.4f + sorte.nextFloat() * 0.9f) * d, p);
+            int opacidade = 50 + sorte.nextInt(130);
+            float x = sorte.nextFloat() * w;
+            float y = sorte.nextFloat() * h;
+            float raio = (0.4f + sorte.nextFloat() * 0.9f) * d;
+            float velocidade = (5 + sorte.nextFloat() * 11) * d;
+            double fase = sorte.nextFloat() * 2 * Math.PI;
+            double ritmo = 0.5 + sorte.nextFloat() * 0.9;
+            if (anima) {
+                y = (float) ((((y - velocidade * s) % h) + h) % h);
+                x += (float) Math.sin(s * ritmo + fase) * 5 * d;
+                float perto = Math.min(1f, Math.min(y, h - y) / borda);
+                opacidade = Math.round(opacidade * perto * (float) (0.8 + 0.4 * Math.sin(s * ritmo * 2.3 + fase)));
+            }
+            p.setColor(Color.argb(opacidade, 214, 206, 255));
+            c.drawCircle(r.left + x, r.top + y, raio, p);
         }
+        // Só o próprio desenho pede o próximo quadro: fora da tela, a animação para sozinha.
+        unscheduleSelf(proximoQuadro);
+        if (anima && isVisible()) scheduleSelf(proximoQuadro, SystemClock.uptimeMillis() + QUADRO_MS);
+    }
+
+    /** Respeita a opção do aparelho de remover animações. */
+    private static boolean animacoesLigadas() {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled();
     }
 
     // ===================== Formas e tintas =====================
