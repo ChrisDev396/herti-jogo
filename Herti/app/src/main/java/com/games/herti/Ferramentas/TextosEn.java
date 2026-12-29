@@ -50,7 +50,7 @@ public class TextosEn {
 
                 {"carta_souzar_a", "Hammer", new TextoImagem[]{TextoImagem.texto("Deal " + (com.games.herti.Baralho.buscarPorNome("carta_souzar_a").efeito + Progresso.bonusEfeito("carta_souzar_a")) + " damage to the target and remove its attack.")}},
                 {"carta_fantasma", "Phantom", new TextoImagem[]{TextoImagem.texto("Deal " + (com.games.herti.Baralho.buscarPorNome("carta_fantasma").efeito + Progresso.bonusEfeito("carta_fantasma")) + " damage to a random enemy row.")}},
-                {"carta_cetro_vampirico", "Vampiric Scepter", new TextoImagem[]{TextoImagem.texto("Deal " + (com.games.herti.Baralho.buscarPorNome("carta_cetro_vampirico").efeito + Progresso.bonusEfeito("carta_cetro_vampirico")) + " damage to each enemy and heal yourself for the total damage dealt to their health.")}},
+                {"carta_cetro_vampirico", "Vampiric Scepter", new TextoImagem[]{TextoImagem.texto("Deal " + (com.games.herti.Baralho.buscarPorNome("carta_cetro_vampirico").efeito + Progresso.bonusEfeito("carta_cetro_vampirico")) + " damage to each enemy and heal yourself for the total damage dealt.")}},
                 {"souzar_b", "Thunder", new TextoImagem[]{TextoImagem.texto("Deal " + com.games.herti.Baralho.buscarPorNome("souzar_b").efeito + " damage to all units in a random row.")}}
         };
     }

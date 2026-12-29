@@ -73,7 +73,10 @@ public class PassivaNova {
         /** Minion 4 ativo: a cura vira dano no jogador. Devolve true se virou (e o dano já foi aplicado). */
         boolean curaViraDano(int cura);
 
-        /** Minion 2 ativo (armadura de fogo): o jogador sofre o mesmo dano que causou nele. */
+        /**
+         * Minion 2 ativo (armadura de fogo) levou um golpe na vida: devolve {@code dano} ao jogador
+         * (o controller só aplica quando a carta termina o efeito).
+         */
         void aoDanoRefletido(CartaBase origem, int dano);
     }
 
@@ -1648,8 +1651,8 @@ public class PassivaNova {
     }
 
     /**
-     * Cetro Vampírico: dano em todas as unidades inimigas e cura o herói no total que entrou na vida
-     * delas. O que a defesa absorver não conta, como nos Morcegos.
+     * Cetro Vampírico: dano em todas as unidades inimigas e cura o herói no total causado, tanto na
+     * vida quanto na defesa delas.
      */
     private void animarCetroVampirico(ContextoHabilidade contexto) {
         List<PlanoDano> planos = reservarDanos(contexto, getCartasInimigas(contexto), getDanoCarta(contexto));
@@ -1671,17 +1674,16 @@ public class PassivaNova {
         Animacao.OrbesVampiricos orbes = new Animacao.OrbesVampiricos() {
             @Override
             public void aoImpacto() {
-                int[] vidaAntes = new int[planos.size()];
-                for (int i = 0; i < vidaAntes.length; i++) {
-                    CartaBase alvo = planos.get(i).carta;
-                    vidaAntes[i] = cartaVivaReal(alvo) ? Math.max(0, alvo.vida) : 0;
+                int[] antes = new int[planos.size()];
+                for (int i = 0; i < antes.length; i++) {
+                    antes[i] = vidaMaisDefesa(planos.get(i).carta);
                 }
                 aplicarDanoSouzarA(contexto, planos, etapa);
-                for (int i = 0; i < vidaAntes.length; i++) {
+                for (int i = 0; i < antes.length; i++) {
                     CartaBase alvo = planos.get(i).carta;
-                    int danoNaVida = vidaAntes[i] - Math.max(0, alvo.vida);
-                    if (danoNaVida > 0) {
-                        cura[0] += danoNaVida;
+                    int causado = antes[i] - vidaMaisDefesa(alvo);
+                    if (causado > 0) {
+                        cura[0] += causado;
                         sugadas.add(alvo);
                     }
                 }
@@ -1704,6 +1706,10 @@ public class PassivaNova {
         }
 
         animacao.animCetroVampirico(getCartasDosPlanos(planos), heroi, orbes);
+    }
+
+    private static int vidaMaisDefesa(CartaBase carta) {
+        return carta == null ? 0 : Math.max(0, carta.vida) + Math.max(0, carta.defesaBotAtual);
     }
 
     private void animarVeigarB(ContextoHabilidade contexto) {

@@ -248,7 +248,7 @@ public class Baralho {
     public static final String CARTA_TOXICO = "toxico";
     /** Martelo da Luz: raio de luz numa unidade inimiga aleatória; remove todas as ações ativas dela. */
     public static final String CARTA_LUZ = "carta_luz";
-    /** Cetro Vampírico: dano em todos os inimigos e cura o jogador no dano que entrou na vida deles. */
+    /** Cetro Vampírico: dano em todos os inimigos e cura o jogador no dano causado (vida e defesa). */
     public static final String CARTA_CETRO_VAMPIRICO = "carta_cetro_vampirico";
     /** Lua: alvo único; o dano da carta vale para cada mana que o jogador tem ao jogá-la. */
     public static final String CARTA_LUA = "carta_lua";
@@ -408,7 +408,7 @@ public class Baralho {
             // Antigas habilidades do Souzar, agora cartas comuns da coleção.
             // Martelo (27/12/2026): X só no alvo e remove o ataque dele no turno.
             new CartaDados(CARTA_MARTELO, 0, "arma", 20, 1).porNivelCarta(5),
-            // Cetro Vampírico (23/12/2026): X de dano em cada inimigo e cura o que entrou na vida deles.
+            // Cetro Vampírico (23/12/2026): X de dano em cada inimigo e cura o dano causado (vida e defesa).
             new CartaDados(CARTA_CETRO_VAMPIRICO, 0, "arma", 10, 1).porNivelCarta(5),
             // Desativada (14/12/2026): fora da coleção e dos decks.
 //            new CartaDados("souzar_b", 60, "arma", 150, 3).porNivelCarta(10),  // 150 de dano numa fileira aleatória

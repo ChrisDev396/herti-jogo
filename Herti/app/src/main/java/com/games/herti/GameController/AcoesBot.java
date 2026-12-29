@@ -181,8 +181,8 @@ public final class AcoesBot {
 
     /**
      * Unidades que vão perder as ações para as cartas já jogadas. O Vórtice só cancela as ações no
-     * impacto da animação, mas os efeitos dos minions "a cada carta jogada" valem na hora em que a
-     * carta sai da mão: sem isto, o próprio Vórtice ainda ativaria a ação que ele remove.
+     * impacto da animação, mas o jogador pode já ter outra carta terminando antes dele: sem isto, a
+     * unidade ainda usaria a ação que o Vórtice jogado vai remover.
      */
     static List<CartaBase> alvosSemAcao(Collection<CartaBase> cartasJogadas) {
         List<CartaBase> alvos = new ArrayList<>();

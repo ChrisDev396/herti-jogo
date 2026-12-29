@@ -50,7 +50,7 @@ public class TextosEs {
 
                 {"carta_souzar_a", "Martillo", new TextoImagem[]{TextoImagem.texto("Causa " + (com.games.herti.Baralho.buscarPorNome("carta_souzar_a").efeito + Progresso.bonusEfeito("carta_souzar_a")) + " de daño al objetivo y quita su ataque.")}},
                 {"carta_fantasma", "Fantasma", new TextoImagem[]{TextoImagem.texto("Causa " + (com.games.herti.Baralho.buscarPorNome("carta_fantasma").efeito + Progresso.bonusEfeito("carta_fantasma")) + " de daño a una fila enemiga aleatoria.")}},
-                {"carta_cetro_vampirico", "Cetro Vampírico", new TextoImagem[]{TextoImagem.texto("Inflige " + (com.games.herti.Baralho.buscarPorNome("carta_cetro_vampirico").efeito + Progresso.bonusEfeito("carta_cetro_vampirico")) + " de daño a cada enemigo y te cura el total de daño que llegue a su vida.")}},
+                {"carta_cetro_vampirico", "Cetro Vampírico", new TextoImagem[]{TextoImagem.texto("Inflige " + (com.games.herti.Baralho.buscarPorNome("carta_cetro_vampirico").efeito + Progresso.bonusEfeito("carta_cetro_vampirico")) + " de daño a cada enemigo y te cura el total de daño causado.")}},
                 {"souzar_b", "Trueno", new TextoImagem[]{TextoImagem.texto("Causa " + com.games.herti.Baralho.buscarPorNome("souzar_b").efeito + " de daño a todas las unidades de una fila aleatoria.")}}
         };
     }

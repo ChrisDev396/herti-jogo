@@ -97,6 +97,10 @@ public class GameControllerNovo {
     private int armaduraHeroiAplicadaTurnoBot;
     private int cartasJogadasTurnoJogador;
     private AcaoCartaPendente acaoCartaEmExecucao;
+    private final ReflexosPendentes reflexosPendentes = new ReflexosPendentes();
+    /** Pausa entre o fim do efeito da carta e o dano devolvido (dá tempo de ver a cura). */
+    private static final long PAUSA_ANTES_REFLEXO_MS = 450L;
+    private static final long PAUSA_DEPOIS_REFLEXO_MS = 350L;
     private boolean aguardandoFimAtaquesBot;
     private List<CartaBase> botsAcaoTurno = new ArrayList<>();
     private int indiceBotAcaoTurno;
@@ -247,9 +251,11 @@ public class GameControllerNovo {
 
             @Override
             public void aoDanoRefletido(CartaBase origem, int dano) {
-                // O reflexo é um dano normal: a armadura do jogador absorve antes da vida.
-                if (dano > 0 && !partidaEncerrada && heroiJogador != null) {
-                    aplicarDanoConfrontoHeroi(dano);
+                if (acaoCartaEmExecucao != null) {
+                    // A carta ainda está fazendo efeito: o minion só devolve quando ela terminar.
+                    reflexosPendentes.somar(origem, dano);
+                } else {
+                    devolverDanoAoJogador(dano);
                 }
             }
         });
@@ -591,6 +597,7 @@ public class GameControllerNovo {
         }
         filaAcoesCarta.clear();
         acaoCartaEmExecucao = null;
+        reflexosPendentes.limpar();
         if (animacao != null) {
             animacao.limparBuffDefesaMagia();
         }
@@ -702,7 +709,6 @@ public class GameControllerNovo {
             descartarCarta(carta);
         }
         limparSlotMao(carta);
-        aplicarEfeitosMinionAoJogarCarta(alvosSemAcao);
         List<CartaBase> cartasCompradas = comprarCartasAoAtivar(
                 nomeCartaUsada,
                 cartaEfeito.dano,
@@ -828,6 +834,51 @@ public class GameControllerNovo {
         }
 
         acao.finalizada = true;
+        if (acao.copiaPendente) {
+            // Efeito duplicado por talento: os minions só reagem depois da cópia.
+            encerrarEfeitoCarta(acao);
+        } else {
+            reagirMinions(acao, () -> encerrarEfeitoCarta(acao));
+        }
+    }
+
+    /**
+     * Reação dos minions à carta, sempre depois de ela fazer todo o efeito (dano, cura, ações
+     * removidas): primeiro a armadura de fogo (minion 2) devolve o dano, depois os efeitos "a cada
+     * carta jogada" (minions 3, 5 e 6).
+     */
+    private void reagirMinions(AcaoCartaPendente acao, Runnable aoTerminar) {
+        int reflexo = partidaEncerrada ? 0 : reflexosPendentes.resolver();
+        Runnable efeitosPorCarta = () -> {
+            if (acao.jogadaDaMao) {
+                aplicarEfeitosMinionAoJogarCarta(getAlvosSemAcao(null));
+            }
+            aoTerminar.run();
+        };
+        if (reflexo <= 0) {
+            efeitosPorCarta.run();
+            return;
+        }
+        if (animacao == null) {
+            devolverDanoAoJogador(reflexo);
+            efeitosPorCarta.run();
+            return;
+        }
+        handler.postDelayed(() -> {
+            devolverDanoAoJogador(reflexo);
+            handler.postDelayed(efeitosPorCarta,
+                    com.games.herti.Ferramentas.RelogioAnim.ms(PAUSA_DEPOIS_REFLEXO_MS));
+        }, com.games.herti.Ferramentas.RelogioAnim.ms(PAUSA_ANTES_REFLEXO_MS));
+    }
+
+    /** O dano devolvido é um dano normal: a armadura do jogador absorve antes da vida. */
+    private void devolverDanoAoJogador(int dano) {
+        if (dano > 0 && !partidaEncerrada && heroiJogador != null) {
+            aplicarDanoConfrontoHeroi(dano);
+        }
+    }
+
+    private void encerrarEfeitoCarta(AcaoCartaPendente acao) {
         if (passivaNova.temHabilidade(acao.cartaEfeito)) {
             passivasPendentes = Math.max(0, passivasPendentes - 1);
         }
@@ -1182,7 +1233,7 @@ public class GameControllerNovo {
     private void enfileirarCopiaTalento(AcaoCartaPendente acaoOriginal) {
         CartaBase copiaEfeito = criarCopiaCartaParaEfeito(acaoOriginal.cartaEfeito);
         copiaEfeito.manaHeroiAntesDeAtivar = acaoOriginal.cartaEfeito.manaHeroiAntesDeAtivar;
-        filaAcoesCarta.addFirst(new AcaoCartaPendente(
+        AcaoCartaPendente copia = new AcaoCartaPendente(
                 copiaEfeito,
                 acaoOriginal.nomeCarta,
                 null,
@@ -1193,7 +1244,10 @@ public class GameControllerNovo {
                 false,
                 true,
                 false
-        ));
+        );
+        copia.jogadaDaMao = acaoOriginal.jogadaDaMao;
+        acaoOriginal.copiaPendente = true;
+        filaAcoesCarta.addFirst(copia);
     }
 
     private List<CartaBase> criarMaoContextoPassiva(CartaBase cartaUsada) {
@@ -1621,12 +1675,12 @@ public class GameControllerNovo {
         List<CartaBase> jogadas = new ArrayList<>();
         if (acaoCartaEmExecucao != null) jogadas.add(acaoCartaEmExecucao.cartaEfeito);
         for (AcaoCartaPendente acao : filaAcoesCarta) jogadas.add(acao.cartaEfeito);
-        jogadas.add(cartaDeAgora);
+        if (cartaDeAgora != null) jogadas.add(cartaDeAgora);
         return AcoesBot.alvosSemAcao(jogadas);
     }
 
     /**
-     * Depois de o jogador usar uma carta: minion 3 põe uma Poção do Bot na pilha de compra,
+     * Depois que a carta do jogador faz todo o efeito: minion 3 põe uma Poção do Bot na pilha de compra,
      * minion 5 congela uma carta aleatória da mão e minion 6 encarece uma em 1 de mana. Minion que
      * é alvo de um Vórtice já jogado ({@code alvosSemAcao}) não faz nada.
      */
@@ -2539,6 +2593,10 @@ public class GameControllerNovo {
         final boolean consomeOrbeMagia;
         final boolean[] manaRecuperadaPorTalento = {false};
         boolean finalizada;
+        /** Um talento duplicou o efeito e a cópia ainda vai rodar: os minions reagem só depois dela. */
+        boolean copiaPendente;
+        /** Veio da mão do jogador (conta como "carta jogada" para os minions 3, 5 e 6). */
+        boolean jogadaDaMao;
 
         AcaoCartaPendente(CartaBase cartaEfeito, String nomeCarta, Baralho.TalentoDados talento,
                            int custoMana, int cartasJogadasAntesNoTurno,
@@ -2561,6 +2619,7 @@ public class GameControllerNovo {
             this.compraAnimada = compraAnimada;
             this.aplicarDefesaAoIniciar = aplicarDefesaAoIniciar;
             this.consomeOrbeMagia = consomeOrbeMagia;
+            this.jogadaDaMao = consomeOrbeMagia;
         }
     }
 }

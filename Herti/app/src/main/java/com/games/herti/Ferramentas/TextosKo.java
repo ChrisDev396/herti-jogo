@@ -31,7 +31,7 @@ public class TextosKo {
                 {"carta_magia3", "소용돌이", new TextoImagem[]{TextoImagem.texto("대상에게 " + (com.games.herti.Baralho.buscarPorNome("carta_magia3").efeito + Progresso.bonusEfeito("carta_magia3")) + " 피해를 주고 모든 행동을 제거합니다.")}},
                 {"carta_souzar_a", "망치", new TextoImagem[]{TextoImagem.texto("대상에게 " + (com.games.herti.Baralho.buscarPorNome("carta_souzar_a").efeito + Progresso.bonusEfeito("carta_souzar_a")) + " 피해를 주고 공격을 제거합니다.")}},
                 {"carta_fantasma", "유령", new TextoImagem[]{TextoImagem.texto("무작위 적 한 줄에 " + (com.games.herti.Baralho.buscarPorNome("carta_fantasma").efeito + Progresso.bonusEfeito("carta_fantasma")) + " 피해를 줍니다.")}},
-                {"carta_cetro_vampirico", "흡혈의 홀", new TextoImagem[]{TextoImagem.texto("모든 적에게 각각 " + (com.games.herti.Baralho.buscarPorNome("carta_cetro_vampirico").efeito + Progresso.bonusEfeito("carta_cetro_vampirico")) + " 피해를 주고, 적의 생명력에 준 총 피해만큼 나를 회복합니다.")}},
+                {"carta_cetro_vampirico", "흡혈의 홀", new TextoImagem[]{TextoImagem.texto("모든 적에게 각각 " + (com.games.herti.Baralho.buscarPorNome("carta_cetro_vampirico").efeito + Progresso.bonusEfeito("carta_cetro_vampirico")) + " 피해를 주고, 준 총 피해만큼 나를 회복합니다.")}},
                 {"livro", "비전의 책", new TextoImagem[]{TextoImagem.texto("적 유닛에 조준을 끌어다 놓으세요: 현재 행동을 제거하고 " + com.games.herti.Baralho.buscarPorNome("livro").efeito + " 피해를 줍니다.")}},
                 {"centauro", "Belia", new TextoImagem[]{TextoImagem.texto("대상 하나에게 피해 3을 줍니다")}},
                 {"centauro_a", "Belia", new TextoImagem[]{TextoImagem.texto("다음 능력 효과를 한 번 더 발동합니다. 마지막 충전이면 Belia가 3 회복합니다")}},

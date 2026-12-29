@@ -31,7 +31,7 @@ public class TextosJa {
                 {"carta_magia3", "渦", new TextoImagem[]{TextoImagem.texto("対象に" + (com.games.herti.Baralho.buscarPorNome("carta_magia3").efeito + Progresso.bonusEfeito("carta_magia3")) + "ダメージを与え、全行動を消す。")}},
                 {"carta_souzar_a", "ハンマー", new TextoImagem[]{TextoImagem.texto("対象に" + (com.games.herti.Baralho.buscarPorNome("carta_souzar_a").efeito + Progresso.bonusEfeito("carta_souzar_a")) + "ダメージを与え、攻撃を消す。")}},
                 {"carta_fantasma", "ファントム", new TextoImagem[]{TextoImagem.texto("ランダムな敵の列1つに" + (com.games.herti.Baralho.buscarPorNome("carta_fantasma").efeito + Progresso.bonusEfeito("carta_fantasma")) + "ダメージ。")}},
-                {"carta_cetro_vampirico", "吸血の王笏", new TextoImagem[]{TextoImagem.texto("すべての敵にそれぞれ" + (com.games.herti.Baralho.buscarPorNome("carta_cetro_vampirico").efeito + Progresso.bonusEfeito("carta_cetro_vampirico")) + "ダメージを与え、敵のライフに与えた合計ダメージ分あなたを回復する。")}},
+                {"carta_cetro_vampirico", "吸血の王笏", new TextoImagem[]{TextoImagem.texto("すべての敵にそれぞれ" + (com.games.herti.Baralho.buscarPorNome("carta_cetro_vampirico").efeito + Progresso.bonusEfeito("carta_cetro_vampirico")) + "ダメージを与え、与えた合計ダメージ分あなたを回復する。")}},
                 {"livro", "秘術の書", new TextoImagem[]{TextoImagem.texto("敵ユニットに照準をドラッグ：現在の行動を取り消し、" + com.games.herti.Baralho.buscarPorNome("livro").efeito + "ダメージを与える。")}},
                 {"centauro", "Belia", new TextoImagem[]{TextoImagem.texto("対象1体に3ダメージを与える")}},
                 {"centauro_a", "Belia", new TextoImagem[]{TextoImagem.texto("次のスキルを2回発動する。最後のチャージならBeliaが3回復する")}},

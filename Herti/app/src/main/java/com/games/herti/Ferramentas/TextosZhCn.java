@@ -31,7 +31,7 @@ public class TextosZhCn {
                 {"carta_magia3", "漩涡", new TextoImagem[]{TextoImagem.texto("对目标造成" + (com.games.herti.Baralho.buscarPorNome("carta_magia3").efeito + Progresso.bonusEfeito("carta_magia3")) + "点伤害并移除其行动。")}},
                 {"carta_souzar_a", "战锤", new TextoImagem[]{TextoImagem.texto("对目标造成" + (com.games.herti.Baralho.buscarPorNome("carta_souzar_a").efeito + Progresso.bonusEfeito("carta_souzar_a")) + "点伤害并移除其攻击。")}},
                 {"carta_fantasma", "幽灵", new TextoImagem[]{TextoImagem.texto("对随机一排敌人造成" + (com.games.herti.Baralho.buscarPorNome("carta_fantasma").efeito + Progresso.bonusEfeito("carta_fantasma")) + "点伤害。")}},
-                {"carta_cetro_vampirico", "吸血权杖", new TextoImagem[]{TextoImagem.texto("对每个敌人造成" + (com.games.herti.Baralho.buscarPorNome("carta_cetro_vampirico").efeito + Progresso.bonusEfeito("carta_cetro_vampirico")) + "点伤害，并为你恢复等同于对其生命造成的总伤害的生命值。")}},
+                {"carta_cetro_vampirico", "吸血权杖", new TextoImagem[]{TextoImagem.texto("对每个敌人造成" + (com.games.herti.Baralho.buscarPorNome("carta_cetro_vampirico").efeito + Progresso.bonusEfeito("carta_cetro_vampirico")) + "点伤害，并为你恢复等同于造成的总伤害的生命值。")}},
                 {"livro", "奥术之书", new TextoImagem[]{TextoImagem.texto("将准星拖到一个敌方单位上：移除其当前行动并造成" + com.games.herti.Baralho.buscarPorNome("livro").efeito + "点伤害。")}},
                 {"centauro", "Belia", new TextoImagem[]{TextoImagem.texto("对一个目标造成3点伤害")}},
                 {"centauro_a", "Belia", new TextoImagem[]{TextoImagem.texto("使下一个技能效果额外触发1次。如果是最后一层充能，Belia恢复3点生命")}},
