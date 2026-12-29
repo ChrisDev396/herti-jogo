@@ -3,7 +3,9 @@ package com.games.herti.Ferramentas;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
+import android.animation.Keyframe;
 import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Context;
@@ -1222,13 +1224,7 @@ public class Animacao {
                 new CetroVampiricoView.Eventos() {
                     @Override
                     public void aoImpacto() {
-                        // A esfera cobre o centro da carta: o "-5" sai na frente dela.
-                        numeroNaFrente = true;
-                        try {
-                            orbes.aoImpacto();
-                        } finally {
-                            numeroNaFrente = false;
-                        }
+                        orbes.aoImpacto();
                     }
 
                     @Override
@@ -1254,13 +1250,7 @@ public class Animacao {
         adicionarOverlay(new RaiosConectadosView(viewPrincipal.getContext(), pos, new RaiosConectadosView.Eventos() {
             @Override
             public void aoImpacto() {
-                // A bola cobre o centro da carta: o número sai na frente dela.
-                numeroNaFrente = true;
-                try {
-                    if (onImpacto != null) onImpacto.run();
-                } finally {
-                    numeroNaFrente = false;
-                }
+                if (onImpacto != null) onImpacto.run();
             }
 
             @Override
@@ -1340,13 +1330,7 @@ public class Animacao {
                 new SolarView.Eventos() {
                     @Override
                     public void aoImpacto() {
-                        // O clarão cobre o centro da carta: o número sai na frente dele.
-                        numeroNaFrente = true;
-                        try {
-                            if (onImpacto != null) onImpacto.run();
-                        } finally {
-                            numeroNaFrente = false;
-                        }
+                        if (onImpacto != null) onImpacto.run();
                     }
 
                     @Override
@@ -3605,12 +3589,15 @@ public class Animacao {
         else{
         }
 
-        float[] centro = numeroNaFrente ? centroNaPrincipal(viewCarta) : null;
+        // O número sai sempre por cima dos efeitos da tela (só dentro da carta se ela não estiver nela).
+        float[] centro = centroNaPrincipal(viewCarta);
+        // Golpes seguidos na mesma carta: o número novo toma o lugar do anterior, sem sobrepor.
+        View anterior = numeroPorCarta.put(viewCarta, txtAnim);
+        if (anterior != null) anterior.setVisibility(View.INVISIBLE);
         boolean[] terminou = {false};   // animações desligadas no aparelho: acaba antes de entrar na tela
         ViewGroup paiTxt = centro != null ? viewPrincipal : viewCarta;
         if (centro != null) {
             posicionarNaFrente(txtAnim, centro);
-            txtAnim.setTextColor(Color.WHITE);   // vermelho sumiria em cima da esfera vermelha
         }
         if (centro != null) {
             // Chamado de dentro do desenho do efeito: só mexe na tela depois que o quadro termina.
@@ -3623,8 +3610,11 @@ public class Animacao {
         }
 
         long segundos = 600;//1400
-        // Animação de fade-in
-        ObjectAnimator fadeIn = ObjectAnimator.ofFloat(txtAnim, "alpha", 1f, 0.10f);
+        // Fica inteiro enquanto o efeito ainda está na carta e só some no fim: meio transparente,
+        // o efeito apareceria através do número.
+        ObjectAnimator fadeIn = ObjectAnimator.ofPropertyValuesHolder(txtAnim, PropertyValuesHolder.ofKeyframe(
+                View.ALPHA, Keyframe.ofFloat(0f, 1f), Keyframe.ofFloat(0.65f, 1f), Keyframe.ofFloat(1f, 0f)));
+        fadeIn.setInterpolator(new LinearInterpolator());
         fadeIn.setDuration(segundos);
 
         // Animação de leve expansão
@@ -3638,6 +3628,7 @@ public class Animacao {
                 temPassiva = Math.max(0, temPassiva - 1);
                 terminou[0] = true;
                 paiTxt.removeView(txtAnim);
+                if (numeroPorCarta.get(viewCarta) == txtAnim) numeroPorCarta.remove(viewCarta);
 
                 Tipo.getTxt(
                         cartaBase.tipo,
@@ -3659,9 +3650,10 @@ public class Animacao {
         animatorSet.start();
     }
 
-    /** Enquanto true, os números de dano saem por cima dos efeitos da tela, e não dentro da carta. */
-    private boolean numeroNaFrente;
+    /** Número que está saindo agora de cada carta. */
+    private final Map<View, View> numeroPorCarta = new HashMap<>();
 
+    /** Põe o número no centro da carta, numa camada acima dos efeitos (que ficam em 60dp). */
     private void posicionarNaFrente(TextView txt, float[] centro) {
         ConstraintLayout.LayoutParams params = new ConstraintLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
