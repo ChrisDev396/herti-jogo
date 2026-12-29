@@ -453,75 +453,59 @@ public class EstiloDrawable extends Drawable {
     }
 
     /**
-     * Botões laranja do Arcano azul com moldura amarela: arredondado (filete de luz por dentro),
-     * pílula (aro duplo e gema em cada ponta) e quadrado (corte esmeralda, com gemas nos cantos).
+     * Botões laranja do Arcano azul, lisos e sem moldura: arredondado (base escura embaixo e
+     * reflexos), pílula (brilho de vidro em cima) e quadrado (corte esmeralda).
      */
     private void botaoFormato(Canvas c, int variante) {
         float l = r.left, t = r.top, rr = r.right, b = r.bottom, h = altura();
         float raio = raioBotao(h);
-        float m = Math.max(1.8f * d, h * 0.05f);
-        int[] corpo = variante == CINZA ? new int[]{0xFF8A93A0, 0xFF4C5561}
-                : variante == OURO ? new int[]{0xFFF3CF63, 0xFFB48320} : new int[]{0xFFF3954A, 0xFFAC4B18};
-        int[] aro = variante == CINZA ? new int[]{0xFFCCD3DB, 0xFF69737F} : new int[]{0xFFFFE9A8, 0xFFA8761F};
-        int fresta = variante == NORMAL ? 0xFF3C1706 : variante == OURO ? 0xFF46300A : 0xFF20262D;
+        int[] corpo = variante == CINZA ? new int[]{0xFF8A93A0, 0xFF535C68}
+                : variante == OURO ? new int[]{0xFFF3CF63, 0xFFBE8C26} : new int[]{0xFFF59A4E, 0xFFBC561D};
+        int base = variante == CINZA ? 0xFF353C46 : variante == OURO ? 0xFF7A5512 : 0xFF75300D;
 
-        redondo(forma, l, t, rr, b, raio);
-        cheio(c, forma, aro[0], aro[1], t, b);
-        redondo(forma, l + m, t + m, rr - m, b - m, raio - m);
-        cor(c, forma, fresta);
-        float k = m + Math.max(d, h * 0.025f);
-        l += k; rr -= k; t += k; b -= k;
-        raio = Math.max(formato == EstiloUI.BOTAO_QUADRADO ? 1.5f * d : 0, raio - k);
-        redondo(forma, l, t, rr, b, raio);
-        cheio(c, forma, corpo[0], corpo[1], t, b);
-
-        float hb = b - t;
-        boolean largo = rr - l > hb * 2f;
-        int s = c.save();
-        c.clipPath(forma);
-        if (formato == EstiloUI.BOTAO_ARREDONDADO) {
-            linhaFade(c, l, t, rr, t + hb * 0.5f, 0x47FFFFFF, 0x0AFFFFFF, false);
-            linhaFade(c, l, b - hb * 0.3f, rr, b, 0x00000000, 0x40000000, false);
-            reflexos(c, l + (rr - l) * 0.2f, t, b, hb);
-        } else if (formato == EstiloUI.BOTAO_PILULA) {
-            radial(c, (l + rr) / 2, t, (rr - l) * 0.5f, 0x47FFE3B0, 0);
-            linhaFade(c, l, b - hb * 0.4f, rr, b, 0x00000000, 0x4D000000, false);
-            // Meia-lua de luz acompanhando a borda de cima.
-            float g = hb * 0.09f;
-            redondo(aux, l + g, t + g, rr - g, t + hb * 0.46f, hb * 0.23f);
-            p.setColor(0xFF000000);
-            p.setShader(new LinearGradient(0, t + g, 0, t + hb * 0.46f, 0x59FFFFFF, 0x05FFFFFF, Shader.TileMode.CLAMP));
-            c.drawPath(aux, p);
-            p.setShader(null);
-        } else {
-            // Corte esmeralda: mesa no centro e quatro facetas retas em volta.
-            float f = hb * 0.17f;
+        if (formato == EstiloUI.BOTAO_QUADRADO) {
+            redondo(forma, l, t, rr, b, raio);
+            cheio(c, forma, corpo[0], corpo[1], t, b);
+            int s = c.save();
+            c.clipPath(forma);
+            // Mesa no centro e quatro facetas retas em volta.
+            float f = h * 0.15f;
             poligono(c, 0x59FFFFFF, l, t, rr, t, rr - f, t + f, l + f, t + f);
             poligono(c, 0x26FFFFFF, l, t, l + f, t + f, l + f, b - f, l, b);
             poligono(c, 0x33000000, rr, t, rr - f, t + f, rr - f, b - f, rr, b);
             poligono(c, 0x59000000, l, b, rr, b, rr - f, b - f, l + f, b - f);
             c.clipRect(l + f, t + f, rr - f, b - f);
+            reflexos(c, l + (rr - l) * 0.2f, t, b, h);
+            c.restoreToCount(s);
+            return;
+        }
+
+        // Espessura do botão: a mesma forma, mais escura, aparecendo só embaixo.
+        redondo(forma, l, t, rr, b, raio);
+        cor(c, forma, base);
+        b -= Math.max(2 * d, h * 0.07f);
+        float hb = b - t;
+        raio = Math.min(raio, hb / 2);
+        redondo(forma, l, t, rr, b, raio);
+        cheio(c, forma, corpo[0], corpo[1], t, b);
+        int s = c.save();
+        c.clipPath(forma);
+        if (formato == EstiloUI.BOTAO_ARREDONDADO) {
+            linhaFade(c, l, t, rr, t + hb * 0.5f, 0x40FFFFFF, 0x0AFFFFFF, false);
             reflexos(c, l + (rr - l) * 0.2f, t, b, hb);
+        } else {
+            radial(c, (l + rr) / 2, t, (rr - l) * 0.5f, 0x40FFE3B0, 0);
+            float g = hb * 0.09f;
+            redondo(aux, l + g * 1.6f, t + g, rr - g * 1.6f, t + hb * 0.48f, hb * 0.2f);
+            p.setColor(0xFF000000);
+            p.setShader(new LinearGradient(0, t + g, 0, t + hb * 0.48f, 0x59FFFFFF, 0x05FFFFFF, Shader.TileMode.CLAMP));
+            c.drawPath(aux, p);
+            p.setShader(null);
         }
         c.restoreToCount(s);
-
-        if (formato == EstiloUI.BOTAO_ARREDONDADO) {
-            float g = Math.max(1.6f * d, hb * 0.06f);
-            redondo(aux, l + g, t + g, rr - g, b - g, Math.max(0, raio - g));
-            traco(c, aux, Math.max(0.8f * d, h * 0.014f), 0x99FFF0C8, 0x33FFF0C8, t, b);
-        } else if (formato == EstiloUI.BOTAO_PILULA && largo && variante != CINZA) {
-            float g = hb * 0.13f;
-            gema(c, l + hb * 0.36f, (t + b) / 2, g);
-            gema(c, rr - hb * 0.36f, (t + b) / 2, g);
-        } else if (formato == EstiloUI.BOTAO_QUADRADO) {
-            // Gemas nos quatro cantos, como nos painéis.
-            float g = Math.max(2.6f * d, h * 0.085f);
-            float x = g * 0.95f;
-            gema(c, r.left + x, r.top + x, g);
-            gema(c, r.right - x, r.top + x, g);
-            gema(c, r.left + x, r.bottom - x, g);
-            gema(c, r.right - x, r.bottom - x, g);
-        }
+        // Ao apertar, escurece o botão inteiro, com a base.
+        redondo(aux, l, t, rr, r.bottom, raioBotao(h));
+        forma.op(aux, Path.Op.UNION);
     }
 
     /** Reflexos inclinados do cristal. */
@@ -735,12 +719,8 @@ public class EstiloDrawable extends Drawable {
             textura(c, forma, 255);
             blocos(c, l, t, rr, b, altura() / 2f, 0x4D000000, 0x14FFE8D0);
         } else if (estilo == ARCANO) {
-            // No Arcano azul a barra do topo é laranja; as de baixo (abas e partida) são azuis.
-            boolean laranja = azul && !linhaEmCima;
-            cheio(c, forma, laranja ? 0xFFD8702C : tom(0xFF3A2268, 0xFF2A4663),
-                    laranja ? 0xFF74300E : tom(0xFF150A2C, 0xFF0F1C2B), t, b);
-            radial(c, r.centerX(), t, largura() * 0.55f,
-                    laranja ? 0x59FFB45E : tom(0x4D9B5CFF, 0x4D4E9AD8), 0);
+            cheio(c, forma, tom(0xFF3A2268, 0xFF2A4663), tom(0xFF150A2C, 0xFF0F1C2B), t, b);
+            radial(c, r.centerX(), t, largura() * 0.55f, tom(0x4D9B5CFF, 0x4D4E9AD8), 0);
             estrelas(c, 26, 3);
         } else {
             cheio(c, forma, 0xFF54392A, 0xFF2B1C12, t, b);
