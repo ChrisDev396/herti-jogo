@@ -1019,7 +1019,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
 
     private FrameLayout adicionarOrbeManaHud(float tamanho, float esquerda, float base) {
         FrameLayout mana = criarOrbePainel(R.drawable.icone_mana, u(tamanho), 0f);
-        mana.setBackground(new com.games.herti.Ferramentas.OrbeVivaDrawable(getResources(), R.drawable.icone_mana, 13));
+        mana.setBackground(new com.games.herti.Ferramentas.OrbeVivaDrawable(getResources(), false, 13));
         orbeHudMana = mana;
         Animacao.orbeManaHud = new java.lang.ref.WeakReference<>(mana);
         txtHudMana = (TextView) mana.getChildAt(0);
@@ -1410,7 +1410,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         painelJogador.setClipChildren(false);
 
         FrameLayout vida = criarOrbePainel(R.drawable.icone_vida, tamanhoVida, 0.40f);
-        vida.setBackground(new com.games.herti.Ferramentas.OrbeVivaDrawable(getResources(), R.drawable.icone_vida, 17));
+        vida.setBackground(new com.games.herti.Ferramentas.OrbeVivaDrawable(getResources(), true, 17));
         orbePainelVida = vida;
         txtPainelVida = (TextView) vida.getChildAt(0);
         painelJogador.addView(vida, new FrameLayout.LayoutParams(tamanhoVida, tamanhoVida));
@@ -2361,7 +2361,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
 
     private void configurarOrbeVidaDuelo(ConstraintLayout orbe, StrokeTextView texto, boolean jogador) {
         int tamanho = jogador ? u(HUD_VIDA_U) : getDp(TAMANHO_BOTAO_LOJA_DP);
-        orbe.setBackgroundResource(R.drawable.icone_vida);
+        orbe.setBackground(new com.games.herti.Ferramentas.OrbeVivaDrawable(getResources(), true, 17));
         texto.setTypeface(ResourcesCompat.getFont(this, R.font.lugate_regular));
         texto.setTextColor(getColor(R.color.white));
         texto.setGravity(Gravity.CENTER);
