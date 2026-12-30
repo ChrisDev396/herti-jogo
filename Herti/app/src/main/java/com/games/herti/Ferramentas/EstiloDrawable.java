@@ -52,6 +52,10 @@ public class EstiloDrawable extends Drawable {
     private static final int OURO_ESCURO = 0xFF7A5C2A;
     /** Cores dos três rastros de luz do fundo. */
     private static final int[] TONS_RASTRO = {0x7FE3E0, 0xE3C67E, 0x5FB9D6};
+    /** Altura de cada rastro na tela (0 = topo, 1 = base). */
+    private static final float[] ALTURA_RASTRO = {0.2f, 0.53f, 0.84f};
+    /** De quanto em quanto tempo dois rastros se encontram, e que parte desse tempo o encontro dura. */
+    private static final double ENCONTRO_S = 28, DURACAO_ENCONTRO = 0.36;
     private static final int[] TONS_BRASA = {0xFFB066, 0xFFD9A0, 0xFF8A45};
 
     private static Bitmap textura;
@@ -638,7 +642,7 @@ public class EstiloDrawable extends Drawable {
 
     private void jogar(Canvas c) {
         if (jogarMenu == 0 || desativado) {
-            jogarReto(c);
+            botao(c, NORMAL); // o mesmo laranja reto dos outros botões
             return;
         }
         float afunda = pressionado ? 2 * d : 0;
@@ -649,33 +653,6 @@ public class EstiloDrawable extends Drawable {
         else jogarBrasa(c, base);
         if (pressionado) escurecer(c, 0x40000000);
         r.top -= afunda;
-    }
-
-    /** Botão laranja reto dentro de uma moldura de fio dourado, que fecha em ponta dos dois lados. */
-    private void jogarReto(Canvas c) {
-        float l = r.left + d, t = r.top + d, rr = r.right - d, b = r.bottom - d, cy = r.centerY();
-        float folga = 5 * d, bico = 13 * d, h = b - t;
-        aux.reset();
-        aux.moveTo(l + bico, t);
-        aux.lineTo(rr - bico, t);
-        aux.lineTo(rr - bico, t + h * 0.22f);
-        aux.lineTo(rr, cy);
-        aux.lineTo(rr - bico, b - h * 0.22f);
-        aux.lineTo(rr - bico, b);
-        aux.lineTo(l + bico, b);
-        aux.lineTo(l + bico, b - h * 0.22f);
-        aux.lineTo(l, cy);
-        aux.lineTo(l + bico, t + h * 0.22f);
-        aux.close();
-        cheio(c, aux, 0xFF103540, 0xFF05141A, t, b);
-        traco(c, aux, 1.4f * d, OURO_CLARO, OURO_ESCURO, t, b);
-        for (int lado = -1; lado <= 1; lado += 2) {
-            losango(c, r.centerX() + lado * (largura() / 2 - 8.5f * d), cy, 3.6f * d, OURO_CLARO);
-        }
-        RectF tudo = new RectF(r);
-        r.set(l + bico + folga, t + folga, rr - bico - folga, b - folga);
-        botao(c, NORMAL);
-        r.set(tudo);
     }
 
     /** Mesmo recorte de canto dos painéis azuis, em laranja, com um vinco fino por dentro. */
@@ -991,8 +968,9 @@ public class EstiloDrawable extends Drawable {
     }
 
     /**
-     * Três rastros de luz que atravessam a tela na horizontal, em curvas longas e lentas. Eles se
-     * afastam e se entrelaçam conforme a posição e o tempo, e de vez em quando um faz uma curva maior.
+     * Três rastros de luz que atravessam a tela na horizontal, em curvas longas e lentas. Cada um
+     * tem a sua altura, longe dos outros, e de vez em quando faz uma curva maior. A cada ENCONTRO_S
+     * segundos, dois vizinhos se aproximam, se entrelaçam por uns instantes e se separam de novo.
      * Um clarão corre por cada linha e deixa a cauda para trás.
      */
     private void rastros(Canvas c, int[] tons) {
@@ -1001,7 +979,10 @@ public class EstiloDrawable extends Drawable {
         float w = largura(), h = altura(), passo = 10 * d;
         // Medidas para a tela cheia; numa área mais baixa, tudo encolhe junto.
         float e = Math.min(1f, h / (800 * d)) * d;
-        float centro = r.top + h * (0.58f + 0.05f * (float) Math.sin(s * 0.11));
+        double ciclo = s / ENCONTRO_S;
+        int de = (int) ((long) ciclo % 2);                 // par da vez: 0 e 1, depois 1 e 2
+        double parte = (ciclo % 1) / DURACAO_ENCONTRO;
+        double junto = parte < 1 ? Math.pow(Math.sin(Math.PI * parte), 2) : 0;
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeCap(Paint.Cap.ROUND);
         for (int i = 0; i < tons.length; i++) {
@@ -1012,11 +993,16 @@ public class EstiloDrawable extends Drawable {
             float antX = 0, antY = 0;
             for (float x = -passo; x <= w + passo; x += passo) {
                 double k = x / d;
-                // Trança: quando este ângulo gira, as linhas trocam de lugar e se cruzam.
-                double giro = 1.9 * Math.sin(k * 0.006 - s * 0.19) + 0.14 * s;
                 float px = r.left + x;
-                float py = centro + e * (float) (58 * Math.sin(giro + fase)
+                double solto = h * ALTURA_RASTRO[i] + e * (45 * Math.sin(k * 0.006 - s * 0.19 + fase)
                         + curva * Math.sin(k * 0.0105 - s * 0.32 + fase * 0.6));
+                double y = solto;
+                if (junto > 0 && (i == de || i == de + 1)) {
+                    double meio = h * (ALTURA_RASTRO[de] + ALTURA_RASTRO[de + 1]) / 2;
+                    double tranca = meio + (i == de ? -1 : 1) * e * 48 * Math.cos(k * 0.012 - s * 0.35);
+                    y += (tranca - solto) * junto;
+                }
+                float py = r.top + (float) y;
                 if (x < 0) onda.moveTo(px, py);
                 else onda.quadTo(antX, antY, (antX + px) / 2, (antY + py) / 2);
                 antX = px;
