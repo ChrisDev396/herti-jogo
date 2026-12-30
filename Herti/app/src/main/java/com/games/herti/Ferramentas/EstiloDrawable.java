@@ -562,8 +562,8 @@ public class EstiloDrawable extends Drawable {
     // ---------- Fundo do menu ----------
 
     /**
-     * Fundo das telas do menu: a névoa azul original, com um brilho desfocado. O layout gira
-     * a imagem 180 graus: a névoa segue o giro, como sempre foi, e o resto é desenhado invertido.
+     * Fundo das telas do menu: a névoa azul original, com um brilho desfocado. No menu o
+     * clarão da névoa fica embaixo (imagem sem giro); só a tela de carregamento gira o fundo 180 graus.
      */
     private void fundo(Canvas c) {
         if (fundoMenu == 0) nevoaAzul(c);

@@ -4479,7 +4479,8 @@ public class SalaNovoModoActivity extends AppCompatActivity {
     private PassoTutorial passoTutorial;
 
     private void iniciarTutorial() {
-        btnDesistirPartida.setVisibility(View.GONE);
+        // INVISIBLE, não GONE: a faixa de turno usa a posição da bandeira para ficar no topo da mesa.
+        btnDesistirPartida.setVisibility(View.INVISIBLE);
         tutorialView = new com.games.herti.Ferramentas.TutorialPartidaView(
                 this, Textos.t(Textos.TUTORIAL_PULAR), this::concluirTutorial);
         // Acima da HUD e dos efeitos, como os painéis da partida.

@@ -145,22 +145,28 @@ public class DeckFragment extends Fragment {
     }
 
     /**
-     * Botão pequeno "Limpar": o primeiro toque pede confirmação (fica vermelho por 3 s), o segundo
+     * Lixeira: o primeiro toque pede confirmação (fica vermelha, com o texto, por 3 s), o segundo
      * limpa. Assim um toque sem querer não apaga o deck.
      */
     private TextView criarBotaoLimpar() {
         TextView botao = new TextView(requireContext());
-        botao.setText(Textos.t(Textos.DECK_LIMPAR));
+        botao.setContentDescription(Textos.t(Textos.DECK_LIMPAR));
+        android.graphics.drawable.Drawable lixeira = androidx.core.content.ContextCompat.getDrawable(
+                requireContext(), R.drawable.ic_lixeira);
+        lixeira.setBounds(0, 0, getDp(20), getDp(20));
+        botao.setCompoundDrawablesRelative(lixeira, null, null, null);
         botao.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         botao.setTypeface(FonteIdioma.getTypefaceComFallback(requireContext(),
                 R.font.averiaseriflibre_regular, Typeface.BOLD));
         botao.setGravity(Gravity.CENTER);
-        botao.setPadding(getDp(12), getDp(1), getDp(12), getDp(1));
+        botao.setPadding(getDp(9), getDp(5), getDp(9), getDp(5));
         aplicarEstiloLimpar(botao, false);
         final boolean[] confirmando = {false};
         final Runnable cancelar = () -> {
             confirmando[0] = false;
-            botao.setText(Textos.t(Textos.DECK_LIMPAR));
+            botao.setText("");
+            botao.setCompoundDrawablePadding(0);
+            botao.setContentDescription(Textos.t(Textos.DECK_LIMPAR));
             aplicarEstiloLimpar(botao, false);
         };
         botao.setOnClickListener(v -> {
@@ -171,6 +177,8 @@ public class DeckFragment extends Fragment {
             }
             confirmando[0] = true;
             botao.setText(Textos.t(Textos.DECK_LIMPAR_CONFIRMAR));
+            botao.setCompoundDrawablePadding(getDp(6));
+            botao.setContentDescription(Textos.t(Textos.DECK_LIMPAR_CONFIRMAR));
             aplicarEstiloLimpar(botao, true);
             botao.postDelayed(cancelar, 3000L);
         });
@@ -226,7 +234,7 @@ public class DeckFragment extends Fragment {
         LinearLayout painelDeck = criarPainel(Textos.t(Textos.DECK_BARALHO),
                 Baralho.contarCartas(deck) + "/" + Baralho.MAX_CARTAS_DECK);
         if (Baralho.contarCartas(deck) > 0) {
-            // Botão "Limpar" na faixa do título, do lado oposto ao contador.
+            // Lixeira na faixa do título, do lado oposto ao contador.
             FrameLayout faixa = (FrameLayout) painelDeck.getChildAt(0);
             faixa.addView(criarBotaoLimpar(), new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
                     FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL | Gravity.START));

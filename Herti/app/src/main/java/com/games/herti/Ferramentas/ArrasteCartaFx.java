@@ -141,14 +141,13 @@ public class ArrasteCartaFx implements Choreographer.FrameCallback {
 
     // ------------------------------------------------------------------ chama
 
-    /** Camada logo atrás da carta: brilho azul na borda e labaredas saindo do contorno. */
+    /** Camada logo atrás da carta: só as labaredas saindo do contorno. */
     private final class ChamaView extends View {
 
         private static final long ENTRADA_MS = 160L, SAIDA_MS = 220L;
         private static final float EMISSAO_POR_S = 230f;
 
         private final Paint aditivo = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint borda = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final Random random = new Random();
         private final List<Labareda> labaredas = new ArrayList<>();
         private final Matrix matriz = new Matrix();
@@ -165,10 +164,7 @@ public class ArrasteCartaFx implements Choreographer.FrameCallback {
 
         ChamaView(Context context) {
             super(context);
-            PorterDuffXfermode add = new PorterDuffXfermode(PorterDuff.Mode.ADD);
-            aditivo.setXfermode(add);
-            borda.setXfermode(add);
-            borda.setStyle(Paint.Style.STROKE);
+            aditivo.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.ADD));
             setWillNotDraw(false);
             setClickable(false);
             setFocusable(false);
@@ -205,7 +201,6 @@ public class ArrasteCartaFx implements Choreographer.FrameCallback {
 
             if (cartaVisivel) atualizarMatriz();
             if (cartaVisivel && intensidade > 0f) {
-                desenharBrilho(canvas, agora, intensidade);
                 if (inicioSaida < 0) emitir(dt, intensidade);
             }
             atualizarLabaredas(canvas, dt);
@@ -230,27 +225,6 @@ public class ArrasteCartaFx implements Choreographer.FrameCallback {
         private void atualizarMatriz() {
             matriz.set(carta.getMatrix());
             matriz.postTranslate(carta.getLeft(), carta.getTop());
-        }
-
-        private void desenharBrilho(Canvas canvas, long agora, float intensidade) {
-            float w = carta.getWidth(), h = carta.getHeight();
-            float raio = 6f * dp;
-            float tremor = 0.82f + 0.18f * (float) Math.sin(agora / 52.0)
-                    * (float) Math.sin(agora / 84.0 + 1.3);
-            canvas.save();
-            canvas.concat(matriz);
-            rect.set(0, 0, w, h);
-            // Camadas de traço largo e fraco até fino e forte: um brilho "borrado" sem BlurMaskFilter.
-            int[] larguras = {30, 21, 13, 7, 3};
-            int[] alfas = {20, 30, 48, 80, 150};
-            int[] cores = {Color.rgb(20, 60, 255), Color.rgb(30, 95, 255), Color.rgb(50, 140, 255),
-                    Color.rgb(90, 190, 255), Color.rgb(170, 230, 255)};
-            for (int i = 0; i < larguras.length; i++) {
-                borda.setStrokeWidth(larguras[i] * dp);
-                borda.setColor(comAlpha(cores[i], (int) (alfas[i] * intensidade * tremor)));
-                canvas.drawRoundRect(rect, raio, raio, borda);
-            }
-            canvas.restore();
         }
 
         /** Velocidade com que o fogo corre em volta da carta (sentido horário), em dp/s. */
