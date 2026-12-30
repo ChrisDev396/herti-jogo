@@ -283,7 +283,7 @@ public class TextosPtBr {
         t.put(Textos.TALENTO_DESEQUIPAR, "Desequipar");
         t.put(Textos.LOJA_PACOTE_TALENTOS, "Pacote de talentos");
         t.put(Textos.LOJA_TALENTOS, "%d talentos");
-        t.put(Textos.LOJA_CRISTAIS_TITULO, "Cartas de cristal");
+        t.put(Textos.LOJA_CRISTAIS_TITULO, "Cristais");
         t.put(Textos.LOJA_CRISTAIS, "%d cristais");
         t.put(Textos.CRISTAIS_PARA_QUE, "Servem para evoluir qualquer carta");
         t.put(Textos.PROGRESSO_CRISTAIS_INSUFICIENTES, "Cristais insuficientes");

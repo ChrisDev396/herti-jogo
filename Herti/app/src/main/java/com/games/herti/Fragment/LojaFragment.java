@@ -1,6 +1,9 @@
 package com.games.herti.Fragment;
 
 import android.graphics.Typeface;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.RectF;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.util.TypedValue;
@@ -23,6 +26,7 @@ import androidx.fragment.app.Fragment;
 
 import com.games.herti.Baralho;
 import com.games.herti.MenuActivity;
+import com.games.herti.Ferramentas.CompraCristaisView;
 import com.games.herti.Ferramentas.EstiloUI;
 import com.games.herti.Ferramentas.FonteIdioma;
 import com.games.herti.Ferramentas.PainelMenu;
@@ -38,8 +42,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Loja (aba da direita): 3 pacotes de cartas de cristal — quanto maior, mais barata sai cada uma —
- * e as ofertas de moedas. A carta de cristal é um coringa: serve para evoluir qualquer carta.
+ * Loja (aba da direita): 3 pacotes de cristais — quanto maior, mais barata sai cada uma —
+ * e as ofertas de moedas. O cristal é um coringa: serve para evoluir qualquer carta.
  */
 public class LojaFragment extends Fragment {
     private static final int COLUNAS_RESULTADO = 4;
@@ -74,9 +78,8 @@ public class LojaFragment extends Fragment {
         viewPrincipal.setPadding(margem, getDp(20), margem, getDp(24));
         int larguraPainel = Math.min(getResources().getDisplayMetrics().widthPixels - 2 * margem, getDp(460));
 
-        // --- Pacotes de cartas de cristal, com o saldo na faixa do título ---
+        // --- Pacotes de cristais ---
         LinearLayout painelCartas = criarPainel(Textos.t(Textos.LOJA_CRISTAIS_TITULO));
-        mostrarSaldoCristais(painelCartas);
         LinearLayout conteudoCartas = PainelMenu.conteudo(painelCartas);
         LinearLayout linha = new LinearLayout(requireContext());
         linha.setOrientation(LinearLayout.HORIZONTAL);
@@ -128,7 +131,7 @@ public class LojaFragment extends Fragment {
         FonteIdioma.aplicarFonteSistemaQuandoNecessario(viewPrincipal);
     }
 
-    /** Coluna de um pacote: arte (1, 2 ou 3 cartas de cristal em leque), nome, quantidade e o botão de preço. */
+    /** Coluna de um pacote: arte dos cristais, nome, quantidade e o botão de preço. */
     private View criarPacoteCristais(int indice, int largura) {
         Progresso.Pacote pacote = Progresso.PACOTES_CRISTAIS[indice];
         FrameLayout moldura = new FrameLayout(requireContext());
@@ -142,9 +145,8 @@ public class LojaFragment extends Fragment {
         item.setBackground(criarFundoItem(indice == Progresso.PACOTES_CRISTAIS.length - 1));
         item.setClipChildren(false);
 
-        int alturaArte = Math.round(largura * 0.95f);
-        // Largura útil = coluna menos o padding do item: o leque inteiro cabe dentro do fundo.
-        item.addView(criarArtePacote(R.drawable.carta_de_cristal, indice + 1, largura - getDp(8), alturaArte),
+        int alturaArte = Math.round(largura * 0.8f);
+        item.addView(criarArteMonte(EstiloUI.iconeCristal(), indice, largura - getDp(8), alturaArte),
                 new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, alturaArte));
 
         TextView nome = criarTexto(Textos.t(NOMES_PACOTES[indice]), 14, R.color.ui_texto, true);
@@ -157,7 +159,7 @@ public class LojaFragment extends Fragment {
                 LinearLayout.LayoutParams.MATCH_PARENT, getDp(38));
         paramsBotao.topMargin = getDp(8);
         item.addView(botao, paramsBotao);
-        botao.setOnClickListener(v -> comprarPacoteCristais(indice, moldura));
+        botao.setOnClickListener(v -> comprarPacoteCristais(indice, item.getChildAt(0)));
 
         moldura.addView(item, new FrameLayout.LayoutParams(largura, FrameLayout.LayoutParams.WRAP_CONTENT));
 
@@ -198,8 +200,7 @@ public class LojaFragment extends Fragment {
         item.setClipChildren(false);
 
         int alturaArte = Math.round(largura * 0.8f);
-        int[] moedasPorOferta = {3, 6, 10};
-        item.addView(criarArteMoedas(moedasPorOferta[Math.min(indice, 2)], largura - getDp(8), alturaArte),
+        item.addView(criarArteMonte(R.drawable.ic_nav_moeda, indice, largura - getDp(8), alturaArte),
                 new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, alturaArte));
 
         TextView qtd = criarTexto(java.text.NumberFormat.getIntegerInstance(new java.util.Locale("pt", "BR"))
@@ -256,8 +257,12 @@ public class LojaFragment extends Fragment {
         return moldura;
     }
 
-    /** Monte de moedas em pirâmide (base mais larga), feito com o ícone da moeda do jogo. */
-    private View criarArteMoedas(int quantidade, int largura, int altura) {
+    /** Quantos ícones aparecem no monte de cada pacote ou oferta. */
+    private static final int[] ICONES_POR_PACOTE = {3, 6, 10};
+
+    /** Monte em pirâmide (base mais larga), feito com o ícone da moeda ou do cristal. */
+    private View criarArteMonte(int icone, int indice, int largura, int altura) {
+        int quantidade = ICONES_POR_PACOTE[Math.min(indice, 2)];
         FrameLayout box = new FrameLayout(requireContext());
         box.setClipChildren(false);
         int[] fileiras = quantidade <= 3 ? new int[]{2, 1} : quantidade <= 6 ? new int[]{3, 2, 1} : new int[]{4, 3, 2, 1};
@@ -274,7 +279,7 @@ public class LojaFragment extends Fragment {
             int topo = topoMonte + alturaMonte - tam - f * passoY;
             for (int i = 0; i < n; i++) {
                 ImageView moeda = new ImageView(requireContext());
-                moeda.setImageResource(R.drawable.ic_nav_moeda);
+                moeda.setImageResource(icone);
                 moeda.setScaleType(ImageView.ScaleType.FIT_CENTER);
                 FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(tam, tam, Gravity.TOP | Gravity.START);
                 p.leftMargin = esquerda + i * passoX;
@@ -371,25 +376,6 @@ public class LojaFragment extends Fragment {
         return icone;
     }
 
-    /** Pacotes em leque: 1, 2 ou 3 cópias da arte, levemente giradas. */
-    private View criarArtePacote(int arte, int copias, int largura, int altura) {
-        FrameLayout box = new FrameLayout(requireContext());
-        box.setClipChildren(false);
-        // Tamanho escolhido para que o leque (cópias deslocadas e giradas) não passe da largura.
-        int tam = Math.round(Math.min(largura, altura) * (copias == 1 ? 0.92f : copias == 2 ? 0.76f : 0.66f));
-        float[] rot = copias == 1 ? new float[]{0f} : copias == 2 ? new float[]{-10f, 8f} : new float[]{-14f, 12f, 0f};
-        float[] desloc = copias == 1 ? new float[]{0f} : copias == 2 ? new float[]{-0.11f, 0.11f} : new float[]{-0.19f, 0.19f, 0f};
-        for (int i = 0; i < copias; i++) {
-            ImageView img = new ImageView(requireContext());
-            img.setImageResource(arte);
-            img.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            img.setRotation(rot[i]);
-            img.setTranslationX(desloc[i] * tam);
-            box.addView(img, new FrameLayout.LayoutParams(tam, tam, Gravity.CENTER));
-        }
-        return box;
-    }
-
     private static final int OURO_BOTAO = 1000;
 
     /** "+1000 (moeda)": adiciona ouro na hora. Não usado: foi para a janela de desenvolvedor. */
@@ -451,17 +437,61 @@ public class LojaFragment extends Fragment {
 
     // ===== Compra e abertura =====
 
-    private void comprarPacoteCristais(int indice, View origem) {
+    private void comprarPacoteCristais(int indice, View arte) {
         if (abrindo) return;
         if (Progresso.getOuro() < Progresso.PACOTES_CRISTAIS[indice].custo) {
             Suporte.mensagem(requireContext(), Textos.t(Textos.PROGRESSO_OURO_INSUFICIENTE));
             return;
         }
+        ViewGroup raiz = requireActivity().findViewById(R.id.viewMenu);
+        RectF origem = CompraCristaisView.lugar(arte);
+        int antes = Progresso.getCristais();
         int quantidade = Progresso.comprarPacoteCristais(indice);
         if (quantidade == 0) return;
         Sons.tocar(Sons.MOEDA);
         montarTela();
-        abrirPacote(R.drawable.carta_de_cristal, () -> criarResultadoCristais(quantidade));
+        animarCompra(raiz, indice, origem, antes, quantidade);
+    }
+
+    /** Os cristais comprados estouram do pacote e voam até o saldo na barra do topo, que sobe a cada um que chega. */
+    private void animarCompra(ViewGroup raiz, int indice, RectF origem, int antes, int quantidade) {
+        TextView saldo = requireActivity().findViewById(R.id.txtCristaisNavbar);
+        View icone = requireActivity().findViewById(R.id.imgCristalNavbar);
+        saldo.setText(formatarCristais(antes));
+        abrindo = true;
+        // O mesmo monte da loja, desenhado grande para a animação.
+        int lado = CompraCristaisView.ladoPacote(raiz);
+        View monte = criarArteMonte(EstiloUI.iconeCristal(), indice, lado, Math.round(lado * 0.85f));
+        monte.measure(View.MeasureSpec.makeMeasureSpec(lado, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(Math.round(lado * 0.85f), View.MeasureSpec.EXACTLY));
+        monte.layout(0, 0, monte.getMeasuredWidth(), monte.getMeasuredHeight());
+        Bitmap arte = Bitmap.createBitmap(monte.getWidth(), monte.getHeight(), Bitmap.Config.ARGB_8888);
+        monte.draw(new Canvas(arte));
+        FrameLayout camada = new FrameLayout(requireContext());
+        camada.setElevation(getDp(30));
+        overlayAbertura = camada;
+        camada.addView(new CompraCristaisView(requireContext(), arte, origem, icone, quantidade, indice,
+                new CompraCristaisView.Ouvinte() {
+                    @Override
+                    public void aoChegar(int somados) {
+                        saldo.setText(formatarCristais(antes + somados));
+                        icone.animate().cancel();
+                        icone.setScaleX(1.2f);
+                        icone.setScaleY(1.2f);
+                        icone.animate().scaleX(1f).scaleY(1f).setDuration(200).start();
+                    }
+
+                    @Override
+                    public void aoTerminar() {
+                        if (overlayAbertura == camada) fecharOverlay();
+                    }
+                }));
+        raiz.addView(camada, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private static String formatarCristais(int quantidade) {
+        return java.text.NumberFormat.getIntegerInstance().format(quantidade);
     }
 
     private void comprarPacoteTalentos(View origem) {
@@ -667,95 +697,6 @@ public class LojaFragment extends Fragment {
         }, inicio + n * passo + 250);
     }
 
-    private interface FabricaResultado {
-        View criar();
-    }
-
-    /** Abertura: o pacote cresce no centro e treme, some num clarão e o resultado aparece. */
-    private void abrirPacote(int arte, FabricaResultado resultado) {
-        ImageView img = new ImageView(requireContext());
-        img.setImageResource(arte);
-        img.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        abrirPacote(img, resultado);
-    }
-
-    private void abrirPacote(View pacote, FabricaResultado resultado) {
-        ViewGroup raiz = requireActivity().findViewById(R.id.viewMenu);
-        if (raiz == null) return;
-        abrindo = true;
-        overlayAbertura = new FrameLayout(requireContext());
-        overlayAbertura.setBackgroundColor(0xD9000000);
-        overlayAbertura.setElevation(getDp(30));
-        overlayAbertura.setClickable(true);
-        overlayAbertura.setAlpha(0f);
-        raiz.addView(overlayAbertura, new ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        overlayAbertura.animate().alpha(1f).setDuration(180).start();
-
-        int tam = Math.round(getResources().getDisplayMetrics().widthPixels * 0.55f);
-        pacote.setScaleX(0.5f);
-        pacote.setScaleY(0.5f);
-        overlayAbertura.addView(pacote, new FrameLayout.LayoutParams(tam, tam, Gravity.CENTER));
-
-        pacote.animate().scaleX(1f).scaleY(1f).setDuration(320)
-                .setInterpolator(new OvershootInterpolator(1.4f))
-                .withEndAction(() -> {
-                    android.animation.ObjectAnimator tremor = android.animation.ObjectAnimator.ofFloat(
-                            pacote, View.ROTATION, 0f, -7f, 7f, -6f, 6f, -4f, 4f, 0f);
-                    tremor.setDuration(520);
-                    tremor.addListener(new android.animation.AnimatorListenerAdapter() {
-                        @Override
-                        public void onAnimationEnd(android.animation.Animator animation) {
-                            if (overlayAbertura == null || !isAdded()) return;
-                            pacote.animate().scaleX(1.5f).scaleY(1.5f).alpha(0f).setDuration(220)
-                                    .withEndAction(() -> mostrarResultado(resultado.criar())).start();
-                        }
-                    });
-                    tremor.start();
-                }).start();
-    }
-
-    private void mostrarResultado(View conteudo) {
-        if (overlayAbertura == null || !isAdded()) return;
-        overlayAbertura.removeAllViews();
-        int margem = getDp(16);
-        int largura = Math.min(getResources().getDisplayMetrics().widthPixels - 2 * margem, getDp(460));
-
-        LinearLayout painel = criarPainel(Textos.t(Textos.LOJA_CRISTAIS_TITULO));
-        mostrarSaldoCristais(painel);
-        LinearLayout corpo = PainelMenu.conteudo(painel);
-        corpo.addView(conteudo);
-
-        TextView continuar = new TextView(requireContext());
-        continuar.setText(Textos.t(Textos.LOJA_CONTINUAR));
-        continuar.setGravity(Gravity.CENTER);
-        continuar.setTextColor(ContextCompat.getColor(requireContext(), R.color.ui_botao_texto));
-        continuar.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.berkshireswash_regular));
-        continuar.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
-        continuar.setShadowLayer(2f, 0f, 1f, 0xAA000000);
-        continuar.setBackgroundResource(R.drawable.btn_jogar_compacto);
-        Suporte.marcarViewCarta(continuar);
-        LinearLayout.LayoutParams paramsContinuar = new LinearLayout.LayoutParams(getDp(180), getDp(44));
-        paramsContinuar.gravity = Gravity.CENTER_HORIZONTAL;
-        paramsContinuar.topMargin = getDp(16);
-        corpo.addView(continuar, paramsContinuar);
-        continuar.setOnClickListener(v -> fecharOverlayAnimado());
-
-        FrameLayout.LayoutParams paramsPainel = new FrameLayout.LayoutParams(largura,
-                FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
-        overlayAbertura.addView(painel, paramsPainel);
-        overlayAbertura.setOnClickListener(v -> fecharOverlayAnimado());
-        FonteIdioma.aplicarFonteSistemaQuandoNecessario(painel);
-
-        painel.setScaleX(0.85f);
-        painel.setScaleY(0.85f);
-        painel.setAlpha(0f);
-        painel.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(260)
-                .setInterpolator(new OvershootInterpolator(1.2f)).start();
-        Sons.tocar(Sons.CURA);
-        abrindo = false;
-    }
-
     private void fecharOverlayAnimado() {
         if (overlayAbertura == null) return;
         FrameLayout overlay = overlayAbertura;
@@ -773,56 +714,6 @@ public class LojaFragment extends Fragment {
             ((ViewGroup) overlayAbertura.getParent()).removeView(overlayAbertura);
         }
         overlayAbertura = null;
-    }
-
-    /** O que veio na compra: a carta de cristal com "xN" e para que ela serve. */
-    private View criarResultadoCristais(int quantidade) {
-        LinearLayout coluna = new LinearLayout(requireContext());
-        coluna.setOrientation(LinearLayout.VERTICAL);
-        coluna.setGravity(Gravity.CENTER_HORIZONTAL);
-        coluna.setClipChildren(false);
-        int larguraCarta = getDp(104);
-        int alturaCarta = Math.round(larguraCarta * 1.456f);
-        FrameLayout moldura = new FrameLayout(requireContext());
-        moldura.setClipChildren(false);
-        ImageView carta = new ImageView(requireContext());
-        carta.setImageResource(R.drawable.carta_de_cristal);
-        moldura.addView(carta, new FrameLayout.LayoutParams(larguraCarta, alturaCarta));
-        FrameLayout.LayoutParams paramsSelo = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END);
-        paramsSelo.setMargins(0, -getDp(8), -getDp(10), 0);
-        moldura.addView(criarSeloQuantidade(quantidade), paramsSelo);
-        LinearLayout.LayoutParams paramsMoldura = new LinearLayout.LayoutParams(larguraCarta, alturaCarta);
-        paramsMoldura.topMargin = getDp(8);
-        coluna.addView(moldura, paramsMoldura);
-        coluna.addView(criarTexto(Textos.t(Textos.CRISTAIS_PARA_QUE), 14, R.color.ui_texto, false), paramsCentro(getDp(12)));
-        return coluna;
-    }
-
-    /** Põe o saldo de cartas de cristal à direita na faixa do título do painel. */
-    private void mostrarSaldoCristais(LinearLayout painel) {
-        TextView titulo = (TextView) painel.getChildAt(0);
-        painel.removeView(titulo);
-        LinearLayout faixa = new LinearLayout(requireContext());
-        faixa.setGravity(Gravity.CENTER_VERTICAL);
-        faixa.setBackground(titulo.getBackground());
-        faixa.setPadding(titulo.getPaddingStart(), titulo.getPaddingTop(), getDp(16), titulo.getPaddingBottom());
-        titulo.setBackground(null);
-        titulo.setPadding(0, 0, 0, 0);
-        faixa.addView(titulo, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        TextView saldo = criarTexto(java.text.NumberFormat.getIntegerInstance().format(Progresso.getCristais()),
-                19, R.color.ui_destaque_claro, false);
-        saldo.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.lugate_regular));
-        saldo.setIncludeFontPadding(false);
-        Suporte.marcarViewCarta(saldo);
-        faixa.addView(saldo);
-        ImageView icone = new ImageView(requireContext());
-        icone.setImageResource(R.drawable.ic_cristal);
-        LinearLayout.LayoutParams paramsIcone = new LinearLayout.LayoutParams(getDp(26), getDp(26));
-        paramsIcone.setMarginStart(getDp(5));
-        faixa.addView(icone, paramsIcone);
-        painel.addView(faixa, 0, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
     }
 
     /** Grade dos talentos que saíram: ícone, nome e "xN". */

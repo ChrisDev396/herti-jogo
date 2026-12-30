@@ -252,7 +252,7 @@ public class TextosEn {
         t.put(Textos.TALENTO_DESEQUIPAR, "Unequip");
         t.put(Textos.LOJA_PACOTE_TALENTOS, "Talent pack");
         t.put(Textos.LOJA_TALENTOS, "%d talents");
-        t.put(Textos.LOJA_CRISTAIS_TITULO, "Crystal cards");
+        t.put(Textos.LOJA_CRISTAIS_TITULO, "Crystals");
         t.put(Textos.LOJA_CRISTAIS, "%d crystals");
         t.put(Textos.CRISTAIS_PARA_QUE, "Use them to upgrade any card");
         t.put(Textos.PROGRESSO_CRISTAIS_INSUFICIENTES, "Not enough crystals");

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gema azul lapidada (coringa para evoluir cartas). Mesma construção da moeda (ic_nav_moeda). Desenhado por código (vetor), sem imagem gerada. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:pathData="M13.50,7.70 L34.50,7.70 L45.00,20.20 L24.00,45.30 L3.00,20.20 Z" android:fillColor="#FF0D4A86" />
+    <path android:pathData="M13.50,6.00 L34.50,6.00 L45.00,18.50 L24.00,43.60 L3.00,18.50 Z" android:strokeColor="#FF06264E" android:strokeWidth="1.4" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="5" android:endX="24" android:endY="44"><item android:offset="0.00" android:color="#FFE6FCFF"/><item android:offset="0.50" android:color="#FF6FD6FF"/><item android:offset="1.00" android:color="#FF1C74CC"/></gradient></aapt:attr>
+    </path>
+    <path android:pathData="M15.81,9.30 L32.19,9.30 L40.38,19.05 L24.00,38.63 L7.62,19.05 Z" android:strokeColor="#FF12579E" android:strokeWidth="0.9" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="9" android:endX="24" android:endY="40"><item android:offset="0.00" android:color="#FF2A86D8"/><item android:offset="1.00" android:color="#FFA6EBFF"/></gradient></aapt:attr>
+    </path>
+    <path android:pathData="M16.23,9.90 L31.77,9.90 L29.60,14.20 L18.40,14.20 Z" android:fillColor="#FFD6F6FE" android:strokeColor="#FF12579E" android:strokeWidth="0.6" android:strokeLineJoin="round" />
+    <path android:pathData="M31.77,9.90 L39.54,19.15 L33.40,19.40 L29.60,14.20 Z" android:fillColor="#FF74D1FB" android:strokeColor="#FF12579E" android:strokeWidth="0.6" android:strokeLineJoin="round" />
+    <path android:pathData="M39.54,19.15 L24.00,37.72 L24.00,31.40 L33.40,19.40 Z" android:fillColor="#FF1B67B9" android:strokeColor="#FF12579E" android:strokeWidth="0.6" android:strokeLineJoin="round" />
+    <path android:pathData="M24.00,37.72 L8.46,19.15 L14.60,19.40 L24.00,31.40 Z" android:fillColor="#FF50B6EE" android:strokeColor="#FF12579E" android:strokeWidth="0.6" android:strokeLineJoin="round" />
+    <path android:pathData="M8.46,19.15 L16.23,9.90 L18.40,14.20 L14.60,19.40 Z" android:fillColor="#FFE1FAFF" android:strokeColor="#FF12579E" android:strokeWidth="0.6" android:strokeLineJoin="round" />
+    <path android:pathData="M18.40,14.20 L29.60,14.20 L33.40,19.40 L24.00,31.40 L14.60,19.40 Z" android:strokeColor="#FF12579E" android:strokeWidth="0.6" android:strokeLineJoin="round">
+        <aapt:attr name="android:fillColor"><gradient android:type="linear" android:startX="24" android:startY="14.2" android:endX="24" android:endY="31.4"><item android:offset="0.00" android:color="#FFFFFFFF"/><item android:offset="0.50" android:color="#FFB4F0FF"/><item android:offset="1.00" android:color="#FF4DB4F2"/></gradient></aapt:attr>
+    </path>
+    <path android:pathData="M6.6,18 L14.8,8.2 L30,8.2 L16.6,10.4 L9.4,19.6 Z" android:fillColor="#73FFFFFF" />
+    <path android:pathData="M39,3 l1,3 l3,1 l-3,1 l-1,3 l-1,-3 l-3,-1 l3,-1 Z" android:fillColor="#FFFFFFFF" />
+</vector>

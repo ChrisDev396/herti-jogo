@@ -251,7 +251,7 @@ public class TextosEs {
         t.put(Textos.TALENTO_DESEQUIPAR, "Desequipar");
         t.put(Textos.LOJA_PACOTE_TALENTOS, "Paquete de talentos");
         t.put(Textos.LOJA_TALENTOS, "%d talentos");
-        t.put(Textos.LOJA_CRISTAIS_TITULO, "Cartas de cristal");
+        t.put(Textos.LOJA_CRISTAIS_TITULO, "Cristales");
         t.put(Textos.LOJA_CRISTAIS, "%d cristales");
         t.put(Textos.CRISTAIS_PARA_QUE, "Sirven para mejorar cualquier carta");
         t.put(Textos.PROGRESSO_CRISTAIS_INSUFICIENTES, "Cristales insuficientes");

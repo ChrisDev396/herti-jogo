@@ -485,7 +485,7 @@ public final class DetalheCartaUI {
         StrokeTextView txtCristais = criarNumero(16);
         legenda.addView(txtCristais);
         ImageView iconeCristal = new ImageView(context);
-        iconeCristal.setImageResource(R.drawable.ic_cristal);
+        iconeCristal.setImageResource(EstiloUI.iconeCristal());
         LinearLayout.LayoutParams paramsCristal = new LinearLayout.LayoutParams(px(22), px(22));
         paramsCristal.setMarginStart(px(3));
         legenda.addView(iconeCristal, paramsCristal);

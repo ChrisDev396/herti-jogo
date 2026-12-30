@@ -172,6 +172,7 @@ public final class Progresso {
     public static void adicionarCristais(int quantidade) {
         if (!pronto() || quantidade <= 0) return;
         prefs.edit().putInt(CHAVE_CRISTAIS, getCristais() + quantidade).apply();
+        notificarOuro();
     }
 
     /** Cristais que faltam para completar o XP (arredonda para cima; 0 com a barra já cheia). */
@@ -310,6 +311,7 @@ public final class Progresso {
         faseOuroParaAnimar = 0;
     }
 
+    /** Avisado quando mudam as moedas ou os cristais. */
     public static void adicionarOuvinteOuro(Runnable ouvinte) {
         if (ouvinte != null && !ouvintesOuro.contains(ouvinte)) ouvintesOuro.add(ouvinte);
     }
@@ -427,6 +429,7 @@ public final class Progresso {
                 .putInt(chaveXpNivel(nomeCarta), sobra)
                 .putInt(CHAVE_CRISTAIS, getCristais() - cristais)
                 .apply();
+        notificarOuro();
         return ResultadoEvolucao.EVOLUIU;
     }
 
