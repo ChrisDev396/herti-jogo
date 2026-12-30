@@ -49,6 +49,7 @@ public class EstiloDrawable extends Drawable {
     public static int navMenu = 0;
 
     private static Bitmap textura;
+    private static Bitmap nevoa;
 
     private String peca = "painel";
     private float d = 1f;
@@ -457,20 +458,42 @@ public class EstiloDrawable extends Drawable {
 
     // ---------- Fundo do menu ----------
 
-    /** Fundo das telas do menu. A imagem fica de cabeça para baixo no layout, então desenha invertido. */
+    /**
+     * Fundo das telas do menu: a névoa azul original, um brilho desfocado e os pontinhos levitando. O layout gira
+     * a imagem 180 graus: a névoa segue o giro, como sempre foi, e o resto é desenhado invertido.
+     */
     private void fundo(Canvas c) {
+        if (fundoMenu == 0) nevoaAzul(c);
         c.rotate(180, r.centerX(), r.centerY());
         if (fundoMenu > 0) {
             fundoCena(c);
             return;
         }
-        float l = r.left, t = r.top, rr = r.right, b = r.bottom, w = largura(), h = altura();
-        forma.reset();
-        forma.addRect(r, Path.Direction.CW);
-        cheio(c, forma, 0xFF06223C, 0xFF020A14, t, b);
+        brilhoDesfocado(c);
+        estrelas(c, 110, 9);
+    }
+
+    /** Véu azul translúcido com dois brilhos desfocados: suaviza a névoa sem escondê-la. */
+    private void brilhoDesfocado(Canvas c) {
+        float l = r.left, t = r.top, w = largura(), h = altura();
+        linhaFade(c, l, t, r.right, r.bottom, 0x7306223C, 0x73020A14);
         radial(c, l + w * 0.15f, t + h * 0.25f, w * 0.85f, 0x5C0F5C9C, 0);
         radial(c, l + w * 0.95f, t + h * 0.7f, w * 0.8f, 0x4D1B4F86, 0);
-        estrelas(c, 110, 9);
+    }
+
+    /** Imagem original do fundo, preenchendo a tela sem esticar (como o centerCrop). */
+    private void nevoaAzul(Canvas c) {
+        if (nevoa == null && res != null) {
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inScaled = false;
+            nevoa = BitmapFactory.decodeResource(res, R.drawable.bg_icone4, o);
+        }
+        if (nevoa == null) return;
+        float escala = Math.max(largura() / nevoa.getWidth(), altura() / nevoa.getHeight());
+        int w = Math.round(largura() / escala), h = Math.round(altura() / escala);
+        int x = (nevoa.getWidth() - w) / 2, y = (nevoa.getHeight() - h) / 2;
+        p.setColor(0xFF000000); // a transparência da tinta vale para a imagem
+        c.drawBitmap(nevoa, new Rect(x, y, x + w, y + h), r, p);
     }
 
     private void fundoCena(Canvas c) {
