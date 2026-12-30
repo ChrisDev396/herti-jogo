@@ -17,8 +17,8 @@ public class LuzEvoluirView extends View {
     private static final int VERDE = 0xFF3DFF6E;
     /** Uma piscada completa, em ms. */
     private static final int PERIODO = 1300;
-    /** Pisca 3 vezes, fica apagada por 10 s e recomeça. */
-    private static final int PISCADAS = 3;
+    /** Pisca 2 vezes, fica apagada por 10 s e recomeça. */
+    private static final int PISCADAS = 2;
     private static final int PAUSA = 10_000;
     /** Força no auge da piscada (0 a 1). */
     private static final float FORCA = 0.45f;
