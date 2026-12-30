@@ -683,7 +683,7 @@ public class EstiloDrawable extends Drawable {
         if (linhaEmCima) linhaFade(c, r.left, r.top, r.right, r.bottom, 0x26FFA050, 0x33200A00);
         else linhaFade(c, r.left, r.top, r.right, r.bottom, 0x40FF8A35, 0x0DFF8A35);
         pontinhos(c, 26, 3, 0xFFE6C0, 1f);
-        fileteBarra(c, linhaEmCima ? r.top : r.bottom - 3 * d, linhaEmCima);
+        if (linhaEmCima) fileteBarra(c, r.top, true); // a barra do topo não tem filete
     }
 
     private void fileteBarra(Canvas c, float y, boolean emCima) {
