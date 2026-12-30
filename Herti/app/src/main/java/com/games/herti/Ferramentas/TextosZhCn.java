@@ -46,7 +46,6 @@ public class TextosZhCn {
     private static Map<String, String> criar() {
         Map<String, String> t = new HashMap<>(TextosEn.get());
         t.put(Textos.DECK_LIMPAR, "清空");
-        t.put(Textos.DECK_LIMPAR_CONFIRMAR, "确认？");
         t.put(Textos.DECK_LIMPO, "卡组已清空");
         t.put(Textos.GERAL_CONTINUAR, "继续");
         t.put(Textos.TUTORIAL_MANA_TITULO, "法力");

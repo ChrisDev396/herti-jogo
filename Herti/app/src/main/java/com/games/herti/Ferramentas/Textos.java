@@ -180,7 +180,6 @@ public class Textos {
     public static final String DECK_CHEIO = "deck_cheio";
     public static final String DECK_DICA = "deck_dica";
     public static final String DECK_LIMPAR = "deck_limpar";
-    public static final String DECK_LIMPAR_CONFIRMAR = "deck_limpar_confirmar";
     public static final String DECK_LIMPO = "deck_limpo";
     public static final String DECK_TODAS_NO_DECK = "deck_todas_no_deck";
     public static final String DECK_TROCAR_HEROI = "deck_trocar_heroi";

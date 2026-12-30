@@ -46,7 +46,6 @@ public class TextosId {
     private static Map<String, String> criar() {
         Map<String, String> t = new HashMap<>(TextosEn.get());
         t.put(Textos.DECK_LIMPAR, "Kosongkan");
-        t.put(Textos.DECK_LIMPAR_CONFIRMAR, "Konfirmasi?");
         t.put(Textos.DECK_LIMPO, "Dek dikosongkan");
         t.put(Textos.GERAL_CONTINUAR, "Lanjut");
         t.put(Textos.TUTORIAL_MANA_TITULO, "Mana");

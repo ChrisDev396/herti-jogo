@@ -46,7 +46,6 @@ public class TextosJa {
     private static Map<String, String> criar() {
         Map<String, String> t = new HashMap<>(TextosEn.get());
         t.put(Textos.DECK_LIMPAR, "クリア");
-        t.put(Textos.DECK_LIMPAR_CONFIRMAR, "確認？");
         t.put(Textos.DECK_LIMPO, "デッキをクリアしました");
         t.put(Textos.GERAL_CONTINUAR, "続ける");
         t.put(Textos.TUTORIAL_MANA_TITULO, "マナ");

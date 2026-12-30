@@ -46,7 +46,6 @@ public class TextosKo {
     private static Map<String, String> criar() {
         Map<String, String> t = new HashMap<>(TextosEn.get());
         t.put(Textos.DECK_LIMPAR, "비우기");
-        t.put(Textos.DECK_LIMPAR_CONFIRMAR, "확인?");
         t.put(Textos.DECK_LIMPO, "덱을 비웠습니다");
         t.put(Textos.GERAL_CONTINUAR, "계속");
         t.put(Textos.TUTORIAL_MANA_TITULO, "마나");

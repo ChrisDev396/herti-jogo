@@ -46,7 +46,6 @@ public class TextosTr {
     private static Map<String, String> criar() {
         Map<String, String> t = new HashMap<>(TextosEn.get());
         t.put(Textos.DECK_LIMPAR, "Temizle");
-        t.put(Textos.DECK_LIMPAR_CONFIRMAR, "Onayla?");
         t.put(Textos.DECK_LIMPO, "Deste temizlendi");
         t.put(Textos.GERAL_CONTINUAR, "Devam");
         t.put(Textos.TUTORIAL_MANA_TITULO, "Mana");

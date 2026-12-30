@@ -144,60 +144,19 @@ public class DeckFragment extends Fragment {
         Suporte.mensagem(requireContext(), Textos.t(Textos.DECK_LIMPO));
     }
 
-    /**
-     * Lixeira: o primeiro toque pede confirmação (fica vermelha, com o texto, por 3 s), o segundo
-     * limpa. Assim um toque sem querer não apaga o deck.
-     */
-    private TextView criarBotaoLimpar() {
-        TextView botao = new TextView(requireContext());
+    /** Lixeira vermelha, só o ícone: um toque limpa o deck. */
+    private ImageView criarBotaoLimpar() {
+        ImageView botao = new ImageView(requireContext());
+        botao.setImageResource(R.drawable.ic_lixeira);
         botao.setContentDescription(Textos.t(Textos.DECK_LIMPAR));
-        android.graphics.drawable.Drawable lixeira = androidx.core.content.ContextCompat.getDrawable(
-                requireContext(), R.drawable.ic_lixeira);
-        lixeira.setBounds(0, 0, getDp(20), getDp(20));
-        botao.setCompoundDrawablesRelative(lixeira, null, null, null);
-        botao.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        botao.setTypeface(FonteIdioma.getTypefaceComFallback(requireContext(),
-                R.font.averiaseriflibre_regular, Typeface.BOLD));
-        botao.setGravity(Gravity.CENTER);
         botao.setPadding(getDp(9), getDp(5), getDp(9), getDp(5));
-        aplicarEstiloLimpar(botao, false);
-        final boolean[] confirmando = {false};
-        final Runnable cancelar = () -> {
-            confirmando[0] = false;
-            botao.setText("");
-            botao.setCompoundDrawablePadding(0);
-            botao.setContentDescription(Textos.t(Textos.DECK_LIMPAR));
-            aplicarEstiloLimpar(botao, false);
-        };
-        botao.setOnClickListener(v -> {
-            if (confirmando[0]) {
-                botao.removeCallbacks(cancelar);
-                limparDeck();
-                return;
-            }
-            confirmando[0] = true;
-            botao.setText(Textos.t(Textos.DECK_LIMPAR_CONFIRMAR));
-            botao.setCompoundDrawablePadding(getDp(6));
-            botao.setContentDescription(Textos.t(Textos.DECK_LIMPAR_CONFIRMAR));
-            aplicarEstiloLimpar(botao, true);
-            botao.postDelayed(cancelar, 3000L);
-        });
-        return botao;
-    }
-
-    private void aplicarEstiloLimpar(TextView botao, boolean confirmando) {
         android.graphics.drawable.GradientDrawable fundo = new android.graphics.drawable.GradientDrawable();
         fundo.setCornerRadius(getDp(3));
-        if (confirmando) {
-            fundo.setColor(0xFF8E2B2B);
-            fundo.setStroke(getDp(1), 0xFFE07A6A);
-            botao.setTextColor(0xFFFFFFFF);
-        } else {
-            fundo.setColor(0x33000000);
-            fundo.setStroke(getDp(1), cor(R.color.ui_borda));
-            botao.setTextColor(cor(R.color.ui_texto));
-        }
+        fundo.setColor(0xFF8E2B2B);
+        fundo.setStroke(getDp(1), 0xFFE07A6A);
         botao.setBackground(fundo);
+        botao.setOnClickListener(v -> limparDeck());
+        return botao;
     }
 
     private void trocarHeroi(String heroi) {
@@ -233,12 +192,11 @@ public class DeckFragment extends Fragment {
         // --- Painel do deck atual ---
         LinearLayout painelDeck = criarPainel(Textos.t(Textos.DECK_BARALHO),
                 Baralho.contarCartas(deck) + "/" + Baralho.MAX_CARTAS_DECK);
-        if (Baralho.contarCartas(deck) > 0) {
-            // Lixeira na faixa do título, do lado oposto ao contador.
-            FrameLayout faixa = (FrameLayout) painelDeck.getChildAt(0);
-            faixa.addView(criarBotaoLimpar(), new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
-                    FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL | Gravity.START));
-        }
+        // Lixeira na faixa do título, do lado oposto ao contador; com o deck vazio só guarda o lugar.
+        ImageView lixeira = criarBotaoLimpar();
+        lixeira.setVisibility(Baralho.contarCartas(deck) > 0 ? View.VISIBLE : View.INVISIBLE);
+        ((FrameLayout) painelDeck.getChildAt(0)).addView(lixeira, new FrameLayout.LayoutParams(
+                getDp(38), getDp(30), Gravity.CENTER_VERTICAL | Gravity.START));
         LinearLayout conteudoDeck = PainelMenu.conteudo(painelDeck);
         for (int linha = 0; linha < 2; linha++) {
             LinearLayout grid = criarLinha(linha > 0 ? espaco + getDp(4) : getDp(4));

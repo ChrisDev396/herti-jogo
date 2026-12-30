@@ -46,7 +46,6 @@ public class TextosRu {
     private static Map<String, String> criar() {
         Map<String, String> t = new HashMap<>(TextosEn.get());
         t.put(Textos.DECK_LIMPAR, "Очистить");
-        t.put(Textos.DECK_LIMPAR_CONFIRMAR, "Подтвердить?");
         t.put(Textos.DECK_LIMPO, "Колода очищена");
         t.put(Textos.GERAL_CONTINUAR, "Продолжить");
         t.put(Textos.TUTORIAL_MANA_TITULO, "Мана");

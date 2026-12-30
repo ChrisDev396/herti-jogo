@@ -58,7 +58,6 @@ public class TextosEs {
     private static Map<String, String> criar() {
         Map<String, String> t = new HashMap<>();
         t.put(Textos.DECK_LIMPAR, "Vaciar");
-        t.put(Textos.DECK_LIMPAR_CONFIRMAR, "¿Confirmar?");
         t.put(Textos.DECK_LIMPO, "Mazo vaciado");
         t.put(Textos.GERAL_CONTINUAR, "Continuar");
         t.put(Textos.TUTORIAL_MANA_TITULO, "Maná");
