@@ -32,7 +32,7 @@ import java.util.Random;
 
 /**
  * Peças da interface (painéis, botões, abas, barras e fundos), todas desenhadas em código: painéis
- * azuis de cantos côncavos com gemas e fios amarelos, e botões laranja lisos. A peça vem do XML
+ * azuis de cantos côncavos com fio amarelo por dentro, e botões laranja lisos. A peça vem do XML
  * ({@code <drawable class="...EstiloDrawable" peca="..." />}).
  */
 public class EstiloDrawable extends Drawable {
@@ -241,13 +241,6 @@ public class EstiloDrawable extends Drawable {
         traco(c, forma, 2f * d, 0xFF8FBCE6, 0xFF3A6592, t, b);
         concavo(forma, l + 5 * d, t + 5 * d, rr - 5 * d, b - 5 * d, raio);
         traco(c, forma, 0.8f * d, 0x59FFD86B, 0x26FFD86B, t, b);
-        if (altura() > 60 * d) {
-            float g = 5.2f * d;
-            gema(c, l + g, t + g, 4.6f * d);
-            gema(c, rr - g, t + g, 4.6f * d);
-            gema(c, l + g, b - g, 4.6f * d);
-            gema(c, rr - g, b - g, 4.6f * d);
-        }
         if (pressionado) escurecer(c, 0x1AFFFFFF);
     }
 
