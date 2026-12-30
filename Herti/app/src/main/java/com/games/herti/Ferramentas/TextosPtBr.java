@@ -154,8 +154,6 @@ public class TextosPtBr {
         t.put(Textos.OFERTA_STARTER_SUB, "Oferta única");
         t.put(Textos.OFERTA_STARTER_OURO, "%s moedas");
         t.put(Textos.OFERTA_STARTER_OURO_DESC, "Para evoluir suas cartas");
-        t.put(Textos.OFERTA_STARTER_CARTAS, "%d cartas");
-        t.put(Textos.OFERTA_STARTER_CARTAS_DESC, "Pacote médio de cartas");
         t.put(Textos.OFERTA_STARTER_COMPRAR, "Comprar · %s");
         t.put(Textos.OFERTA_STARTER_COMPRADO, "Pacote Inicial recebido!");
         t.put(Textos.CONFIG_DEV_RESETAR_OFERTAS, "Resetar Premium e Starter");
@@ -233,7 +231,6 @@ public class TextosPtBr {
         t.put(Textos.DUELO_MAO_RIVAL, "Mão do rival: %d");
         t.put(Textos.PROGRESSO_XP, "%1$d/%2$d");
         t.put(Textos.PROGRESSO_NIVEL_MAX, "Nível máximo");
-        t.put(Textos.PROGRESSO_COMPRAR_XP, "+%d");
         t.put(Textos.PROGRESSO_OURO_INSUFICIENTE, "Moedas insuficientes");
         t.put(Textos.PROGRESSO_SUBIU_NIVEL, "Nível %d!");
         t.put(Textos.PROGRESSO_EVOLUIR, "Evoluir");
@@ -284,11 +281,13 @@ public class TextosPtBr {
         t.put(Textos.TALENTO_TOQUE_CARTA, "Escolha a carta para %s");
         t.put(Textos.TALENTO_CARTA_INVALIDA, "Esta carta não aceita talento");
         t.put(Textos.TALENTO_DESEQUIPAR, "Desequipar");
-        t.put(Textos.LOJA_PACOTES_CARTAS, "Pacotes de cartas");
         t.put(Textos.LOJA_PACOTE_TALENTOS, "Pacote de talentos");
-        t.put(Textos.LOJA_CARTAS, "%d cartas");
         t.put(Textos.LOJA_TALENTOS, "%d talentos");
-        t.put(Textos.LOJA_DICA_CARTAS, "Pacotes maiores saem mais baratos por carta");
+        t.put(Textos.LOJA_CRISTAIS_TITULO, "Cartas de cristal");
+        t.put(Textos.LOJA_CRISTAIS, "%d cristais");
+        t.put(Textos.CRISTAIS_PARA_QUE, "Servem para evoluir qualquer carta");
+        t.put(Textos.PROGRESSO_CRISTAIS_INSUFICIENTES, "Cristais insuficientes");
+        t.put(Textos.CONFIG_DEV_CRISTAIS, "+50 cristais");
         t.put(Textos.LOJA_MOEDAS, "Moedas");
         t.put(Textos.LOJA_DICA_MOEDAS, "Ofertas maiores rendem mais moedas por real");
         t.put(Textos.LOJA_DICA_TALENTOS, "Talentos aleatórios");

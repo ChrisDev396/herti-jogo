@@ -51,8 +51,6 @@ public class Textos {
     public static final String OFERTA_STARTER_SUB = "oferta_starter_sub";
     public static final String OFERTA_STARTER_OURO = "oferta_starter_ouro";
     public static final String OFERTA_STARTER_OURO_DESC = "oferta_starter_ouro_desc";
-    public static final String OFERTA_STARTER_CARTAS = "oferta_starter_cartas";
-    public static final String OFERTA_STARTER_CARTAS_DESC = "oferta_starter_cartas_desc";
     public static final String OFERTA_STARTER_COMPRAR = "oferta_starter_comprar";
     public static final String OFERTA_STARTER_COMPRADO = "oferta_starter_comprado";
     public static final String CONFIG_DEV = "config_dev";
@@ -145,7 +143,6 @@ public class Textos {
     public static final String DUELO_MAO_RIVAL = "duelo_mao_rival";
     public static final String PROGRESSO_XP = "progresso_xp";
     public static final String PROGRESSO_NIVEL_MAX = "progresso_nivel_max";
-    public static final String PROGRESSO_COMPRAR_XP = "progresso_comprar_xp";
     public static final String PROGRESSO_OURO_INSUFICIENTE = "progresso_ouro_insuficiente";
     public static final String PROGRESSO_SUBIU_NIVEL = "progresso_subiu_nivel";
     public static final String PROGRESSO_EVOLUIR = "progresso_evoluir";
@@ -220,11 +217,13 @@ public class Textos {
     public static final String TALENTO_TOQUE_CARTA = "talento_toque_carta";
     public static final String TALENTO_CARTA_INVALIDA = "talento_carta_invalida";
     public static final String TALENTO_DESEQUIPAR = "talento_desequipar";
-    public static final String LOJA_PACOTES_CARTAS = "loja_pacotes_cartas";
     public static final String LOJA_PACOTE_TALENTOS = "loja_pacote_talentos";
-    public static final String LOJA_CARTAS = "loja_cartas";
     public static final String LOJA_TALENTOS = "loja_talentos";
-    public static final String LOJA_DICA_CARTAS = "loja_dica_cartas";
+    public static final String LOJA_CRISTAIS_TITULO = "loja_cristais_titulo";
+    public static final String LOJA_CRISTAIS = "loja_cristais";
+    public static final String CRISTAIS_PARA_QUE = "cristais_para_que";
+    public static final String PROGRESSO_CRISTAIS_INSUFICIENTES = "progresso_cristais_insuficientes";
+    public static final String CONFIG_DEV_CRISTAIS = "config_dev_cristais";
     public static final String LOJA_MOEDAS = "loja_moedas";
     public static final String LOJA_DICA_MOEDAS = "loja_dica_moedas";
     public static final String LOJA_DICA_TALENTOS = "loja_dica_talentos";

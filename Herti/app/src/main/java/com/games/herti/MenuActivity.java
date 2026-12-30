@@ -890,13 +890,13 @@ public class MenuActivity extends AppCompatActivity {
                 Textos.t(Textos.OFERTA_STARTER_OURO, String.format(new java.util.Locale("pt", "BR"), "%,d",
                         Progresso.STARTER_PACK_OURO)),
                 Textos.t(Textos.OFERTA_STARTER_OURO_DESC)));
-        lista.addView(criarLinhaVantagem(R.drawable.ic_pilha_compra,
-                Textos.t(Textos.OFERTA_STARTER_CARTAS, Progresso.getQtdCartasStarterPack()),
-                Textos.t(Textos.OFERTA_STARTER_CARTAS_DESC)));
+        lista.addView(criarLinhaVantagem(R.drawable.ic_cristal,
+                Textos.t(Textos.LOJA_CRISTAIS, Progresso.getQtdCristaisStarterPack()),
+                Textos.t(Textos.CRISTAIS_PARA_QUE)));
         lista.addView(criarBotaoCompraOferta(
                 Textos.t(Textos.OFERTA_STARTER_COMPRAR, Progresso.formatarPreco(Progresso.STARTER_PACK_PRECO_CENTAVOS)),
                 v -> {
-                    if (Progresso.comprarStarterPack() == null) return;
+                    if (!Progresso.comprarStarterPack()) return;
                     com.games.herti.Ferramentas.Sons.tocar(com.games.herti.Ferramentas.Sons.MOEDA);
                     Suporte.mensagem(this, Textos.t(Textos.OFERTA_STARTER_COMPRADO));
                     dialog.dismiss();
@@ -1077,7 +1077,7 @@ public class MenuActivity extends AppCompatActivity {
         return (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
     }
 
-    /** Configurações > Desenvolvedor: +1000 moedas, música da partida e resetar progresso. */
+    /** Configurações > Desenvolvedor: +1000 moedas, +50 cristais, música da partida e resetar progresso. */
     private void abrirDesenvolvedor() {
         if (!isBuildTeste()) return;
         LinearLayout lista = new LinearLayout(this);
@@ -1089,6 +1089,12 @@ public class MenuActivity extends AppCompatActivity {
                 "🪙", null, Textos.t(Textos.CONFIG_DEV_OURO), null, false,
                 v -> {
                     com.games.herti.Ferramentas.Progresso.adicionarOuro(1000);
+                    com.games.herti.Ferramentas.Sons.tocar(com.games.herti.Ferramentas.Sons.MOEDA);
+                }));
+        lista.addView(criarLinhaOpcao(
+                "💎", null, Textos.t(Textos.CONFIG_DEV_CRISTAIS), null, false,
+                v -> {
+                    Progresso.adicionarCristais(50);
                     com.games.herti.Ferramentas.Sons.tocar(com.games.herti.Ferramentas.Sons.MOEDA);
                 }));
         lista.addView(criarLinhaOpcao(

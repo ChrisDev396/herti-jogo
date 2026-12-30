@@ -123,8 +123,6 @@ public class TextosEn {
         t.put(Textos.OFERTA_STARTER_SUB, "One-time offer to start strong");
         t.put(Textos.OFERTA_STARTER_OURO, "%s coins");
         t.put(Textos.OFERTA_STARTER_OURO_DESC, "To level up your cards");
-        t.put(Textos.OFERTA_STARTER_CARTAS, "%d cards");
-        t.put(Textos.OFERTA_STARTER_CARTAS_DESC, "Medium card pack");
         t.put(Textos.OFERTA_STARTER_COMPRAR, "Buy · %s");
         t.put(Textos.OFERTA_STARTER_COMPRADO, "Starter Pack received!");
         t.put(Textos.CONFIG_DEV_RESETAR_OFERTAS, "Reset Premium and Starter");
@@ -202,7 +200,6 @@ public class TextosEn {
         t.put(Textos.DUELO_MAO_RIVAL, "Rival hand: %d");
         t.put(Textos.PROGRESSO_XP, "%1$d/%2$d");
         t.put(Textos.PROGRESSO_NIVEL_MAX, "Max level");
-        t.put(Textos.PROGRESSO_COMPRAR_XP, "+%d");
         t.put(Textos.PROGRESSO_OURO_INSUFICIENTE, "Not enough gold");
         t.put(Textos.PROGRESSO_SUBIU_NIVEL, "Level %d!");
         t.put(Textos.PROGRESSO_EVOLUIR, "Evolve");
@@ -253,11 +250,13 @@ public class TextosEn {
         t.put(Textos.TALENTO_TOQUE_CARTA, "Tap a deck card to equip %s");
         t.put(Textos.TALENTO_CARTA_INVALIDA, "This card can't take a talent");
         t.put(Textos.TALENTO_DESEQUIPAR, "Unequip");
-        t.put(Textos.LOJA_PACOTES_CARTAS, "Card packs");
         t.put(Textos.LOJA_PACOTE_TALENTOS, "Talent pack");
-        t.put(Textos.LOJA_CARTAS, "%d cards");
         t.put(Textos.LOJA_TALENTOS, "%d talents");
-        t.put(Textos.LOJA_DICA_CARTAS, "Bigger packs cost less per card");
+        t.put(Textos.LOJA_CRISTAIS_TITULO, "Crystal cards");
+        t.put(Textos.LOJA_CRISTAIS, "%d crystals");
+        t.put(Textos.CRISTAIS_PARA_QUE, "Use them to upgrade any card");
+        t.put(Textos.PROGRESSO_CRISTAIS_INSUFICIENTES, "Not enough crystals");
+        t.put(Textos.CONFIG_DEV_CRISTAIS, "+50 crystals");
         t.put(Textos.LOJA_MOEDAS, "Coins");
         t.put(Textos.LOJA_DICA_MOEDAS, "Bigger offers give more coins for the money");
         t.put(Textos.LOJA_DICA_TALENTOS, "Random talents to equip on your deck cards");
