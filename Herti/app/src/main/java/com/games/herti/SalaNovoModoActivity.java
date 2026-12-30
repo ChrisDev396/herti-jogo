@@ -1019,6 +1019,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
 
     private FrameLayout adicionarOrbeManaHud(float tamanho, float esquerda, float base) {
         FrameLayout mana = criarOrbePainel(R.drawable.icone_mana, u(tamanho), 0f);
+        mana.setBackground(new com.games.herti.Ferramentas.OrbeVivaDrawable(getResources(), R.drawable.icone_mana, 13));
         orbeHudMana = mana;
         Animacao.orbeManaHud = new java.lang.ref.WeakReference<>(mana);
         txtHudMana = (TextView) mana.getChildAt(0);
@@ -1409,6 +1410,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         painelJogador.setClipChildren(false);
 
         FrameLayout vida = criarOrbePainel(R.drawable.icone_vida, tamanhoVida, 0.40f);
+        vida.setBackground(new com.games.herti.Ferramentas.OrbeVivaDrawable(getResources(), R.drawable.icone_vida, 17));
         orbePainelVida = vida;
         txtPainelVida = (TextView) vida.getChildAt(0);
         painelJogador.addView(vida, new FrameLayout.LayoutParams(tamanhoVida, tamanhoVida));
