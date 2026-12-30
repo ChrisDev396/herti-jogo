@@ -40,13 +40,8 @@ public class EstiloDrawable extends Drawable {
     private static final int OURO = 1;
     private static final int CINZA = 2;
     private static final int AZUL = 3;
-    /** Laranja com um reflexo que passa no lugar das faixas paradas: só o botão Jogar do menu. */
-    private static final int REFLEXO = 4;
     /** Intervalo entre os quadros dos pontinhos (cerca de 30 por segundo, para poupar bateria). */
     private static final long QUADRO_MS = 33;
-    /** Reflexo do botão Jogar: tempo sem ele e tempo da passada. */
-    private static final long REFLEXO_PAUSA_MS = 7500;
-    private static final long REFLEXO_MS = 1800;
 
     // Opções em avaliação para o menu (0 = visual atual, 1 a 3 = novas).
     public static int fundoMenu = 0;
@@ -296,7 +291,7 @@ public class EstiloDrawable extends Drawable {
     // ---------- Botões ----------
 
     private void botao(Canvas c, int variante) {
-        if (desativado && (variante == NORMAL || variante == REFLEXO)) variante = CINZA;
+        if (desativado && variante == NORMAL) variante = CINZA;
         desenharBotao(c, variante);
         if (pressionado) escurecer(c, 0x33000000);
     }
@@ -323,32 +318,7 @@ public class EstiloDrawable extends Drawable {
         cheio(c, aux, 0x4DFFFFFF, 0x05FFFFFF, t + m, fim);
         s = c.save();
         c.clipPath(forma);
-        if (variante == REFLEXO) reflexoPassando(c, l, t, rr, b);
-        else reflexos(c, l + (rr - l) * 0.2f, t, b, h);
-        c.restoreToCount(s);
-    }
-
-    /** Uma faixa de luz inclinada, de bordas suaves, atravessa o botão de tempos em tempos e some. */
-    private void reflexoPassando(Canvas c, float l, float t, float rr, float b) {
-        if (!animacoesLigadas()) return;
-        long agora = SystemClock.uptimeMillis();
-        long noCiclo = agora % (REFLEXO_PAUSA_MS + REFLEXO_MS);
-        unscheduleSelf(proximoQuadro);
-        boolean passando = noCiclo >= REFLEXO_PAUSA_MS;
-        if (isVisible()) scheduleSelf(proximoQuadro, agora + (passando ? 16 : REFLEXO_PAUSA_MS - noCiclo));
-        if (!passando) return;
-        float k = (noCiclo - REFLEXO_PAUSA_MS) / (float) REFLEXO_MS;
-        float h = b - t, meia = h * 0.85f, sobra = meia + h * 0.4f;
-        float x = l - sobra + (rr - l + 2 * sobra) * k;
-        int s = c.save();
-        c.skew(-0.35f, 0);
-        x += 0.35f * (t + b) / 2; // compensa a inclinação no meio do botão
-        p.setColor(0xFF000000);
-        p.setShader(new LinearGradient(x - meia, 0, x + meia, 0,
-                new int[]{0x00FFF0DC, 0x12FFF0DC, 0x40FFF0DC, 0x12FFF0DC, 0x00FFF0DC},
-                new float[]{0, 0.25f, 0.5f, 0.75f, 1}, Shader.TileMode.CLAMP));
-        c.drawRect(x - meia, t, x + meia, b, p);
-        p.setShader(null);
+        reflexos(c, l + (rr - l) * 0.2f, t, b, h);
         c.restoreToCount(s);
     }
 
@@ -552,7 +522,7 @@ public class EstiloDrawable extends Drawable {
 
     private void jogar(Canvas c) {
         if (jogarMenu == 0 || desativado) {
-            botao(c, REFLEXO);
+            botao(c, NORMAL);
             return;
         }
         float afunda = pressionado ? 2 * d : 0;
