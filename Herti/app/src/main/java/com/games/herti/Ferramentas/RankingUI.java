@@ -11,7 +11,7 @@ import android.widget.TextView;
 
 import com.games.herti.R;
 
-/** Botão do Ranking no menu (modo Sobrevivência), no padrão do botão do Starter Pack. */
+/** Botão do Ranking no menu, no padrão do botão do Starter Pack. */
 public final class RankingUI {
 
     private static final int OURO = 0xFFE0B54A;

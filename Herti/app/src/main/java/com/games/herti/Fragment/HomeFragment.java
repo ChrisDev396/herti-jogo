@@ -138,7 +138,7 @@ public class HomeFragment extends Fragment {
             logicasEspeciais();
             criarSeletorFases(true);
             atualizarBotoesOferta();
-            atualizarBotaoRanking(isModoFlorestaCaos());
+            montarBotaoRanking();
         }
     }
 
@@ -485,7 +485,10 @@ public class HomeFragment extends Fragment {
         if (view == null) return;
         View btnStarter = view.findViewById(R.id.btnStarterPack);
         if (btnStarter != null) {
+            int antes = btnStarter.getVisibility();
             btnStarter.setVisibility(com.games.herti.Ferramentas.Progresso.starterPackComprado() ? View.GONE : View.VISIBLE);
+            // Comprado agora: as cartas das fases voltam para o centro.
+            if (antes != btnStarter.getVisibility() && larguraSeletorConstruido > 0) criarSeletorFases(true);
         }
         View fundo = view.findViewById(R.id.viewIconePremium);
         View coroa = view.findViewById(R.id.imgPremiumCoroa);
@@ -543,6 +546,36 @@ public class HomeFragment extends Fragment {
         // Com a largura limitada, a carta pode ficar um pouco mais alta para ocupar o espaço.
         alturaCarta = Math.min(alturaCarta, Math.round(larguraCarta / 0.58f));
         return new int[]{Math.round(larguraCarta * ESCALA_CARTA_FASE), Math.round(alturaCarta * ESCALA_CARTA_FASE)};
+    }
+
+    /** Folga entre o texto do Starter Pack e o topo das cartas das fases. */
+    private static final int FOLGA_ABAIXO_OFERTAS_DP = 18;
+
+    /**
+     * As cartas ficam no centro da área, mas nunca coladas na coluna da direita (Ranking e Starter Pack):
+     * descem até a folga e, só se ainda assim não couberem, diminuem. Retorna o tamanho da carta.
+     */
+    private int[] posicionarAbaixoDasOfertas(int larguraArea, int alturaArea) {
+        int[] tamanho = getTamanhoCartaFase(larguraArea, alturaArea);
+        int margemBaixo = getDp(4);
+        int coluna = 0;
+        for (int id : new int[]{R.id.btnRanking, R.id.btnStarterPack}) {
+            View botao = view.findViewById(id);
+            if (id == R.id.btnStarterPack && botao.getVisibility() != View.VISIBLE) continue;
+            botao.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+            coluna += botao.getMeasuredHeight() + ((ViewGroup.MarginLayoutParams) botao.getLayoutParams()).bottomMargin;
+        }
+        int reserva = Math.max(0, view.findViewById(R.id.viewBotoesOferta).getTop() + coluna
+                + getDp(FOLGA_ABAIXO_OFERTAS_DP) - viewSeletorFases.getTop());
+        int livre = alturaArea - reserva - margemBaixo;
+        if (livre > 0 && tamanho[1] > livre) {
+            tamanho[0] = Math.round(tamanho[0] * livre / (float) tamanho[1]);
+            tamanho[1] = livre;
+        }
+        int topo = Math.max((alturaArea - tamanho[1]) / 2, reserva);
+        // Com as cartas centralizadas no que sobra, este espaço em cima põe o topo delas no lugar.
+        viewSeletorFases.setPadding(0, Math.max(0, 2 * topo - (alturaArea - tamanho[1])), 0, 0);
+        return tamanho;
     }
 
     private void criarSeletorFases(boolean focarSelecao) {
@@ -634,7 +667,7 @@ public class HomeFragment extends Fragment {
         }
 
         int espaco = getDp(12);
-        int[] tamanhoCarta = getTamanhoCartaFase(larguraArea, alturaArea);
+        int[] tamanhoCarta = posicionarAbaixoDasOfertas(larguraArea, alturaArea);
         int larguraCarta = tamanhoCarta[0];
         int alturaCarta = tamanhoCarta[1];
         // Margem de meia tela: assim qualquer fase (inclusive a primeira e a última)
@@ -889,7 +922,6 @@ public class HomeFragment extends Fragment {
     private void atualizarModoJogoSelecionado() {
         boolean modoCaos = isModoFlorestaCaos();
         atualizarAbasModo(modoCaos);
-        atualizarBotaoRanking(modoCaos);
         chkFase.setChecked(!modoCaos);
         chkSobrevivencia.setChecked(modoCaos);
         if (viewModoGuardioes != null) {
@@ -910,31 +942,6 @@ public class HomeFragment extends Fragment {
         int posicao = com.games.herti.Ferramentas.RankingMock.posicao(
                 com.games.herti.GameController.ModoSobrevivencia.getRecorde(requireContext()));
         com.games.herti.Ferramentas.RankingUI.montarBotao((LinearLayout) btnRanking, posicao);
-    }
-
-    /** O Ranking só aparece no modo Sobrevivência; o Starter Pack desliza para baixo dele ou volta para o canto. */
-    private void atualizarBotaoRanking(boolean sobrevivencia) {
-        View btnRanking = view != null ? view.findViewById(R.id.btnRanking) : null;
-        if (btnRanking == null) return;
-        if (sobrevivencia) montarBotaoRanking();
-        if ((btnRanking.getVisibility() == View.VISIBLE) == sobrevivencia) return;
-        View btnStarter = view.findViewById(R.id.btnStarterPack);
-        if (btnStarter.isLaidOut() && btnStarter.getVisibility() == View.VISIBLE) {
-            float antes = btnStarter.getY();
-            btnStarter.animate().cancel();
-            androidx.core.view.OneShotPreDrawListener.add(btnStarter, () -> {
-                btnStarter.setTranslationY(antes - btnStarter.getTop());
-                btnStarter.animate().translationY(0f).setDuration(200).start();
-            });
-        }
-        btnRanking.animate().cancel();
-        btnRanking.setVisibility(sobrevivencia ? View.VISIBLE : View.GONE);
-        if (sobrevivencia) {
-            btnRanking.setAlpha(0f);
-            btnRanking.setScaleX(0.8f);
-            btnRanking.setScaleY(0.8f);
-            btnRanking.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200).start();
-        }
     }
 
     private boolean isModoFlorestaCaos() {
@@ -1006,7 +1013,7 @@ public class HomeFragment extends Fragment {
 
     /** Modo Sobrevivência: um único banner centralizado, montado com uma fita de cada minion. */
     private void criarBannerSobrevivencia(int larguraArea, int alturaArea) {
-        int[] tamanhoCarta = getTamanhoCartaFase(larguraArea, alturaArea);
+        int[] tamanhoCarta = posicionarAbaixoDasOfertas(larguraArea, alturaArea);
         int altura = tamanhoCarta[1];
         // Mesma largura do botão Jogar e do painel do baralho (margem de 16dp de cada lado).
         View btnJogarRef = getView() != null ? getView().findViewById(R.id.btnJogar) : null;
@@ -1089,13 +1096,6 @@ public class HomeFragment extends Fragment {
         carta.setContentDescription(Textos.t(Textos.HOME_SOBREVIVENCIA));
         FonteIdioma.aplicarFonteSistemaQuandoNecessario(textos);
         viewSeletorFases.addView(carta, new FrameLayout.LayoutParams(largura, altura, Gravity.CENTER));
-        // Em tela baixa o Starter Pack (embaixo do Ranking) chega no estandarte: desce o que faltar.
-        View coluna = view.findViewById(R.id.viewColunaOferta);
-        androidx.core.view.OneShotPreDrawListener.add(viewSeletorFases, () -> {
-            float sobra = coluna.getBottom() + getDp(6) - viewSeletorFases.getTop() - carta.getTop();
-            float livre = viewSeletorFases.getHeight() - carta.getBottom();
-            carta.setTranslationY(Math.max(0f, Math.min(sobra, livre)));
-        });
     }
 
     /**

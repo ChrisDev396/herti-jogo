@@ -154,7 +154,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- ===== Coluna da direita: Ranking (só no modo Sobrevivência, montado no RankingUI) e Starter Pack embaixo =====
+            <!-- ===== Coluna da direita: Ranking (montado no RankingUI) e Starter Pack embaixo =====
                  Fora da linha das ofertas para não empurrar o seletor de fases. -->
             <LinearLayout
                 android:id="@+id/viewColunaOferta"
@@ -177,8 +177,7 @@
                     android:clickable="true"
                     android:clipChildren="false"
                     android:clipToPadding="false"
-                    android:focusable="true"
-                    android:visibility="gone" />
+                    android:focusable="true" />
 
                 <LinearLayout
                     android:id="@+id/btnStarterPack"
