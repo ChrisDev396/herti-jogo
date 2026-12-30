@@ -44,9 +44,9 @@ public class EstiloDrawable extends Drawable {
     private static final int TEXTURA = 4;
     /** Intervalo entre os quadros dos pontinhos (cerca de 30 por segundo, para poupar bateria). */
     private static final long QUADRO_MS = 33;
-    /** Reflexo do botão Jogar: tempo parado e tempo da passada. */
-    private static final long REFLEXO_PAUSA_MS = 2800;
-    private static final long REFLEXO_MS = 1400;
+    /** Reflexo do botão Jogar: tempo sem ele e tempo da passada. */
+    private static final long REFLEXO_PAUSA_MS = 7500;
+    private static final long REFLEXO_MS = 1800;
 
     // Opções em avaliação para o menu (0 = visual atual, 1 a 3 = novas).
     public static int fundoMenu = 0;
@@ -324,27 +324,33 @@ public class EstiloDrawable extends Drawable {
         cheio(c, aux, 0x4DFFFFFF, 0x05FFFFFF, t + m, fim);
         s = c.save();
         c.clipPath(forma);
-        float x = l + (rr - l) * 0.2f;
-        reflexos(c, variante == TEXTURA ? reflexoPassando(x, l, rr, h) : x, t, b, h);
+        if (variante == TEXTURA) reflexoPassando(c, l, t, rr, b);
+        else reflexos(c, l + (rr - l) * 0.2f, t, b, h);
         c.restoreToCount(s);
     }
 
-    /**
-     * Lugar das faixas brancas: de tempos em tempos elas deslizam para a direita, saem do botão, voltam
-     * pela esquerda e param onde estavam.
-     */
-    private float reflexoPassando(float parado, float l, float rr, float h) {
-        if (!animacoesLigadas()) return parado;
+    /** Uma faixa de luz inclinada, de bordas suaves, atravessa o botão de tempos em tempos e some. */
+    private void reflexoPassando(Canvas c, float l, float t, float rr, float b) {
+        if (!animacoesLigadas()) return;
         long agora = SystemClock.uptimeMillis();
         long noCiclo = agora % (REFLEXO_PAUSA_MS + REFLEXO_MS);
         unscheduleSelf(proximoQuadro);
         boolean passando = noCiclo >= REFLEXO_PAUSA_MS;
         if (isVisible()) scheduleSelf(proximoQuadro, agora + (passando ? 16 : REFLEXO_PAUSA_MS - noCiclo));
-        if (!passando) return parado;
+        if (!passando) return;
         float k = (noCiclo - REFLEXO_PAUSA_MS) / (float) REFLEXO_MS;
-        k = k * k * (3 - 2 * k); // sai e chega devagar
-        float inicio = l - h * 0.75f, volta = rr - l + h * 1.1f;
-        return inicio + (parado - inicio + volta * k) % volta;
+        float h = b - t, meia = h * 0.85f, sobra = meia + h * 0.4f;
+        float x = l - sobra + (rr - l + 2 * sobra) * k;
+        int s = c.save();
+        c.skew(-0.35f, 0);
+        x += 0.35f * (t + b) / 2; // compensa a inclinação no meio do botão
+        p.setColor(0xFF000000);
+        p.setShader(new LinearGradient(x - meia, 0, x + meia, 0,
+                new int[]{0x00FFF0DC, 0x12FFF0DC, 0x40FFF0DC, 0x12FFF0DC, 0x00FFF0DC},
+                new float[]{0, 0.25f, 0.5f, 0.75f, 1}, Shader.TileMode.CLAMP));
+        c.drawRect(x - meia, t, x + meia, b, p);
+        p.setShader(null);
+        c.restoreToCount(s);
     }
 
     /** Nuvens laranja da textura, acesas embaixo. */
