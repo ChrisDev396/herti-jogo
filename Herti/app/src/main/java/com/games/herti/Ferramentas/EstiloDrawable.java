@@ -471,27 +471,6 @@ public class EstiloDrawable extends Drawable {
         radial(c, l + w * 0.15f, t + h * 0.25f, w * 0.85f, 0x5C0F5C9C, 0);
         radial(c, l + w * 0.95f, t + h * 0.7f, w * 0.8f, 0x4D1B4F86, 0);
         estrelas(c, 110, 9);
-        // Círculo mágico apagado atrás das cartas.
-        float cx = r.centerX(), cy = t + h * 0.45f, raio = w * 0.62f;
-        p.setStyle(Paint.Style.STROKE);
-        p.setColor(0x24FFD86B);
-        p.setStrokeWidth(1.4f * d);
-        c.drawCircle(cx, cy, raio, p);
-        c.drawCircle(cx, cy, raio * 0.86f, p);
-        for (int i = 0; i < 2; i++) {
-            aux.reset();
-            for (int k = 0; k <= 3; k++) {
-                double a = Math.PI * (2 * k / 3.0 + i / 3.0) - Math.PI / 2;
-                float x = cx + (float) Math.cos(a) * raio * 0.86f, y = cy + (float) Math.sin(a) * raio * 0.86f;
-                if (k == 0) aux.moveTo(x, y); else aux.lineTo(x, y);
-            }
-            c.drawPath(aux, p);
-        }
-        p.setStyle(Paint.Style.FILL);
-        for (int i = 0; i < 12; i++) {
-            double a = Math.PI * i / 6;
-            losango(c, cx + (float) Math.cos(a) * raio * 0.93f, cy + (float) Math.sin(a) * raio * 0.93f, 4 * d, 0x33FFE08A);
-        }
     }
 
     private void fundoCena(Canvas c) {
@@ -609,15 +588,14 @@ public class EstiloDrawable extends Drawable {
     // ---------- Barras do menu ----------
 
     private void navTopo(Canvas c) {
-        if (navMenu == 0) faixa(c, false);
-        else if (navMenu == 1) faixaLaranja(c);
-        else if (navMenu == 2) faixaTextura(c, false);
-        else navCurva(c);
+        if (navMenu == 1) faixaLaranja(c);
+        else if (navMenu == 3) navCurva(c);
+        else faixaTextura(c, false);
     }
 
     private void navBase(Canvas c) {
         if (navMenu == 0) {
-            faixa(c, true);
+            abasMarrom(c);
             return;
         }
         if (abaAtivaX < 0) return; // o layout ainda não foi medido
@@ -646,6 +624,18 @@ public class EstiloDrawable extends Drawable {
         } else {
             abasFlutuantes(c, cx);
         }
+    }
+
+    /** Barra de abas em degradê marrom com filete dourado em cima. */
+    private void abasMarrom(Canvas c) {
+        p.setColor(0xFFB8862F);
+        c.drawRect(r, p);
+        float t = r.top + d;
+        p.setColor(0xFF000000);
+        p.setShader(new LinearGradient(0, t, 0, r.bottom, new int[]{0xFF5C3518, 0xFF3E220E, 0xFF24130A}, null,
+                Shader.TileMode.CLAMP));
+        c.drawRect(r.left, t, r.right, r.bottom, p);
+        p.setShader(null);
     }
 
     /** Barra laranja lisa, com brilho no centro e o filete dourado embaixo. */
