@@ -66,7 +66,7 @@ public class Baralho {
 
         /**
          * Valor do efeito próprio da carta (coluna "Valor efeito" do status_cartas.txt). Hoje só o
-         * minion de fogo usa: é o dano que a Armadura de fogo devolve a cada golpe. Cresce por fase
+         * minion de fogo usa: é o dano que a Armadura de fogo devolve a cada carta. Cresce por fase
          * pela mesma regra dos outros status.
          */
         private int valorEfeito;

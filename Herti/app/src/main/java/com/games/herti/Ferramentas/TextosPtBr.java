@@ -215,8 +215,8 @@ public class TextosPtBr {
         t.put(Textos.ACAO_BOT_INVERTER_CURA, "Cura vira dano");
         t.put(Textos.ACAO_BOT_CONGELAR_MAO, "Congela a mão");
         t.put(Textos.ACAO_BOT_TAXA_MANA, "Encarece cartas");
-        t.put(Textos.ACAO_BOT_INFO_ARMADURA_FOGO, "Cada golpe que tira vida dele causa %1$d de dano a você.");
-        t.put(Textos.ACAO_BOT_INFO_POLUIR_DECK, "Cada carta jogada adiciona uma Poção do Bot ao seu deck.");
+        t.put(Textos.ACAO_BOT_INFO_ARMADURA_FOGO, "Cada carta que tira vida dele causa %1$d de dano a você, uma vez só.");
+        t.put(Textos.ACAO_BOT_INFO_POLUIR_DECK, "Cada carta que tira vida dele adiciona uma Poção do Bot ao seu deck.");
         t.put(Textos.ACAO_BOT_INFO_INVERTER_CURA, "Sua cura e sua defesa viram dano em você.");
         t.put(Textos.ACAO_BOT_INFO_CONGELAR_MAO, "Cada carta jogada congela outra da sua mão. Carta congelada não pode ser jogada neste turno.");
         t.put(Textos.ACAO_BOT_INFO_TAXA_MANA, "Cada carta jogada aumenta em 1 o custo de outra da sua mão.");

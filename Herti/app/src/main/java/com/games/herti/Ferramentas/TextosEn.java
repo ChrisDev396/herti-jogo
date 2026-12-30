@@ -184,8 +184,8 @@ public class TextosEn {
         t.put(Textos.ACAO_BOT_INVERTER_CURA, "Healing hurts");
         t.put(Textos.ACAO_BOT_CONGELAR_MAO, "Freezes hand");
         t.put(Textos.ACAO_BOT_TAXA_MANA, "Raises costs");
-        t.put(Textos.ACAO_BOT_INFO_ARMADURA_FOGO, "This turn, every hit that takes its health deals %1$d damage back to you.");
-        t.put(Textos.ACAO_BOT_INFO_POLUIR_DECK, "This turn, each card you use puts 1 Bot Potion card into your draw pile.");
+        t.put(Textos.ACAO_BOT_INFO_ARMADURA_FOGO, "This turn, each card that takes its health deals %1$d damage back to you, only once.");
+        t.put(Textos.ACAO_BOT_INFO_POLUIR_DECK, "This turn, each card that takes its health puts 1 Bot Potion card into your draw pile.");
         t.put(Textos.ACAO_BOT_INFO_INVERTER_CURA, "This turn, healing and shields do not work: their value is dealt to you as damage.");
         t.put(Textos.ACAO_BOT_INFO_CONGELAR_MAO, "This turn, each card you use freezes another random card in your hand. A frozen card cannot be played this turn.");
         t.put(Textos.ACAO_BOT_INFO_TAXA_MANA, "This turn, each card you use makes another random card in your hand cost 1 more mana.");

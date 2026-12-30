@@ -184,8 +184,8 @@ public class TextosEs {
         t.put(Textos.ACAO_BOT_INVERTER_CURA, "Curar daña");
         t.put(Textos.ACAO_BOT_CONGELAR_MAO, "Congela la mano");
         t.put(Textos.ACAO_BOT_TAXA_MANA, "Encarece cartas");
-        t.put(Textos.ACAO_BOT_INFO_ARMADURA_FOGO, "Este turno, cada golpe que le quite vida te devuelve %1$d de daño.");
-        t.put(Textos.ACAO_BOT_INFO_POLUIR_DECK, "Este turno, cada carta que uses pone 1 carta Poción del Bot en tu mazo de robo.");
+        t.put(Textos.ACAO_BOT_INFO_ARMADURA_FOGO, "Este turno, cada carta que le quite vida te devuelve %1$d de daño, una sola vez.");
+        t.put(Textos.ACAO_BOT_INFO_POLUIR_DECK, "Este turno, cada carta que le quite vida pone 1 carta Poción del Bot en tu mazo de robo.");
         t.put(Textos.ACAO_BOT_INFO_INVERTER_CURA, "Este turno, la curación y el escudo no funcionan: su valor se convierte en daño para ti.");
         t.put(Textos.ACAO_BOT_INFO_CONGELAR_MAO, "Este turno, cada carta que uses congela otra carta aleatoria de tu mano. Una carta congelada no se puede jugar este turno.");
         t.put(Textos.ACAO_BOT_INFO_TAXA_MANA, "Este turno, cada carta que uses hace que otra carta aleatoria de tu mano cueste 1 de maná más.");

@@ -100,6 +100,9 @@ public class VorticeAlvoTest {
             @Override public void aoDanoRefletido(CartaBase origem, int dano) {
                 devolvido[0] += dano;
             }
+
+            @Override public void aoPoluidorFerido(CartaBase origem) {
+            }
         });
         lancar(nome, metodo, minion, Arrays.asList(minion), new boolean[1], passiva);
         assertEquals(265, minion.vida);

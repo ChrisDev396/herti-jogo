@@ -253,10 +253,17 @@ public class GameControllerNovo {
             public void aoDanoRefletido(CartaBase origem, int dano) {
                 if (acaoCartaEmExecucao != null) {
                     // A carta ainda está fazendo efeito: o minion só devolve quando ela terminar.
-                    reflexosPendentes.somar(origem, dano);
+                    reflexosPendentes.registrarReflexo(origem, dano);
                 } else {
                     devolverDanoAoJogador(dano);
                 }
+            }
+
+            @Override
+            public void aoPoluidorFerido(CartaBase origem) {
+                reflexosPendentes.registrarPoluicao(origem);
+                // Dano fora de uma carta: não há fim de efeito para esperar.
+                if (acaoCartaEmExecucao == null) poluirDeck(Collections.emptyList());
             }
         });
         for (String nomeCarta : cartasCompra) {
@@ -844,12 +851,13 @@ public class GameControllerNovo {
 
     /**
      * Reação dos minions à carta, sempre depois de ela fazer todo o efeito (dano, cura, ações
-     * removidas): primeiro a armadura de fogo (minion 2) devolve o dano, depois os efeitos "a cada
-     * carta jogada" (minions 3, 5 e 6).
+     * removidas): primeiro a armadura de fogo (minion 2) devolve o dano, depois o minion 3 polui o deck
+     * se perdeu vida e, por fim, os efeitos "a cada carta jogada" (minions 5 e 6).
      */
     private void reagirMinions(AcaoCartaPendente acao, Runnable aoTerminar) {
         int reflexo = partidaEncerrada ? 0 : reflexosPendentes.resolver();
         Runnable efeitosPorCarta = () -> {
+            poluirDeck(getAlvosSemAcao(null));
             if (acao.jogadaDaMao) {
                 aplicarEfeitosMinionAoJogarCarta(getAlvosSemAcao(null));
             }
@@ -1680,28 +1688,35 @@ public class GameControllerNovo {
     }
 
     /**
-     * Depois que a carta do jogador faz todo o efeito: minion 3 põe uma Poção do Bot na pilha de compra,
-     * minion 5 congela uma carta aleatória da mão e minion 6 encarece uma em 1 de mana. Minion que
-     * é alvo de um Vórtice já jogado ({@code alvosSemAcao}) não faz nada.
+     * Minion 3 que perdeu vida põe uma Poção do Bot na pilha de compra, uma por carta. Quem é alvo de
+     * um Vórtice já jogado ({@code alvosSemAcao}) não faz nada.
+     */
+    private void poluirDeck(List<CartaBase> alvosSemAcao) {
+        CartaBase poluidor = reflexosPendentes.resolverPoluicao();
+        if (poluidor == null || partidaEncerrada || alvosSemAcao.contains(poluidor)) {
+            return;
+        }
+        Runnable adicionar = () -> {
+            if (partidaEncerrada) return;
+            cartasCompra.add(CARTA_POCAO_BOT);
+            registrarCopiaDisponivel(CARTA_POCAO_BOT);
+            notificarPilhas();
+        };
+        if (dropCartaListener != null) {
+            dropCartaListener.aoDropCartaBot(poluidor, CARTA_POCAO_BOT, adicionar);
+        } else {
+            adicionar.run();
+        }
+    }
+
+    /**
+     * Depois que a carta do jogador faz todo o efeito: minion 5 congela uma carta aleatória
+     * da mão e minion 6 encarece uma em 1 de mana. Minion que é alvo de um Vórtice já jogado
+     * ({@code alvosSemAcao}) não faz nada.
      */
     private void aplicarEfeitosMinionAoJogarCarta(List<CartaBase> alvosSemAcao) {
         if (partidaEncerrada) {
             return;
-        }
-
-        CartaBase poluidor = AcoesBot.ativaNaFileira(inimigos, HabilidadeUnidade.POLUIR_DECK, alvosSemAcao);
-        if (poluidor != null) {
-            Runnable adicionar = () -> {
-                if (partidaEncerrada) return;
-                cartasCompra.add(CARTA_POCAO_BOT);
-                registrarCopiaDisponivel(CARTA_POCAO_BOT);
-                notificarPilhas();
-            };
-            if (dropCartaListener != null) {
-                dropCartaListener.aoDropCartaBot(poluidor, CARTA_POCAO_BOT, adicionar);
-            } else {
-                adicionar.run();
-            }
         }
 
         boolean mudouMao = false;

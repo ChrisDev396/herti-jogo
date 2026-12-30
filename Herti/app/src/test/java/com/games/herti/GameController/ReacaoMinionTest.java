@@ -71,22 +71,49 @@ public class ReacaoMinionTest {
         assertEquals(43, vidaDepoisDoCetro(Arrays.asList(carta("subminion1", 3))));
     }
 
-    @Test public void reflexoSomaOsGolpesEZera() {
+    @Test public void cartaDeVariosGolpesDevolveUmaVezSo() {
         ReflexosPendentes reflexos = new ReflexosPendentes();
         CartaBase minion = minionDeFogo();
-        reflexos.somar(minion, 10);
-        reflexos.somar(minion, 10);
-        assertEquals(20, reflexos.resolver());
+        for (int i = 0; i < 5; i++) reflexos.registrarReflexo(minion, 10);
+        assertEquals(10, reflexos.resolver());
         assertEquals(0, reflexos.resolver());
+        // A carta seguinte volta a contar.
+        reflexos.registrarReflexo(minion, 10);
+        assertEquals(10, reflexos.resolver());
+    }
+
+    @Test public void minion3SoPoluiQuandoPerdeVidaEUmaVezPorCarta() throws Exception {
+        CartaBase minion = carta("minion3", 500);
+        minion.acoesTurno.clear();
+        minion.acoesTurno.add(HabilidadeUnidade.POLUIR_DECK.getId());
+        ReflexosPendentes reacoes = new ReflexosPendentes();
+        PassivaNova passiva = new PassivaNova(null);
+        passiva.setEfeitosMinionListener(new PassivaNova.EfeitosMinionListener() {
+            @Override public boolean curaViraDano(int cura) { return false; }
+            @Override public void aoDanoRefletido(CartaBase origem, int dano) { fail(); }
+            @Override public void aoPoluidorFerido(CartaBase origem) { reacoes.registrarPoluicao(origem); }
+        });
+        Method golpe = PassivaNova.class.getDeclaredMethod("aplicarDano", CartaBase.class, int.class);
+        golpe.setAccessible(true);
+
+        assertNull(reacoes.resolverPoluicao());      // carta sem dano
+        minion.defesaBotAtual = 10;
+        golpe.invoke(passiva, minion, 10);           // só a defesa segurou
+        assertEquals(500, minion.vida);
+        assertNull(reacoes.resolverPoluicao());
+        for (int i = 0; i < 5; i++) golpe.invoke(passiva, minion, 10);
+        assertEquals(450, minion.vida);
+        assertSame(minion, reacoes.resolverPoluicao());
+        assertNull(reacoes.resolverPoluicao());      // uma vez só
     }
 
     @Test public void quemMorreuOuPerdeuAAcaoNaoDevolve() {
         ReflexosPendentes reflexos = new ReflexosPendentes();
         CartaBase morto = minionDeFogo();
-        reflexos.somar(morto, 10);
+        reflexos.registrarReflexo(morto, 10);
         morto.vida = 0;
         CartaBase cancelado = minionDeFogo();
-        reflexos.somar(cancelado, 10);
+        reflexos.registrarReflexo(cancelado, 10);
         cancelado.acaoCancelada = true;
         assertEquals(0, reflexos.resolver());
     }

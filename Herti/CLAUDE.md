@@ -25,7 +25,7 @@ O projeto fica no repositório privado `ChrisDev396/herti-jogo`, com a raiz na p
 - No `Baralho.java`, os campos equivalem às colunas assim:
   - Cartas do jogador: `vida`, `efeito` (Dano), `mana`, `armadura` (Defesa), `.porNivelCarta` (Dano/nível; sem ele é 10 se efeito > 0, senão 0) e `.defesaPorNivelCarta` (Defesa/nível).
   - Bots: `.porNivel(dano, vida, defesa)`.
-  - Valor efeito e Valor efeito/nível: `.valorEfeito(valor, porNivel)` (minion2: dano que a Armadura de fogo devolve a cada golpe; carta_fantasma: quanto o dano sobe a cada uso na partida).
+  - Valor efeito e Valor efeito/nível: `.valorEfeito(valor, porNivel)` (minion2: dano que a Armadura de fogo devolve, uma vez por carta jogada; carta_fantasma: quanto o dano sobe a cada uso na partida).
 - O .txt é uma tabela de texto (bordas `+---+`, colunas separadas por `|`), só com valores. Não coloque notas nem textos extras nele. Ao ativar ou desativar uma carta, atualize o .txt.
 
 ## Build e testes

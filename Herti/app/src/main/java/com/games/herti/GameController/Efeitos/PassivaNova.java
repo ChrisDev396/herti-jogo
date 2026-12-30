@@ -75,9 +75,12 @@ public class PassivaNova {
 
         /**
          * Minion 2 ativo (armadura de fogo) levou um golpe na vida: devolve {@code dano} ao jogador
-         * (o controller só aplica quando a carta termina o efeito).
+         * (o controller só aplica quando a carta termina o efeito, uma vez por carta).
          */
         void aoDanoRefletido(CartaBase origem, int dano);
+
+        /** Minion 3 ativo (polui o deck) perdeu vida: põe uma Poção do Bot no deck, uma vez por carta. */
+        void aoPoluidorFerido(CartaBase origem);
     }
 
     private EfeitosMinionListener efeitosMinionListener;
@@ -2264,12 +2267,16 @@ public class PassivaNova {
         int vidaAntes = carta.vida;
         carta.vida = Math.max(0, carta.vida - danoVida);
         boolean morreu = carta.vida <= 0;
-        // Minion de fogo com a armadura de fogo ativa: cada golpe que tira vida dele devolve ao
+        // Minion de fogo com a armadura de fogo ativa: a carta que tira vida dele devolve ao
         // jogador o "Valor efeito" do minion (status_cartas.txt), não o dano da carta jogada.
         if (efeitosMinionListener != null && !carta.acaoCancelada && vidaAntes > carta.vida
                 && com.games.herti.GameController.AcoesBot.tem(carta,
                         HabilidadeUnidade.ARMADURA_FOGO)) {
             efeitosMinionListener.aoDanoRefletido(carta, carta.valorEfeito);
+        }
+        if (efeitosMinionListener != null && !carta.acaoCancelada && vidaAntes > carta.vida
+                && com.games.herti.GameController.AcoesBot.tem(carta, HabilidadeUnidade.POLUIR_DECK)) {
+            efeitosMinionListener.aoPoluidorFerido(carta);
         }
         if (morreu) {
             carta.cemiterio = true;
