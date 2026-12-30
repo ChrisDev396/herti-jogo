@@ -595,7 +595,7 @@ public class EstiloDrawable extends Drawable {
 
     private void navBase(Canvas c) {
         if (navMenu == 0) {
-            abasMarrom(c);
+            abasCinza(c);
             return;
         }
         if (abaAtivaX < 0) return; // o layout ainda não foi medido
@@ -626,15 +626,12 @@ public class EstiloDrawable extends Drawable {
         }
     }
 
-    /** Barra de abas em degradê marrom com filete dourado em cima. */
-    private void abasMarrom(Canvas c) {
-        p.setColor(0xFFB8862F);
-        c.drawRect(r, p);
-        float t = r.top + d;
+    /** Barra de abas original: degradê cinza-escuro, um pouco transparente e sem filete. */
+    private void abasCinza(Canvas c) {
         p.setColor(0xFF000000);
-        p.setShader(new LinearGradient(0, t, 0, r.bottom, new int[]{0xFF5C3518, 0xFF3E220E, 0xFF24130A}, null,
+        p.setShader(new LinearGradient(0, r.top, 0, r.bottom, new int[]{0xEE646464, 0xEE232222, 0xEE232222}, null,
                 Shader.TileMode.CLAMP));
-        c.drawRect(r.left, t, r.right, r.bottom, p);
+        c.drawRect(r, p);
         p.setShader(null);
     }
 
