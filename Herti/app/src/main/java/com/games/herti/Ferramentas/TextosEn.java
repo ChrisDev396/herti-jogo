@@ -198,7 +198,6 @@ public class TextosEn {
         t.put(Textos.DUELO_PRIMEIRO_TURNO, "You can't attack on the first turn");
         t.put(Textos.DUELO_JA_ATACOU, "This card already attacked this turn");
         t.put(Textos.DUELO_MAO_RIVAL, "Rival hand: %d");
-        t.put(Textos.PROGRESSO_XP, "%1$d/%2$d");
         t.put(Textos.PROGRESSO_NIVEL_MAX, "Max level");
         t.put(Textos.PROGRESSO_OURO_INSUFICIENTE, "Not enough gold");
         t.put(Textos.PROGRESSO_SUBIU_NIVEL, "Level %d!");
@@ -252,17 +251,9 @@ public class TextosEn {
         t.put(Textos.TALENTO_DESEQUIPAR, "Unequip");
         t.put(Textos.LOJA_PACOTE_TALENTOS, "Talent pack");
         t.put(Textos.LOJA_TALENTOS, "%d talents");
-        t.put(Textos.LOJA_CRISTAIS_TITULO, "Crystals");
-        t.put(Textos.LOJA_CRISTAIS, "%d crystals");
-        t.put(Textos.CRISTAIS_PARA_QUE, "Use them to upgrade any card");
-        t.put(Textos.PROGRESSO_CRISTAIS_INSUFICIENTES, "Not enough crystals");
-        t.put(Textos.CONFIG_DEV_CRISTAIS, "+50 crystals");
         t.put(Textos.LOJA_MOEDAS, "Coins");
         t.put(Textos.LOJA_DICA_MOEDAS, "Bigger offers give more coins for the money");
         t.put(Textos.LOJA_DICA_TALENTOS, "Random talents to equip on your deck cards");
-        t.put(Textos.LOJA_PEQUENO, "Small");
-        t.put(Textos.LOJA_MEDIO, "Medium");
-        t.put(Textos.LOJA_GRANDE, "Large");
         t.put(Textos.LOJA_PACOTE_ABERTO, "Pack opened!");
         t.put(Textos.LOJA_CONTINUAR, "Continue");
         t.put(Textos.HOME_RESETAR, "Reset progress");

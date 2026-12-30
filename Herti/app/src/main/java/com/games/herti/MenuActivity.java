@@ -69,7 +69,6 @@ public class MenuActivity extends AppCompatActivity {
     private View viewNavTopo;
     private View btnRecompensaDiaria;
     private TextView txtOuroNavbar;
-    private TextView txtCristaisNavbar;
     private final Runnable atualizarOuroNavbar = this::atualizarOuroNavbar;
     private View viewBadgeRecompensa;
     private TextView txtRecompensaDiaria;
@@ -233,9 +232,6 @@ public class MenuActivity extends AppCompatActivity {
         // Valor do ouro na fonte dos números (lugate); a marcação impede a troca de fonte por idioma.
         txtOuroNavbar.setTypeface(ResourcesCompat.getFont(this, R.font.lugate_regular));
         Suporte.marcarViewCarta(txtOuroNavbar);
-        txtCristaisNavbar = findViewById(R.id.txtCristaisNavbar);
-        txtCristaisNavbar.setTypeface(ResourcesCompat.getFont(this, R.font.lugate_regular));
-        Suporte.marcarViewCarta(txtCristaisNavbar);
         btnRecompensaDiaria.setOnClickListener(v -> resgatarRecompensaDiaria());
         findViewById(R.id.btnConfiguracoes).setOnClickListener(v -> abrirConfiguracoes());
         viewHome.setOnClickListener(v -> fragmentSelecionada(0));
@@ -329,9 +325,6 @@ public class MenuActivity extends AppCompatActivity {
     private boolean animandoMoedas;
 
     private void atualizarOuroNavbar() {
-        if (txtCristaisNavbar != null) {
-            txtCristaisNavbar.setText(java.text.NumberFormat.getIntegerInstance().format(Progresso.getCristais()));
-        }
         if (txtOuroNavbar != null) {
             // Enquanto as moedas da partida não chegam, a navbar mostra o saldo sem elas.
             int pendente = com.games.herti.Ferramentas.Progresso.getOuroParaAnimar();
@@ -897,9 +890,6 @@ public class MenuActivity extends AppCompatActivity {
                 Textos.t(Textos.OFERTA_STARTER_OURO, String.format(new java.util.Locale("pt", "BR"), "%,d",
                         Progresso.STARTER_PACK_OURO)),
                 Textos.t(Textos.OFERTA_STARTER_OURO_DESC)));
-        lista.addView(criarLinhaVantagem(R.drawable.ic_cristal,
-                Textos.t(Textos.LOJA_CRISTAIS, Progresso.getQtdCristaisStarterPack()),
-                Textos.t(Textos.CRISTAIS_PARA_QUE)));
         lista.addView(criarBotaoCompraOferta(
                 Textos.t(Textos.OFERTA_STARTER_COMPRAR, Progresso.formatarPreco(Progresso.STARTER_PACK_PRECO_CENTAVOS)),
                 v -> {
@@ -1084,7 +1074,7 @@ public class MenuActivity extends AppCompatActivity {
         return (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0;
     }
 
-    /** Configurações > Desenvolvedor: +1000 moedas, +50 cristais, música da partida e resetar progresso. */
+    /** Configurações > Desenvolvedor: +1000 moedas, música da partida e resetar progresso. */
     private void abrirDesenvolvedor() {
         if (!isBuildTeste()) return;
         LinearLayout lista = new LinearLayout(this);
@@ -1096,12 +1086,6 @@ public class MenuActivity extends AppCompatActivity {
                 "🪙", null, Textos.t(Textos.CONFIG_DEV_OURO), null, false,
                 v -> {
                     com.games.herti.Ferramentas.Progresso.adicionarOuro(1000);
-                    com.games.herti.Ferramentas.Sons.tocar(com.games.herti.Ferramentas.Sons.MOEDA);
-                }));
-        lista.addView(criarLinhaOpcao(
-                "💎", null, Textos.t(Textos.CONFIG_DEV_CRISTAIS), null, false,
-                v -> {
-                    Progresso.adicionarCristais(50);
                     com.games.herti.Ferramentas.Sons.tocar(com.games.herti.Ferramentas.Sons.MOEDA);
                 }));
         lista.addView(criarLinhaOpcao(

@@ -141,7 +141,6 @@ public class Textos {
     public static final String DUELO_PRIMEIRO_TURNO = "duelo_primeiro_turno";
     public static final String DUELO_JA_ATACOU = "duelo_ja_atacou";
     public static final String DUELO_MAO_RIVAL = "duelo_mao_rival";
-    public static final String PROGRESSO_XP = "progresso_xp";
     public static final String PROGRESSO_NIVEL_MAX = "progresso_nivel_max";
     public static final String PROGRESSO_OURO_INSUFICIENTE = "progresso_ouro_insuficiente";
     public static final String PROGRESSO_SUBIU_NIVEL = "progresso_subiu_nivel";
@@ -219,17 +218,9 @@ public class Textos {
     public static final String TALENTO_DESEQUIPAR = "talento_desequipar";
     public static final String LOJA_PACOTE_TALENTOS = "loja_pacote_talentos";
     public static final String LOJA_TALENTOS = "loja_talentos";
-    public static final String LOJA_CRISTAIS_TITULO = "loja_cristais_titulo";
-    public static final String LOJA_CRISTAIS = "loja_cristais";
-    public static final String CRISTAIS_PARA_QUE = "cristais_para_que";
-    public static final String PROGRESSO_CRISTAIS_INSUFICIENTES = "progresso_cristais_insuficientes";
-    public static final String CONFIG_DEV_CRISTAIS = "config_dev_cristais";
     public static final String LOJA_MOEDAS = "loja_moedas";
     public static final String LOJA_DICA_MOEDAS = "loja_dica_moedas";
     public static final String LOJA_DICA_TALENTOS = "loja_dica_talentos";
-    public static final String LOJA_PEQUENO = "loja_pequeno";
-    public static final String LOJA_MEDIO = "loja_medio";
-    public static final String LOJA_GRANDE = "loja_grande";
     public static final String LOJA_PACOTE_ABERTO = "loja_pacote_aberto";
     public static final String LOJA_CONTINUAR = "loja_continuar";
     public static final String HOME_RESETAR = "home_resetar";

@@ -14,13 +14,10 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Progressão do jogador: ouro (moeda persistente), cartas de cristal e nível das cartas.
+ * Progressão do jogador: ouro (moeda persistente) e nível das cartas.
  *
  * Ouro: ganho ao terminar uma partida ({@link #OURO_VITORIA} na vitória, {@link #OURO_DERROTA} na derrota)
- * e gasto na loja e para evoluir.
- *
- * Cartas de cristal: compradas na loja com ouro. São coringas: servem para evoluir qualquer carta
- * ({@link #evoluir}), completando o XP que ela já tem.
+ * e gasto para evoluir as cartas ({@link #evoluir}): é a única coisa que a evolução pede.
  *
  * Bônus por nível acima do 1: cada nível soma o "por nível" da carta em dano e defesa
  * ({@link Baralho.CartaDados#porNivelCarta}): nível 2 = base + 1x, nível 3 = base + 2x...
@@ -29,16 +26,14 @@ import java.util.Random;
  */
 public final class Progresso {
     /**
-     * Sistema de níveis das cartas (bônus, selo, barra de XP e compra de XP no detalhe).
+     * Sistema de níveis das cartas (bônus, selo, barra de nível e botão "Evoluir" no detalhe).
      * Ligado: as cartas do jogador sobem de nível (mude para false para voltar aos status padrão).
      */
     public static final boolean NIVEIS_ATIVOS = true;
 
     public static final int NIVEL_MAXIMO = 6;
-    /** XP para sair do nível N (índice N-1) para o N+1. */
-    public static final int[] XP_PARA_PROXIMO_NIVEL = {100, 200, 350, 500, 700};
-    /** Quanto de XP cada carta de cristal completa. */
-    public static final int XP_POR_CRISTAL = 10;
+    /** XP que cada nível pedia no sistema antigo; só converte o progresso salvo naquela época. */
+    private static final int[] XP_ANTIGO_POR_NIVEL = {100, 200, 350, 500, 700};
     public static final int OURO_VITORIA = 50;
     public static final int OURO_DERROTA = 10;
     /** Ouro de boas-vindas na primeira vez que o jogo abre. */
@@ -46,7 +41,6 @@ public final class Progresso {
 
     private static final String ARQUIVO = "herti_progresso";
     private static final String CHAVE_OURO = "ouro";
-    private static final String CHAVE_CRISTAIS = "cristais";
     private static final String PREFIXO_XP = "xp_";
 
     private static SharedPreferences prefs;
@@ -100,7 +94,7 @@ public final class Progresso {
         SharedPreferences.Editor editor = prefs.edit();
         boolean mudou = false;
         for (String[] par : CARTAS_RENOMEADAS) {
-            for (String prefixo : new String[]{PREFIXO_XP, PREFIXO_NIVEL, PREFIXO_XP_NIVEL, PREFIXO_TALENTO_EQUIPADO}) {
+            for (String prefixo : new String[]{PREFIXO_XP, PREFIXO_NIVEL, PREFIXO_TALENTO_EQUIPADO}) {
                 Object valor = salvos.get(prefixo + par[0]);
                 if (valor == null) continue;
                 String chaveNova = prefixo + par[1];
@@ -163,40 +157,22 @@ public final class Progresso {
         return true;
     }
 
-    // ---------------------------------------------------------------- cartas de cristal
-
-    public static int getCristais() {
-        return pronto() ? Math.max(0, prefs.getInt(CHAVE_CRISTAIS, 0)) : 0;
-    }
-
-    public static void adicionarCristais(int quantidade) {
-        if (!pronto() || quantidade <= 0) return;
-        prefs.edit().putInt(CHAVE_CRISTAIS, getCristais() + quantidade).apply();
-        notificarOuro();
-    }
-
-    /** Cristais que faltam para completar o XP (arredonda para cima; 0 com a barra já cheia). */
-    static int cristaisQueFaltam(int xpNecessario, int xpAcumulado) {
-        int falta = Math.max(0, xpNecessario - Math.max(0, xpAcumulado));
-        return (falta + XP_POR_CRISTAL - 1) / XP_POR_CRISTAL;
-    }
-
-    /** Quantas cartas de cristal a carta pede para subir do nível atual (0 no nível máximo). */
-    public static int getCristaisParaEvoluir(String nomeCarta) {
-        return cristaisQueFaltam(getXpDoNivel(nomeCarta), getXpAcumulado(nomeCarta));
-    }
+    // ---------------------------------------------------------------- reset
 
     /** Chaves das antigas cartas diamante compradas (sistema removido); o reset as limpa. */
     private static final String PREFIXO_CARTA_DIAMANTE_ANTIGA = "cd_";
+    /** XP por nível e saldo de cristais, de sistemas removidos: não valem mais nada e o reset os limpa. */
+    private static final String PREFIXO_XP_NIVEL_ANTIGO = "xpn_";
+    private static final String CHAVE_CRISTAIS_ANTIGA = "cristais";
 
-    /** Zera níveis e XP de todas as cartas, o ouro e os cristais. Talentos ficam. */
+    /** Zera o nível de todas as cartas e o ouro. Talentos ficam. */
     public static void resetarCartas() {
         if (!pronto()) return;
         SharedPreferences.Editor editor = prefs.edit();
         editor.putInt(CHAVE_OURO, 0);
-        editor.remove(CHAVE_CRISTAIS);
+        editor.remove(CHAVE_CRISTAIS_ANTIGA);
         for (String chave : new ArrayList<>(prefs.getAll().keySet())) {
-            if (chave.startsWith(PREFIXO_NIVEL) || chave.startsWith(PREFIXO_XP_NIVEL)
+            if (chave.startsWith(PREFIXO_NIVEL) || chave.startsWith(PREFIXO_XP_NIVEL_ANTIGO)
                     || chave.startsWith(PREFIXO_XP) || chave.startsWith(PREFIXO_CARTA_DIAMANTE_ANTIGA)) {
                 editor.remove(chave);
             }
@@ -216,10 +192,9 @@ public final class Progresso {
     public static final int PREMIUM_BONUS_PARTIDA_PORCENTO = 50;
     public static final int PREMIUM_MULTIPLICADOR_DIARIA = 2;
 
-    /** Starter Pack: oferta única de boas-vindas com ouro e um pacote médio de cartas de cristal. */
+    /** Starter Pack: oferta única de boas-vindas com ouro. */
     public static final int STARTER_PACK_PRECO_CENTAVOS = 990;
     public static final int STARTER_PACK_OURO = 5000;
-    public static final int STARTER_PACK_INDICE_PACOTE = 1;
 
     public static boolean isPremium() {
         return pronto() && prefs.getBoolean(CHAVE_PREMIUM, false);
@@ -252,19 +227,14 @@ public final class Progresso {
     }
 
     /**
-     * Compra o Starter Pack (só uma vez): credita o ouro e as cartas de cristal do pacote médio.
+     * Compra o Starter Pack (só uma vez): credita o ouro.
      * Sem cobrança real por enquanto (ver {@link #ativarPremium}). Retorna false se já comprado.
      */
     public static boolean comprarStarterPack() {
         if (!pronto() || starterPackComprado()) return false;
         prefs.edit().putBoolean(CHAVE_STARTER_PACK, true).apply();
         adicionarOuro(STARTER_PACK_OURO);
-        adicionarCristais(getQtdCristaisStarterPack());
         return true;
-    }
-
-    public static int getQtdCristaisStarterPack() {
-        return PACOTES_CRISTAIS[STARTER_PACK_INDICE_PACOTE].quantidade;
     }
 
     /** Moedas da recompensa diária (em dobro no Premium). */
@@ -311,7 +281,7 @@ public final class Progresso {
         faseOuroParaAnimar = 0;
     }
 
-    /** Avisado quando mudam as moedas ou os cristais. */
+    /** Avisado quando mudam as moedas. */
     public static void adicionarOuvinteOuro(Runnable ouvinte) {
         if (ouvinte != null && !ouvintesOuro.contains(ouvinte)) ouvintesOuro.add(ouvinte);
     }
@@ -338,35 +308,28 @@ public final class Progresso {
         return PREFIXO_XP + nomeCarta.trim().toLowerCase(Locale.ROOT);
     }
 
-    // A carta não sobe de nível sozinha: o jogador paga cartas de cristal e ouro para evoluir.
-    // O XP ganho nos antigos pacotes de cartas continua valendo: diminui os cristais pedidos, e o que
-    // passa da barra vai para o próximo nível. Guardamos o nível e o XP acumulado a partir dele.
+    // A carta não sobe de nível sozinha: o jogador paga ouro para evoluir.
     private static final String PREFIXO_NIVEL = "nv_";
-    private static final String PREFIXO_XP_NIVEL = "xpn_";
 
     private static String chaveNivel(String nomeCarta) {
         return PREFIXO_NIVEL + nomeCarta.trim().toLowerCase(Locale.ROOT);
     }
 
-    private static String chaveXpNivel(String nomeCarta) {
-        return PREFIXO_XP_NIVEL + nomeCarta.trim().toLowerCase(Locale.ROOT);
-    }
-
-    /** Converte o XP total do sistema antigo (que subia sozinho) para nível + XP do nível. */
-    private static void migrarSeNecessario(String nomeCarta) {
-        if (prefs.contains(chaveNivel(nomeCarta))) return;
-        int xp = prefs.getInt(chave(nomeCarta), 0);
+    /** Nível equivalente ao XP total do sistema antigo (que subia sozinho). */
+    static int nivelDoXpAntigo(int xp) {
         int nivel = 1;
-        for (int necessario : XP_PARA_PROXIMO_NIVEL) {
+        for (int necessario : XP_ANTIGO_POR_NIVEL) {
             if (xp < necessario) break;
             xp -= necessario;
             nivel++;
         }
-        nivel = Math.min(NIVEL_MAXIMO, nivel);
-        prefs.edit()
-                .putInt(chaveNivel(nomeCarta), nivel)
-                .putInt(chaveXpNivel(nomeCarta), nivel >= NIVEL_MAXIMO ? 0 : Math.max(0, xp))
-                .apply();
+        return Math.min(NIVEL_MAXIMO, nivel);
+    }
+
+    /** Quem só tem o XP do sistema antigo entra no nível que já tinha. */
+    private static void migrarSeNecessario(String nomeCarta) {
+        if (prefs.contains(chaveNivel(nomeCarta))) return;
+        prefs.edit().putInt(chaveNivel(nomeCarta), nivelDoXpAntigo(prefs.getInt(chave(nomeCarta), 0))).apply();
     }
 
     public static int getNivel(String nomeCarta) {
@@ -379,25 +342,6 @@ public final class Progresso {
         return getNivel(nomeCarta) >= NIVEL_MAXIMO;
     }
 
-    /** Todo o XP guardado a partir do nível atual, inclusive o que passou da barra. */
-    public static int getXpAcumulado(String nomeCarta) {
-        if (!pronto() || nomeCarta == null || !temNivel(nomeCarta) || nivelMaximo(nomeCarta)) return 0;
-        migrarSeNecessario(nomeCarta);
-        return Math.max(0, prefs.getInt(chaveXpNivel(nomeCarta), 0));
-    }
-
-    /** XP que sobra para o próximo nível ao evoluir (o que passou da barra do nível atual). */
-    static int sobraAoEvoluir(int nivel, int acumulado) {
-        if (nivel >= NIVEL_MAXIMO) return 0;
-        return Math.max(0, acumulado - XP_PARA_PROXIMO_NIVEL[nivel - 1]);
-    }
-
-    /** XP necessário para poder evoluir do nível atual (0 no nível máximo). */
-    public static int getXpDoNivel(String nomeCarta) {
-        int nivel = getNivel(nomeCarta);
-        return nivel >= NIVEL_MAXIMO ? 0 : XP_PARA_PROXIMO_NIVEL[nivel - 1];
-    }
-
     /** Ouro para evoluir do nível N para o N+1 (índice N-1). */
     public static final int[] CUSTO_EVOLUIR = {50, 100, 150, 200, 250};
 
@@ -406,35 +350,20 @@ public final class Progresso {
         return nivel >= NIVEL_MAXIMO ? 0 : CUSTO_EVOLUIR[nivel - 1];
     }
 
-    /** Há cristais para completar o XP que falta (o ouro é conferido à parte). */
-    public static boolean podeEvoluir(String nomeCarta) {
-        return temNivel(nomeCarta) && !nivelMaximo(nomeCarta)
-                && getCristais() >= getCristaisParaEvoluir(nomeCarta);
-    }
-
-    /** Dá para evoluir agora: há cristais e ouro para o próximo nível. */
+    /** Dá para evoluir agora: há ouro para o próximo nível. */
     public static boolean prontaParaEvoluir(String nomeCarta) {
-        return podeEvoluir(nomeCarta) && getOuro() >= getCustoEvoluir(nomeCarta);
+        return temNivel(nomeCarta) && !nivelMaximo(nomeCarta) && getOuro() >= getCustoEvoluir(nomeCarta);
     }
 
-    public enum ResultadoEvolucao { EVOLUIU, OURO_INSUFICIENTE, CRISTAIS_INSUFICIENTES, NIVEL_MAXIMO, SEM_NIVEL }
+    public enum ResultadoEvolucao { EVOLUIU, OURO_INSUFICIENTE, NIVEL_MAXIMO, SEM_NIVEL }
 
-    /** Paga os cristais e o ouro e sobe a carta um nível; o XP que passou da barra segue para o novo nível. */
+    /** Paga o ouro e sobe a carta um nível. */
     public static ResultadoEvolucao evoluir(String nomeCarta) {
         if (!pronto() || !temNivel(nomeCarta)) return ResultadoEvolucao.SEM_NIVEL;
         if (nivelMaximo(nomeCarta)) return ResultadoEvolucao.NIVEL_MAXIMO;
-        if (!podeEvoluir(nomeCarta)) return ResultadoEvolucao.CRISTAIS_INSUFICIENTES;
-        int cristais = getCristaisParaEvoluir(nomeCarta);
+        int novoNivel = Math.min(NIVEL_MAXIMO, getNivel(nomeCarta) + 1);
         if (!gastarOuro(getCustoEvoluir(nomeCarta))) return ResultadoEvolucao.OURO_INSUFICIENTE;
-        int nivelAtual = getNivel(nomeCarta);
-        int novoNivel = Math.min(NIVEL_MAXIMO, nivelAtual + 1);
-        int sobra = novoNivel >= NIVEL_MAXIMO ? 0 : sobraAoEvoluir(nivelAtual, getXpAcumulado(nomeCarta));
-        prefs.edit()
-                .putInt(chaveNivel(nomeCarta), novoNivel)
-                .putInt(chaveXpNivel(nomeCarta), sobra)
-                .putInt(CHAVE_CRISTAIS, getCristais() - cristais)
-                .apply();
-        notificarOuro();
+        prefs.edit().putInt(chaveNivel(nomeCarta), novoNivel).apply();
         return ResultadoEvolucao.EVOLUIU;
     }
 
@@ -458,7 +387,7 @@ public final class Progresso {
     }
     // ---------------------------------------------------------------- loja: pacotes
 
-    /** Pacote da loja: quanto mais caro, mais barato sai cada item. */
+    /** Pacote da loja: quantos itens vêm e o preço em ouro. */
     public static final class Pacote {
         public final int quantidade;
         public final int custo;
@@ -467,21 +396,8 @@ public final class Progresso {
             this.quantidade = quantidade;
             this.custo = custo;
         }
-
-        /** Desconto por item em relação ao pacote de referência (0–100). */
-        public int descontoSobre(Pacote referencia) {
-            float precoRef = referencia.custo / (float) referencia.quantidade;
-            float preco = custo / (float) quantidade;
-            return Math.max(0, Math.round((1f - preco / precoRef) * 100f));
-        }
     }
 
-    /** Pacotes de cartas de cristal: 10 a 10 ouro cada, 40 a 7,5 e 120 a 5. */
-    public static final Pacote[] PACOTES_CRISTAIS = {
-            new Pacote(10, 100),
-            new Pacote(40, 300),
-            new Pacote(120, 600)
-    };
     /** Pacote de talentos aleatórios. */
     public static final Pacote PACOTE_TALENTOS = new Pacote(4, 150);
 
@@ -525,15 +441,6 @@ public final class Progresso {
     public static void comprarOfertaOuro(int indice) {
         if (indice < 0 || indice >= OFERTAS_OURO.length) return;
         adicionarOuro(OFERTAS_OURO[indice].ouro);
-    }
-
-    /** Paga o pacote e credita as cartas de cristal. Retorna quantas vieram, ou 0 sem ouro suficiente. */
-    public static int comprarPacoteCristais(int indice) {
-        if (!pronto() || indice < 0 || indice >= PACOTES_CRISTAIS.length) return 0;
-        Pacote pacote = PACOTES_CRISTAIS[indice];
-        if (!gastarOuro(pacote.custo)) return 0;
-        adicionarCristais(pacote.quantidade);
-        return pacote.quantidade;
     }
 
     private static final Random random = new Random();

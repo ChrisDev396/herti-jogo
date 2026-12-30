@@ -450,8 +450,8 @@ public final class DetalheCartaUI {
     // ===================== Nível =====================
 
     /**
-     * Selo do nível e, ao lado, as cartas de cristal: "tenho/preciso" e a barra do quanto já dá para
-     * completar. No menu, embaixo, o botão "Evoluir (custo)": amarelo quando há cristais e ouro.
+     * Selo do nível e, ao lado, "nível/máximo" com a barra de quanto a carta já evoluiu. No menu,
+     * embaixo, o botão "Evoluir (custo)": amarelo quando há ouro.
      */
     private View criarBlocoNivel() {
         LinearLayout bloco = new LinearLayout(context);
@@ -482,13 +482,8 @@ public final class DetalheCartaUI {
         legenda.setGravity(Gravity.CENTER_VERTICAL);
         TextView txtRotulo = criarTexto(15, R.color.ui_destaque_claro, Typeface.BOLD);
         legenda.addView(txtRotulo, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        StrokeTextView txtCristais = criarNumero(16);
-        legenda.addView(txtCristais);
-        ImageView iconeCristal = new ImageView(context);
-        iconeCristal.setImageResource(R.drawable.ic_cristal);
-        LinearLayout.LayoutParams paramsCristal = new LinearLayout.LayoutParams(px(22), px(22));
-        paramsCristal.setMarginStart(px(3));
-        legenda.addView(iconeCristal, paramsCristal);
+        StrokeTextView txtNivel = criarNumero(16);
+        legenda.addView(txtNivel);
         textos.addView(legenda);
 
         LinearLayout barra = new LinearLayout(context);
@@ -532,23 +527,18 @@ public final class DetalheCartaUI {
 
         Runnable atualizar = () -> {
             boolean maximo = Progresso.nivelMaximo(nome);
-            int tenho = Progresso.getCristais();
-            int preciso = Progresso.getCristaisParaEvoluir(nome);
-            int total = Progresso.getXpDoNivel(nome);
-            int completo = Progresso.getXpAcumulado(nome) + tenho * Progresso.XP_POR_CRISTAL;
-            selo.setText(String.valueOf(Progresso.getNivel(nome)));
+            int nivel = Progresso.getNivel(nome);
+            selo.setText(String.valueOf(nivel));
             txtRotulo.setText(maximo ? Textos.t(Textos.PROGRESSO_NIVEL_MAX) : Textos.t(Textos.HOME_NIVEL).trim());
-            txtCristais.setText(maximo ? "" : Textos.t(Textos.PROGRESSO_XP, tenho, preciso));
-            txtCristais.setTextColor(tenho >= preciso ? 0xFFFFFFFF : 0xFFFF9A8A);
-            iconeCristal.setVisibility(maximo ? View.GONE : View.VISIBLE);
+            txtNivel.setText(maximo ? "" : nivel + "/" + Progresso.NIVEL_MAXIMO);
             LinearLayout.LayoutParams p = (LinearLayout.LayoutParams) preenchimento.getLayoutParams();
-            p.weight = maximo ? 1f : Math.min(1f, completo / (float) Math.max(1, total));
+            p.weight = nivel / (float) Progresso.NIVEL_MAXIMO;
             preenchimento.setLayoutParams(p);
 
             boolean mostrarBotao = menu != null && !maximo;
             botaoEvoluir.setVisibility(mostrarBotao ? View.VISIBLE : View.GONE);
             if (mostrarBotao) {
-                // Amarelo com cristais e ouro suficientes, cinza quando falta algum dos dois.
+                // Amarelo com ouro suficiente, cinza quando falta.
                 int custo = Progresso.getCustoEvoluir(nome);
                 botaoEvoluir.setBackgroundResource(Progresso.prontaParaEvoluir(nome)
                         ? R.drawable.btn_evoluir_ativo : R.drawable.btn_evoluir_inativo);
@@ -565,10 +555,6 @@ public final class DetalheCartaUI {
 
     private void evoluir(View selo, Runnable atualizar) {
         Progresso.ResultadoEvolucao resultado = Progresso.evoluir(nome);
-        if (resultado == Progresso.ResultadoEvolucao.CRISTAIS_INSUFICIENTES) {
-            Suporte.mensagem(context, Textos.t(Textos.PROGRESSO_CRISTAIS_INSUFICIENTES));
-            return;
-        }
         if (resultado == Progresso.ResultadoEvolucao.OURO_INSUFICIENTE) {
             Suporte.mensagem(context, Textos.t(Textos.PROGRESSO_OURO_INSUFICIENTE));
             return;

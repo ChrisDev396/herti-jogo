@@ -1,5 +1,6 @@
 package com.games.herti.Ferramentas;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -7,58 +8,25 @@ import com.games.herti.Baralho;
 
 import org.junit.Test;
 
-/** Evolução das cartas: cristais pedidos por nível e o XP antigo, que continua valendo. */
+/** Evolução das cartas: custa só ouro, e o XP do sistema antigo só define o nível de entrada. */
 public class ProgressoXpTest {
 
-    /** Cada carta de cristal vale 10 de XP: do nível 1 ao 6 são 10, 20, 35, 50 e 70 cartas. */
+    /** Do nível 1 ao 6 são 5 evoluções, cada uma com o seu preço em ouro. */
     @Test
-    public void cristaisPorNivel() {
+    public void custoEmOuroCobreTodosOsNiveis() {
         assertEquals(6, Progresso.NIVEL_MAXIMO);
-        int[] esperado = {10, 20, 35, 50, 70};
-        for (int i = 0; i < esperado.length; i++) {
-            assertEquals(esperado[i], Progresso.cristaisQueFaltam(Progresso.XP_PARA_PROXIMO_NIVEL[i], 0));
-        }
+        assertArrayEquals(new int[]{50, 100, 150, 200, 250}, Progresso.CUSTO_EVOLUIR);
     }
 
-    /** O XP que a carta já tinha desconta dos cristais pedidos, arredondando para cima. */
+    /** Quem só tem o XP antigo salvo entra no nível que já tinha. */
     @Test
-    public void xpJaGanhoDescontaDosCristais() {
-        assertEquals(4, Progresso.cristaisQueFaltam(100, 60));
-        assertEquals(4, Progresso.cristaisQueFaltam(100, 65));
-        assertEquals(1, Progresso.cristaisQueFaltam(100, 99));
-        assertEquals(0, Progresso.cristaisQueFaltam(100, 100));
-        assertEquals(0, Progresso.cristaisQueFaltam(100, 250));
-    }
-
-    /** Pacotes maiores saem mais baratos por carta de cristal. */
-    @Test
-    public void pacotesDeCristais() {
-        int[][] esperado = {{10, 100, 0}, {40, 300, 25}, {120, 600, 50}};
-        assertEquals(esperado.length, Progresso.PACOTES_CRISTAIS.length);
-        for (int i = 0; i < esperado.length; i++) {
-            Progresso.Pacote pacote = Progresso.PACOTES_CRISTAIS[i];
-            assertEquals(esperado[i][0], pacote.quantidade);
-            assertEquals(esperado[i][1], pacote.custo);
-            assertEquals(esperado[i][2], pacote.descontoSobre(Progresso.PACOTES_CRISTAIS[0]));
-        }
-    }
-
-    /** Cada nível antes do máximo precisa ter XP e custo em ouro definidos. */
-    @Test
-    public void xpECustoCobremTodosOsNiveis() {
-        assertEquals(Progresso.NIVEL_MAXIMO - 1, Progresso.XP_PARA_PROXIMO_NIVEL.length);
-        assertEquals(Progresso.NIVEL_MAXIMO - 1, Progresso.CUSTO_EVOLUIR.length);
-    }
-
-    @Test
-    public void sobraAoEvoluir_levaOExcedenteParaOProximoNivel() {
-        assertEquals(40, Progresso.sobraAoEvoluir(1, 140));
-        assertEquals(0, Progresso.sobraAoEvoluir(1, 100));
-        // 1850 acumulado no nível 1 → sobra 1750 no nível 2, 1550 no 3, 1200 no 4, 700 no 5.
-        assertEquals(1750, Progresso.sobraAoEvoluir(1, 1850));
-        assertEquals(1550, Progresso.sobraAoEvoluir(2, 1750));
-        assertEquals(1200, Progresso.sobraAoEvoluir(3, 1550));
-        assertEquals(700, Progresso.sobraAoEvoluir(4, 1200));
+    public void nivelDoXpAntigo() {
+        assertEquals(1, Progresso.nivelDoXpAntigo(0));
+        assertEquals(1, Progresso.nivelDoXpAntigo(99));
+        assertEquals(2, Progresso.nivelDoXpAntigo(100));
+        assertEquals(3, Progresso.nivelDoXpAntigo(300));
+        assertEquals(6, Progresso.nivelDoXpAntigo(1850));
+        assertEquals(6, Progresso.nivelDoXpAntigo(99999));
     }
 
     @Test

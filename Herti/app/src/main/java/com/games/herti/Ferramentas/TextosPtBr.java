@@ -229,7 +229,6 @@ public class TextosPtBr {
         t.put(Textos.DUELO_PRIMEIRO_TURNO, "Você não pode atacar no primeiro turno");
         t.put(Textos.DUELO_JA_ATACOU, "Essa carta já atacou neste turno");
         t.put(Textos.DUELO_MAO_RIVAL, "Mão do rival: %d");
-        t.put(Textos.PROGRESSO_XP, "%1$d/%2$d");
         t.put(Textos.PROGRESSO_NIVEL_MAX, "Nível máximo");
         t.put(Textos.PROGRESSO_OURO_INSUFICIENTE, "Moedas insuficientes");
         t.put(Textos.PROGRESSO_SUBIU_NIVEL, "Nível %d!");
@@ -283,17 +282,9 @@ public class TextosPtBr {
         t.put(Textos.TALENTO_DESEQUIPAR, "Desequipar");
         t.put(Textos.LOJA_PACOTE_TALENTOS, "Pacote de talentos");
         t.put(Textos.LOJA_TALENTOS, "%d talentos");
-        t.put(Textos.LOJA_CRISTAIS_TITULO, "Cristais");
-        t.put(Textos.LOJA_CRISTAIS, "%d cristais");
-        t.put(Textos.CRISTAIS_PARA_QUE, "Servem para evoluir qualquer carta");
-        t.put(Textos.PROGRESSO_CRISTAIS_INSUFICIENTES, "Cristais insuficientes");
-        t.put(Textos.CONFIG_DEV_CRISTAIS, "+50 cristais");
         t.put(Textos.LOJA_MOEDAS, "Moedas");
         t.put(Textos.LOJA_DICA_MOEDAS, "Ofertas maiores rendem mais moedas por real");
         t.put(Textos.LOJA_DICA_TALENTOS, "Talentos aleatórios");
-        t.put(Textos.LOJA_PEQUENO, "Pequeno");
-        t.put(Textos.LOJA_MEDIO, "Médio");
-        t.put(Textos.LOJA_GRANDE, "Grande");
         t.put(Textos.LOJA_PACOTE_ABERTO, "Pacote aberto!");
         t.put(Textos.LOJA_CONTINUAR, "Continuar");
         t.put(Textos.HOME_RESETAR, "Resetar progresso");

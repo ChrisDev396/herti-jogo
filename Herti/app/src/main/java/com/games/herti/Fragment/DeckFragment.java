@@ -384,7 +384,7 @@ public class DeckFragment extends Fragment {
         return moldura;
     }
 
-    /** Luz verde piscando atrás da carta que já pode evoluir (cristais e moedas suficientes). */
+    /** Luz verde piscando atrás da carta que já pode evoluir (moedas suficientes). */
     private void acenderSeEvolui(FrameLayout moldura, String carta, int largura, int altura) {
         // A sobra é o espaço entre as cartas: a luz não passa por cima da vizinha.
         if (Progresso.prontaParaEvoluir(carta)) LuzEvoluirView.acender(moldura, largura, altura, getDp(10));
