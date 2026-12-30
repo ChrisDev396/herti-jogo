@@ -335,24 +335,22 @@ public class Baralho {
 //            new CartaDados("dalcur", 15, "heroi", 3, 3),
             // Minions: cada um tem atributos próprios. Os status escritos aqui são a BASE (nível da
             // fase 1); na fase N o minion soma (valor por nível × N) − valor por nível em dano, vida e
-            // defesa (.porNivel(dano, vida, defesa)). Valores do usuário (28/12/2026).
-            // Status na própria fase (vida / dano / defesa): 500/50/50, 700/70/60, 900/90/70,
-            // 1100/110/80, 1300/130/90, 1500/150/100. O minion 1 tem
-            // 10 de vida base (29/12/2026), os outros 500. Minions 1 e 2 ganharam defesa em 20/12/2026
-            // (antes 0: a ação de defesa sorteada não fazia nada).
+            // defesa (.porNivel(dano, vida, defesa)). Valores do usuário (30/12/2026).
+            // Status na própria fase (vida / dano / defesa): 500/35/50, 600/45/60, 700/55/70,
+            // 800/65/80, 900/75/90, 1000/85/100.
             // Ações (20/12/2026): 2 por turno, sorteadas sem repetir de acoesMinion(...).
-            new CartaDados("minion1", 10, "unidade", 50, 0, 50, acoesMinion())
-                    .porNivel(20, 200, 10),
-            new CartaDados("minion2", 500, "unidade", 50, 0, 50, acoesMinion(HabilidadeUnidade.ARMADURA_FOGO))
-                    .porNivel(20, 200, 10).valorEfeito(5, 5),
-            new CartaDados("minion3", 500, "unidade", 50, 0, 50, acoesMinion(HabilidadeUnidade.POLUIR_DECK))
-                    .porNivel(20, 200, 10),
-            new CartaDados("minion4", 500, "unidade", 50, 0, 50, acoesMinion(HabilidadeUnidade.INVERTER_CURA))
-                    .porNivel(20, 200, 10),
-            new CartaDados("minion5", 500, "unidade", 50, 0, 50, acoesMinion(HabilidadeUnidade.CONGELAR_MAO))
-                    .porNivel(20, 200, 10),
-            new CartaDados("minion6", 500, "unidade", 50, 0, 50, acoesMinion(HabilidadeUnidade.TAXA_MANA))
-                    .porNivel(20, 200, 10),
+            new CartaDados("minion1", 500, "unidade", 35, 0, 50, acoesMinion())
+                    .porNivel(10, 100, 10),
+            new CartaDados("minion2", 500, "unidade", 35, 0, 50, acoesMinion(HabilidadeUnidade.ARMADURA_FOGO))
+                    .porNivel(10, 100, 10).valorEfeito(5, 5),
+            new CartaDados("minion3", 500, "unidade", 35, 0, 50, acoesMinion(HabilidadeUnidade.POLUIR_DECK))
+                    .porNivel(10, 100, 10),
+            new CartaDados("minion4", 500, "unidade", 35, 0, 50, acoesMinion(HabilidadeUnidade.INVERTER_CURA))
+                    .porNivel(10, 100, 10),
+            new CartaDados("minion5", 500, "unidade", 35, 0, 50, acoesMinion(HabilidadeUnidade.CONGELAR_MAO))
+                    .porNivel(10, 100, 10),
+            new CartaDados("minion6", 500, "unidade", 35, 0, 50, acoesMinion(HabilidadeUnidade.TAXA_MANA))
+                    .porNivel(10, 100, 10),
 
 //            new CartaDados("rangbane", 30, "chefe", 5, 0, 0, HabilidadeUnidade.MAGIA),
 //            new CartaDados("sentinela2", 30, "sentinela", 5, 0, 0, HabilidadeUnidade.MAGIA),
@@ -444,7 +442,7 @@ public class Baralho {
 
     public static CartaDados[] especiaisPartida = {
             // Subminions: só habilidades genéricas. Como nos minions, os status são a BASE (fase 1) e
-            // cada fase soma (valor por nível × fase) − valor por nível. Valores do usuário (28/12/2026).
+            // cada fase soma (valor por nível × fase) − valor por nível. Valores do usuário (30/12/2026).
             // Status na própria fase (vida / dano / defesa): 100/15/30, 120/20/35, 140/25/40,
             // 160/30/45, 180/35/50, 200/40/55.
             new CartaDados("subminion1", 100, "unidade", 15, 0, 30,
