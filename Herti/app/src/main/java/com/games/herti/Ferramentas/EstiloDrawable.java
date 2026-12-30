@@ -2,6 +2,8 @@ package com.games.herti.Ferramentas;
 
 import android.animation.ValueAnimator;
 import android.content.res.Resources;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
@@ -22,6 +24,8 @@ import android.util.AttributeSet;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.games.herti.R;
+
 import org.xmlpull.v1.XmlPullParser;
 
 import java.util.Random;
@@ -38,8 +42,19 @@ public class EstiloDrawable extends Drawable {
     /** Intervalo entre os quadros dos pontinhos (cerca de 30 por segundo, para poupar bateria). */
     private static final long QUADRO_MS = 33;
 
+    // Opções em avaliação para o menu (0 = visual atual, 1 a 3 = novas).
+    public static int fundoMenu = 0;
+    public static int jogarMenu = 0;
+    public static int navMenu = 0;
+
+    private static Bitmap textura;
+
     private String peca = "painel";
     private float d = 1f;
+    private Resources res;
+    /** Parte parada do fundo do menu, desenhada uma vez só por tamanho de tela. */
+    private Bitmap cena;
+    private float abaAtivaX = -1;
 
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Path forma = new Path();
@@ -57,6 +72,7 @@ public class EstiloDrawable extends Drawable {
 
     public EstiloDrawable(Resources res, String peca) {
         this.peca = peca;
+        this.res = res;
         this.d = res.getDisplayMetrics().density;
     }
 
@@ -66,6 +82,7 @@ public class EstiloDrawable extends Drawable {
         String valor = attrs.getAttributeValue(null, "peca");
         if (valor != null) peca = valor;
         d = res.getDisplayMetrics().density;
+        this.res = res;
     }
 
     // ===================== Estado =====================
@@ -91,6 +108,13 @@ public class EstiloDrawable extends Drawable {
         desativado = !ativo;
         if (mudou) invalidateSelf();
         return mudou;
+    }
+
+    /** Posição da aba escolhida na barra de baixo, para o destaque ficar centrado nela. */
+    public void setAbaAtiva(float centroX) {
+        if (abaAtivaX == centroX) return;
+        abaAtivaX = centroX;
+        invalidateSelf();
     }
 
     @Override
@@ -145,6 +169,7 @@ public class EstiloDrawable extends Drawable {
                 outline.setOval(b);
                 break;
             case "nav_topo":
+                if (navMenu == 3) return; // borda curva: a sombra é desenhada
                 outline.setRect(b);
                 break;
             case "botao":
@@ -184,9 +209,10 @@ public class EstiloDrawable extends Drawable {
             case "medalha_ativa": medalha(c, true, true); break;
             case "capsula": capsula(c); break;
             case "moedas": moedas(c); break;
-            case "nav_topo": faixa(c, false); break;
-            case "nav_base": faixa(c, true); break;
+            case "nav_topo": navTopo(c); break;
+            case "nav_base": navBase(c); break;
             case "fundo": fundo(c); break;
+            case "jogar": jogar(c); break;
             case "marcador": marcador(c, false); break;
             case "marcador_ativo": marcador(c, true); break;
             case "trilho": trilho(c, false); break;
@@ -455,6 +481,10 @@ public class EstiloDrawable extends Drawable {
     /** Fundo das telas do menu. A imagem fica de cabeça para baixo no layout, então desenha invertido. */
     private void fundo(Canvas c) {
         c.rotate(180, r.centerX(), r.centerY());
+        if (fundoMenu > 0) {
+            fundoCena(c);
+            return;
+        }
         float l = r.left, t = r.top, rr = r.right, b = r.bottom, w = largura(), h = altura();
         forma.reset();
         forma.addRect(r, Path.Direction.CW);
@@ -483,6 +513,255 @@ public class EstiloDrawable extends Drawable {
             double a = Math.PI * i / 6;
             losango(c, cx + (float) Math.cos(a) * raio * 0.93f, cy + (float) Math.sin(a) * raio * 0.93f, 4 * d, 0x33FFE08A);
         }
+    }
+
+    private void fundoCena(Canvas c) {
+        int w = Math.round(largura()), h = Math.round(altura());
+        if (cena == null || cena.getWidth() != w || cena.getHeight() != h) {
+            cena = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            CenaMenu.desenhar(new Canvas(cena), w, h, d, fundoMenu, fundoMenu == CenaMenu.BRASA ? textura() : null);
+        }
+        p.setColor(0xFF000000); // a transparência da tinta vale para a imagem
+        c.drawBitmap(cena, r.left, r.top, p);
+        if (fundoMenu == CenaMenu.BRASA) pontinhos(c, 90, 9, 0xFFB066, 1.5f);
+        else estrelas(c, fundoMenu == CenaMenu.CASTELO ? 80 : 60, 9);
+    }
+
+    /** Textura laranja do projeto, sem ampliar pela densidade (ficaria enorme na memória). */
+    private Bitmap textura() {
+        if (textura == null && res != null) {
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inScaled = false;
+            textura = BitmapFactory.decodeResource(res, R.drawable.textura5, o);
+        }
+        return textura;
+    }
+
+    // ---------- Botão Jogar do menu ----------
+
+    private void jogar(Canvas c) {
+        if (jogarMenu == 0 || desativado) {
+            botao(c, NORMAL);
+            return;
+        }
+        float afunda = pressionado ? 2 * d : 0;
+        r.top += afunda;
+        float base = 5 * d;
+        if (jogarMenu == 1) jogarConcavo(c, base);
+        else if (jogarMenu == 2) jogarLapidado(c, base);
+        else jogarBrasa(c, base);
+        if (pressionado) escurecer(c, 0x40000000);
+        r.top -= afunda;
+    }
+
+    /** Mesmo recorte de canto dos painéis azuis, em laranja, com um vinco fino por dentro. */
+    private void jogarConcavo(Canvas c, float base) {
+        float l = r.left, t = r.top, rr = r.right, b = r.bottom, canto = 15 * d;
+        concavo(forma, l, t + base, rr, b, canto);
+        cor(c, forma, 0xFF75300D);
+        b -= base;
+        concavo(forma, l, t, rr, b, canto);
+        cheio(c, forma, 0xFFF8A456, 0xFFBC561D, t, b);
+        int s = c.save();
+        c.clipPath(forma);
+        linhaFade(c, l, t, rr, t + (b - t) * 0.5f, 0x40FFFFFF, 0x0AFFFFFF);
+        radial(c, r.centerX(), b, largura() * 0.4f, 0x59FFC078, 0);
+        c.restoreToCount(s);
+        concavo(aux, l + 5 * d, t + 5 * d, rr - 5 * d, b - 5 * d, canto);
+        traco(c, aux, 1.2f * d, 0x80FFE3C2, 0x4D7A3210, t, b);
+        concavo(aux, l + 6.2f * d, t + 6.2f * d, rr - 6.2f * d, b - 3.8f * d, canto);
+        traco(c, aux, 0.8f * d, 0x337A3210, 0x1AFFE3C2, t, b);
+    }
+
+    /** Pedra lapidada: pontas dos lados e facetas claras em cima e escuras embaixo. */
+    private void jogarLapidado(Canvas c, float base) {
+        float l = r.left, t = r.top, rr = r.right, b = r.bottom, h = b - base - t;
+        float ponta = h * 0.42f, m = h * 0.2f;
+        bico(forma, l, t + base, rr, b, ponta);
+        cor(c, forma, 0xFF6B2A0A);
+        b -= base;
+        float cy = (t + b) / 2;
+        bico(forma, l, t, rr, b, ponta);
+        cheio(c, forma, 0xFFF08C3E, 0xFFC25C20, t, b);
+        float il = l + m * 1.25f, ir = rr - m * 1.25f, pi = ponta + m * 0.55f;
+        poligono(c, 0xFFFFC07E, l + ponta, t, rr - ponta, t, rr - pi, t + m, l + pi, t + m);
+        poligono(c, 0xFF93400F, l + ponta, b, rr - ponta, b, rr - pi, b - m, l + pi, b - m);
+        poligono(c, 0xFFFFAF63, l + ponta, t, l + pi, t + m, il, cy, l, cy);
+        poligono(c, 0xFFB25318, l + ponta, b, l + pi, b - m, il, cy, l, cy);
+        poligono(c, 0xFFE07A30, rr - ponta, t, rr - pi, t + m, ir, cy, rr, cy);
+        poligono(c, 0xFF7F350B, rr - ponta, b, rr - pi, b - m, ir, cy, rr, cy);
+        // Mesa da pedra: metade de cima um pouco mais clara.
+        poligono(c, 0x24FFFFFF, l + pi, t + m, rr - pi, t + m, ir, cy, il, cy);
+        reflexos(c, l + largura() * 0.24f, t + m, b - m, h - 2 * m);
+        bico(aux, l, t, rr, r.bottom, ponta);
+        forma.op(aux, Path.Op.UNION);
+    }
+
+    /** O botão arredondado preenchido com a textura laranja, aceso embaixo e com um triângulo de cada lado. */
+    private void jogarBrasa(Canvas c, float base) {
+        float l = r.left, t = r.top, rr = r.right, b = r.bottom, raio = 20 * d;
+        redondo(forma, l, t + base, rr, b, raio);
+        cor(c, forma, 0xFF5E2407);
+        b -= base;
+        redondo(forma, l, t, rr, b, raio);
+        cheio(c, forma, 0xFFD9671F, 0xFFF29A4A, t, b);
+        int s = c.save();
+        c.clipPath(forma);
+        Bitmap tx = textura();
+        p.setColor(0xFF000000);
+        if (tx != null) c.drawBitmap(tx, new Rect(0, 60, 1500, tx.getHeight() - 2), new RectF(l, t, rr, b), p);
+        linhaFade(c, l, t, rr, b, 0x59FF9A45, 0x33FFB066);
+        radial(c, r.centerX(), b + 10 * d, largura() * 0.42f, 0x80FFC476, 0);
+        linhaFade(c, l, t, rr, t + 16 * d, 0x4DFFFFFF, 0);
+        c.restoreToCount(s);
+        redondo(aux, l + 0.8f * d, t + 0.8f * d, rr - 0.8f * d, b - 0.8f * d, raio - 0.8f * d);
+        traco(c, aux, 1.6f * d, 0xB3FFD2A0, 0x33FFB066, t, b);
+        float cy = (t + b) / 2;
+        for (int lado = -1; lado <= 1; lado += 2) {
+            for (int i = 0; i < 3; i++) {
+                float x = r.centerX() + lado * (72 + i * 13) * d, k = (6 - i) * d;
+                poligono(c, 0xCCFFF1DC - (i * 0x33 << 24), x - lado * k * 0.6f, cy - k, x + lado * k * 0.8f, cy, x - lado * k * 0.6f, cy + k, x, cy);
+            }
+        }
+        redondo(aux, l, t, rr, r.bottom, raio);
+        forma.op(aux, Path.Op.UNION);
+    }
+
+    // ---------- Barras do menu ----------
+
+    private void navTopo(Canvas c) {
+        if (navMenu == 0) faixa(c, false);
+        else if (navMenu == 1) faixaLaranja(c);
+        else if (navMenu == 2) faixaTextura(c, false);
+        else navCurva(c);
+    }
+
+    private void navBase(Canvas c) {
+        if (navMenu == 0) {
+            faixa(c, true);
+            return;
+        }
+        if (abaAtivaX < 0) return; // o layout ainda não foi medido
+        float cx = r.left + abaAtivaX;
+        if (navMenu == 1) {
+            // Textura com a aba ativa numa placa azul, igual às dos painéis.
+            faixaTextura(c, true);
+            float t = r.top + 7 * d, b = r.bottom - 4 * d;
+            concavo(forma, cx - 54 * d, t, cx + 54 * d, b, 9 * d);
+            cheio(c, forma, 0xFF3F6890, 0xFF172C43, t, b);
+            traco(c, forma, 1.5f * d, 0xFFFFE08A, 0xFFB98B2C, t, b);
+        } else if (navMenu == 2) {
+            // Textura com um facho de luz e uma gema em cima da aba ativa.
+            faixaTextura(c, true);
+            float t = r.top + 3 * d, b = r.bottom;
+            aux.reset();
+            aux.moveTo(cx - 26 * d, t);
+            aux.lineTo(cx + 26 * d, t);
+            aux.lineTo(cx + 56 * d, b);
+            aux.lineTo(cx - 56 * d, b);
+            aux.close();
+            cheio(c, aux, 0x8CFFE2A8, 0x00FFE2A8, t, b);
+            p.setColor(0xFFFFF0C0);
+            c.drawRect(cx - 40 * d, r.top, cx + 40 * d, r.top + 3 * d, p);
+            gema(c, cx, r.top + 6 * d, 5 * d);
+        } else {
+            abasFlutuantes(c, cx);
+        }
+    }
+
+    /** Barra laranja lisa, com brilho no centro e o filete dourado embaixo. */
+    private void faixaLaranja(Canvas c) {
+        c.clipRect(r);
+        forma.reset();
+        forma.addRect(r, Path.Direction.CW);
+        cheio(c, forma, 0xFFE27A30, 0xFF94400F, r.top, r.bottom);
+        radial(c, r.centerX(), r.top, largura() * 0.55f, 0x73FFC27C, 0);
+        pontinhos(c, 26, 3, 0xFFE6C0, 1f);
+        fileteBarra(c, r.bottom - 3 * d, false);
+    }
+
+    private void faixaTextura(Canvas c, boolean linhaEmCima) {
+        c.clipRect(r);
+        Bitmap tx = textura();
+        p.setColor(0xFF000000);
+        if (tx != null) {
+            // Recorte na proporção da barra, para as nuvens não ficarem esticadas.
+            int alto = tx.getHeight() - 8;
+            int largo = Math.min(tx.getWidth(), Math.round(alto * largura() / altura()));
+            int x = linhaEmCima ? 0 : tx.getWidth() - largo;
+            c.drawBitmap(tx, new Rect(x, 6, x + largo, 6 + alto), r, p);
+        }
+        if (linhaEmCima) linhaFade(c, r.left, r.top, r.right, r.bottom, 0x26FFA050, 0x33200A00);
+        else linhaFade(c, r.left, r.top, r.right, r.bottom, 0x40FF8A35, 0x0DFF8A35);
+        pontinhos(c, 26, 3, 0xFFE6C0, 1f);
+        fileteBarra(c, linhaEmCima ? r.top : r.bottom - 3 * d, linhaEmCima);
+    }
+
+    private void fileteBarra(Canvas c, float y, boolean emCima) {
+        float e = 3 * d;
+        if (emCima) linhaFade(c, r.left, y + e, r.right, y + e + 5 * d, 0x4D000000, 0);
+        else linhaFade(c, r.left, y - 5 * d, r.right, y, 0, 0x59000000);
+        p.setColor(0xFF000000);
+        p.setShader(new LinearGradient(r.left, 0, r.right, 0, new int[]{0xFF8A6424, 0xFFFFD86B, 0xFF8A6424}, null,
+                Shader.TileMode.CLAMP));
+        c.drawRect(r.left, y + d * 0.5f, r.right, y + e - d * 0.5f, p);
+        p.setShader(null);
+    }
+
+    /** Barra azul de borda recortada: mais baixa nas pontas, atrás dos botões, e mais fina no meio. */
+    private void navCurva(Canvas c) {
+        c.clipRect(r);
+        float l = r.left, t = r.top, rr = r.right, b = r.bottom - 5 * d, sobe = 9 * d;
+        float x1 = l + 74 * d, x2 = rr - 74 * d;
+        for (int i = 0; i < 2; i++) {
+            float y = b + (i == 0 ? 4 * d : 0);
+            forma.reset();
+            forma.moveTo(l, t);
+            forma.lineTo(rr, t);
+            forma.lineTo(rr, y);
+            forma.lineTo(x2, y);
+            forma.quadTo(x2 - 9 * d, y, x2 - 12 * d, y - sobe * 0.5f);
+            forma.quadTo(x2 - 15 * d, y - sobe, x2 - 24 * d, y - sobe);
+            forma.lineTo(x1 + 24 * d, y - sobe);
+            forma.quadTo(x1 + 15 * d, y - sobe, x1 + 12 * d, y - sobe * 0.5f);
+            forma.quadTo(x1 + 9 * d, y, x1, y);
+            forma.lineTo(l, y);
+            forma.close();
+            if (i == 0) cor(c, forma, 0x66000000);
+        }
+        cheio(c, forma, 0xFF31557B, 0xFF122335, t, b);
+        int s = c.save();
+        c.clipPath(forma);
+        radial(c, r.centerX(), t, largura() * 0.55f, 0x4D4E9AD8, 0);
+        estrelas(c, 26, 3);
+        c.restoreToCount(s);
+        // Fio laranja só na borda de baixo: a forma alargada deixa os lados fora da tela.
+        s = c.save();
+        c.scale((largura() + 12 * d) / largura(), 1, r.centerX(), 0);
+        c.clipRect(l, t + 4 * d, rr, r.bottom);
+        traco(c, forma, 2.4f * d, 0xFFF08A3C, 0xFFFFB066, t, b);
+        c.restoreToCount(s);
+    }
+
+    /** Abas numa placa azul solta das bordas, com a ativa num botão laranja que passa da placa. */
+    private void abasFlutuantes(Canvas c, float cx) {
+        c.clipRect(r);
+        float meia = Math.min(largura() / 2 - 8 * d, 190 * d), x = r.centerX();
+        float t = r.top + 8 * d, b = r.bottom - 5 * d;
+        concavo(forma, x - meia, t + 4 * d, x + meia, b + 4 * d, 13 * d);
+        cor(c, forma, 0x66000000);
+        concavo(forma, x - meia, t, x + meia, b, 13 * d);
+        cheio(c, forma, 0xFF2C4B6C, 0xFF101E2D, t, b);
+        int s = c.save();
+        c.clipPath(forma);
+        radial(c, x, t, meia, 0x404E9AD8, 0);
+        estrelas(c, 22, 3);
+        c.restoreToCount(s);
+        traco(c, forma, 1.8f * d, 0xFF8FBCE6, 0xFF3A6592, t, b);
+        RectF tudo = new RectF(r);
+        r.set(cx - 52 * d, r.top + 1 * d, cx + 52 * d, r.bottom - 2 * d);
+        desenharBotao(c, NORMAL);
+        r.set(tudo);
     }
 
     // ---------- Passar turno ----------
@@ -543,6 +822,10 @@ public class EstiloDrawable extends Drawable {
      * bordas de cima e de baixo, para não aparecer nem sumir de repente ao dar a volta.
      */
     private void estrelas(Canvas c, int quantas, long semente) {
+        pontinhos(c, quantas, semente, 0xD6CEFF, 1f);
+    }
+
+    private void pontinhos(Canvas c, int quantas, long semente, int tom, float escala) {
         boolean anima = animacoesLigadas();
         double s = anima ? SystemClock.uptimeMillis() / 1000.0 : 0;
         float w = largura(), h = altura();
@@ -552,7 +835,7 @@ public class EstiloDrawable extends Drawable {
             int opacidade = 50 + sorte.nextInt(130);
             float x = sorte.nextFloat() * w;
             float y = sorte.nextFloat() * h;
-            float raio = (0.4f + sorte.nextFloat() * 0.9f) * d;
+            float raio = (0.4f + sorte.nextFloat() * 0.9f) * d * escala;
             float velocidade = (5 + sorte.nextFloat() * 11) * d;
             double fase = sorte.nextFloat() * 2 * Math.PI;
             double ritmo = 0.5 + sorte.nextFloat() * 0.9;
@@ -562,7 +845,7 @@ public class EstiloDrawable extends Drawable {
                 float perto = Math.min(1f, Math.min(y, h - y) / borda);
                 opacidade = Math.round(opacidade * perto * (float) (0.8 + 0.4 * Math.sin(s * ritmo * 2.3 + fase)));
             }
-            p.setColor(Color.argb(opacidade, 214, 206, 255));
+            p.setColor(Color.argb(opacidade, Color.red(tom), Color.green(tom), Color.blue(tom)));
             c.drawCircle(r.left + x, r.top + y, raio, p);
         }
         // Só o próprio desenho pede o próximo quadro: fora da tela, a animação para sozinha.

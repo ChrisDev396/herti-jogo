@@ -29,6 +29,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.constraintlayout.widget.ConstraintLayout;
+import com.games.herti.Ferramentas.EstiloDrawable;
 import com.games.herti.Ferramentas.AdMobHelper;
 import com.games.herti.Ferramentas.Animacao;
 import com.games.herti.Ferramentas.ConfiguracoesUsuario;
@@ -173,6 +174,24 @@ public class MenuActivity extends AppCompatActivity {
         txtColecao.setTextColor(selecao == 1 ? corAtiva : corInativa);
         txtLoja.setTextColor(selecao == 2 ? corAtiva : corInativa);
         imgLoja.setImageResource(selecao == 2 ? R.drawable.tab_loja_selecionado : R.drawable.tab_loja);
+        if (EstiloDrawable.navMenu == 0) return;
+        View aba = selecao == 1 ? viewBaralho : selecao == 2 ? viewLoja : viewHome;
+        viewTab.post(() -> {
+            if (viewTab.getBackground() instanceof EstiloDrawable) {
+                ((EstiloDrawable) viewTab.getBackground()).setAbaAtiva(aba.getLeft() + aba.getWidth() / 2f);
+            }
+        });
+        // Barras novas: ícones e textos em creme, mais apagados nas abas inativas.
+        ImageView[] icones = {imgMenu, imgBaralho, imgLoja};
+        int[] brancos = {R.drawable.tab_menu_selecionado, R.drawable.tab_baralho_selecionado, R.drawable.tab_loja_selecionado};
+        TextView[] textos = {txtHome, txtColecao, txtLoja};
+        for (int i = 0; i < icones.length; i++) {
+            float forca = i == selecao ? 1f : 0.72f;
+            icones[i].setImageResource(brancos[i]);
+            icones[i].setAlpha(forca);
+            textos[i].setTextColor(ContextCompat.getColor(this, R.color.menu_creme));
+            textos[i].setAlpha(forca);
+        }
     }
 
     public void processandoRequests(boolean esconder){
