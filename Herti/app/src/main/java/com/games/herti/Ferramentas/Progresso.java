@@ -412,6 +412,11 @@ public final class Progresso {
                 && getCristais() >= getCristaisParaEvoluir(nomeCarta);
     }
 
+    /** Dá para evoluir agora: há cristais e ouro para o próximo nível. */
+    public static boolean prontaParaEvoluir(String nomeCarta) {
+        return podeEvoluir(nomeCarta) && getOuro() >= getCustoEvoluir(nomeCarta);
+    }
+
     public enum ResultadoEvolucao { EVOLUIU, OURO_INSUFICIENTE, CRISTAIS_INSUFICIENTES, NIVEL_MAXIMO, SEM_NIVEL }
 
     /** Paga os cristais e o ouro e sobe a carta um nível; o XP que passou da barra segue para o novo nível. */

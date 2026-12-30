@@ -550,7 +550,7 @@ public final class DetalheCartaUI {
             if (mostrarBotao) {
                 // Amarelo com cristais e ouro suficientes, cinza quando falta algum dos dois.
                 int custo = Progresso.getCustoEvoluir(nome);
-                botaoEvoluir.setBackgroundResource(Progresso.podeEvoluir(nome) && Progresso.getOuro() >= custo
+                botaoEvoluir.setBackgroundResource(Progresso.prontaParaEvoluir(nome)
                         ? R.drawable.btn_evoluir_ativo : R.drawable.btn_evoluir_inativo);
                 txtCusto.setText(String.valueOf(custo));
             }

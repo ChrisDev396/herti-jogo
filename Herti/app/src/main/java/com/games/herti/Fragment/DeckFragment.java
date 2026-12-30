@@ -25,6 +25,7 @@ import androidx.fragment.app.Fragment;
 import com.games.herti.Baralho;
 import com.games.herti.Ferramentas.EstiloUI;
 import com.games.herti.Ferramentas.FonteIdioma;
+import com.games.herti.Ferramentas.LuzEvoluirView;
 import com.games.herti.Ferramentas.PainelMenu;
 import com.games.herti.Ferramentas.Progresso;
 import com.games.herti.Ferramentas.SharedPrefUtil;
@@ -336,6 +337,7 @@ public class DeckFragment extends Fragment {
         }
 
         moldura.addView(criarCarta(carta, largura, altura), new FrameLayout.LayoutParams(largura, altura));
+        acenderSeEvolui(moldura, carta, largura, altura);
         moldura.setContentDescription(getNomeCarta(carta));
         if (slot > 0) {
             moldura.setOnClickListener(v -> {
@@ -371,6 +373,7 @@ public class DeckFragment extends Fragment {
         moldura.setClipToPadding(false);
         View viewCarta = criarCarta(carta, largura, altura);
         moldura.addView(viewCarta, new FrameLayout.LayoutParams(largura, altura));
+        acenderSeEvolui(moldura, carta, largura, altura);
         moldura.setContentDescription(getNomeCarta(carta));
         moldura.setOnClickListener(v -> animarSaida(moldura, () -> adicionarCarta(carta)));
         moldura.setOnLongClickListener(v -> {
@@ -378,6 +381,12 @@ public class DeckFragment extends Fragment {
             return true;
         });
         return moldura;
+    }
+
+    /** Luz verde piscando atrás da carta que já pode evoluir (cristais e moedas suficientes). */
+    private void acenderSeEvolui(FrameLayout moldura, String carta, int largura, int altura) {
+        // A sobra é o espaço entre as cartas: a luz não passa por cima da vizinha.
+        if (Progresso.prontaParaEvoluir(carta)) LuzEvoluirView.acender(moldura, largura, altura, getDp(10));
     }
 
     /** Encaixe vazio: contorno tracejado amarelo apagado com "+". */
