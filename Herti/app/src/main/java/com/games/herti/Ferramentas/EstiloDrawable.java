@@ -39,6 +39,7 @@ public class EstiloDrawable extends Drawable {
     private static final int NORMAL = 0;
     private static final int OURO = 1;
     private static final int CINZA = 2;
+    private static final int AZUL = 3;
     /** Intervalo entre os quadros dos pontinhos (cerca de 30 por segundo, para poupar bateria). */
     private static final long QUADRO_MS = 33;
 
@@ -173,9 +174,11 @@ public class EstiloDrawable extends Drawable {
                 outline.setRect(b);
                 break;
             case "botao":
-                outline.setRoundRect(b, raioBotao(b.height()));
+            case "botao_ouro":
+            case "botao_cinza":
+            case "botao_azul":
+                outline.setRoundRect(b, b.height() / 2f);
                 break;
-            case "capsula":
             case "moedas":
                 outline.setRoundRect(b, b.height() * 0.35f);
                 break;
@@ -199,6 +202,7 @@ public class EstiloDrawable extends Drawable {
             case "botao": botao(c, NORMAL); break;
             case "botao_ouro": botao(c, OURO); break;
             case "botao_cinza": botao(c, CINZA); break;
+            case "botao_azul": botao(c, AZUL); break;
             case "cabecalho": cabecalho(c); break;
             case "filete": filete(c); break;
             case "opcao": opcao(c); break;
@@ -207,7 +211,6 @@ public class EstiloDrawable extends Drawable {
             case "circulo": medalha(c, false, false); break;
             case "medalha": medalha(c, true, false); break;
             case "medalha_ativa": medalha(c, true, true); break;
-            case "capsula": capsula(c); break;
             case "moedas": moedas(c); break;
             case "nav_topo": navTopo(c); break;
             case "nav_base": navBase(c); break;
@@ -288,41 +291,34 @@ public class EstiloDrawable extends Drawable {
 
     private void botao(Canvas c, int variante) {
         if (desativado && variante == NORMAL) variante = CINZA;
-        float h = altura();
-        float afunda = pressionado ? Math.min(2 * d, h * 0.04f) : 0;
-        r.top += afunda;
         desenharBotao(c, variante);
-        if (pressionado) escurecer(c, 0x40000000);
-        r.top -= afunda;
+        if (pressionado) escurecer(c, 0x33000000);
     }
 
-    private float raioBotao(float h) {
-        return Math.min(16 * d, h * 0.27f);
-    }
-
-    /** Botão liso e sem moldura, com reflexos e uma base mais escura embaixo. */
+    /** Botão em pílula (pontas em semicírculo), sem moldura e sem base escura, com brilho em cima e faixas na diagonal. */
     private void desenharBotao(Canvas c, int variante) {
         float l = r.left, t = r.top, rr = r.right, b = r.bottom, h = altura();
-        float raio = raioBotao(h);
-        int[] corpo = variante == CINZA ? new int[]{0xFF8A93A0, 0xFF535C68}
-                : variante == OURO ? new int[]{0xFFF3CF63, 0xFFBE8C26} : new int[]{0xFFF59A4E, 0xFFBC561D};
-        int base = variante == CINZA ? 0xFF353C46 : variante == OURO ? 0xFF7A5512 : 0xFF75300D;
-
-        // Espessura do botão: a mesma forma, mais escura, aparecendo só embaixo.
-        redondo(forma, l, t, rr, b, raio);
-        cor(c, forma, base);
-        b -= Math.max(2 * d, h * 0.07f);
-        float hb = b - t;
-        redondo(forma, l, t, rr, b, raio);
+        int[] corpo = variante == CINZA ? new int[]{0xFF97A0AD, 0xFF6B7482}
+                : variante == OURO ? new int[]{0xFFF0C95C, 0xFFC48A26}
+                : variante == AZUL ? new int[]{0xFF5B8ABB, 0xFF33587F} : new int[]{0xFFF9A655, 0xFFDD6A25};
+        int luz = variante == CINZA ? 0x33C9D3E0 : variante == OURO ? 0x40FFE08A
+                : variante == AZUL ? 0x4D8CC4F5 : 0x59FFC586;
+        redondo(forma, l, t, rr, b, h / 2);
         cheio(c, forma, corpo[0], corpo[1], t, b);
         int s = c.save();
         c.clipPath(forma);
-        linhaFade(c, l, t, rr, t + hb * 0.5f, 0x40FFFFFF, 0x0AFFFFFF);
-        reflexos(c, l + (rr - l) * 0.2f, t, b, hb);
+        // Luz que vem de baixo, no meio: dá volume sem escurecer a borda.
+        c.scale(1, Math.min(1, h * 1.5f / largura()), r.centerX(), b);
+        radial(c, r.centerX(), b, largura() * 0.45f, luz, 0);
         c.restoreToCount(s);
-        // Ao apertar, escurece o botão inteiro, com a base.
-        redondo(aux, l, t, rr, r.bottom, raio);
-        forma.op(aux, Path.Op.UNION);
+        // Brilho: uma pílula menor na metade de cima, sumindo para baixo.
+        float m = Math.max(1.5f * d, h * 0.07f), fim = t + h * 0.52f;
+        redondo(aux, l + m * 2, t + m, rr - m * 2, fim, (fim - t - m) / 2);
+        cheio(c, aux, 0x4DFFFFFF, 0x05FFFFFF, t + m, fim);
+        s = c.save();
+        c.clipPath(forma);
+        reflexos(c, l + (rr - l) * 0.2f, t, b, h);
+        c.restoreToCount(s);
     }
 
     /** Reflexos inclinados. */
@@ -377,16 +373,6 @@ public class EstiloDrawable extends Drawable {
 
     private void bordaDourada(Canvas c, float espessura) {
         traco(c, forma, espessura, 0xFFE9BE5C, 0xFF8A6424, r.top, r.bottom);
-    }
-
-    /** Cápsula do botão de XP. */
-    private void capsula(Canvas c) {
-        float h = altura();
-        float t = r.top, b = r.bottom;
-        bico(forma, r.left + d, t + d, r.right - d, b - d, h * 0.3f);
-        cheio(c, forma, 0xE60A1420, 0xE6213A54, t, b);
-        bordaDourada(c, 2 * d);
-        if (pressionado) cor(c, forma, 0x26FFFFFF);
     }
 
     /** Botão redondo de ícone: disco azul de aro dourado, com gemas nas quatro pontas. */

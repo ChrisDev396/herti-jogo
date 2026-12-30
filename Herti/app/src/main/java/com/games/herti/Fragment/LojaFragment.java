@@ -218,7 +218,7 @@ public class LojaFragment extends Fragment {
         botao.setGravity(Gravity.CENTER);
         botao.setBackgroundResource(R.drawable.btn_jogar_compacto);
         botao.setClickable(true);
-        botao.setPadding(getDp(4), 0, getDp(4), getDp(2));
+        botao.setPadding(getDp(4), 0, getDp(4), 0);
         TextView preco = new TextView(requireContext());
         preco.setText(java.text.NumberFormat.getCurrencyInstance(new java.util.Locale("pt", "BR"))
                 .format(oferta.precoCentavos / 100.0).replace('\u00A0', ' '));
@@ -404,7 +404,7 @@ public class LojaFragment extends Fragment {
         botao.setGravity(Gravity.CENTER);
         botao.setBackgroundResource(R.drawable.btn_jogar_compacto);
         botao.setClickable(true);
-        botao.setPadding(getDp(8), 0, getDp(8), getDp(2));
+        botao.setPadding(getDp(8), 0, getDp(8), 0);
         TextView valor = new TextView(requireContext());
         valor.setText("+" + OURO_BOTAO);
         valor.setTextColor(ContextCompat.getColor(requireContext(), R.color.ui_botao_texto));
@@ -434,7 +434,7 @@ public class LojaFragment extends Fragment {
         botao.setGravity(Gravity.CENTER);
         botao.setBackgroundResource(R.drawable.btn_jogar_compacto);
         botao.setClickable(true);
-        botao.setPadding(getDp(6), 0, getDp(6), getDp(2));
+        botao.setPadding(getDp(6), 0, getDp(6), 0);
         TextView valor = new TextView(requireContext());
         valor.setText(String.valueOf(custo));
         valor.setTextColor(ContextCompat.getColor(requireContext(), R.color.ui_botao_texto));

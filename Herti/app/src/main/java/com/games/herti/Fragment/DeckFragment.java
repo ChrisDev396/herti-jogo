@@ -177,7 +177,7 @@ public class DeckFragment extends Fragment {
 
     private void aplicarEstiloLimpar(TextView botao, boolean confirmando) {
         android.graphics.drawable.GradientDrawable fundo = new android.graphics.drawable.GradientDrawable();
-        fundo.setCornerRadius(getDp(14));
+        fundo.setCornerRadius(getDp(100)); // pílula
         if (confirmando) {
             fundo.setColor(0xFF8E2B2B);
             fundo.setStroke(getDp(1), 0xFFE07A6A);

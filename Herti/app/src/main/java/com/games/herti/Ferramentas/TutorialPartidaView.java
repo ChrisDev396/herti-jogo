@@ -77,7 +77,7 @@ public final class TutorialPartidaView extends FrameLayout {
 
         btnPular = PainelMenu.criarRodape(context, textoPular);
         btnPular.setTextColor(PainelMenu.cor(context, R.color.ui_texto));
-        btnPular.setBackgroundResource(R.drawable.bg_opcao_menu);
+        btnPular.setBackgroundResource(R.drawable.bg_botao_xp);
         btnPular.setOnClickListener(v -> aoPular.run());
         LayoutParams params = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT,
                 Gravity.TOP | Gravity.RIGHT);

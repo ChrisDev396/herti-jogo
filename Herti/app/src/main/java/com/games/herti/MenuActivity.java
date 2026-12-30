@@ -652,7 +652,7 @@ public class MenuActivity extends AppCompatActivity {
         botao.setGravity(android.view.Gravity.CENTER);
         botao.setMaxLines(1);
         botao.setMinWidth(getDp(96));
-        botao.setPadding(getDp(14), 0, getDp(14), getDp(2));
+        botao.setPadding(getDp(14), 0, getDp(14), 0);
         botao.setBackgroundResource(R.drawable.btn_jogar_compacto);
         botao.setTextColor(getColor(R.color.ui_botao_texto));
         botao.setTypeface(ResourcesCompat.getFont(this, R.font.berkshireswash_regular));
@@ -964,7 +964,7 @@ public class MenuActivity extends AppCompatActivity {
         botao.setIncludeFontPadding(false);
         botao.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
         botao.setShadowLayer(2f, 0f, 1f, 0xAA000000);
-        botao.setPadding(getDp(12), 0, getDp(12), getDp(4));
+        botao.setPadding(getDp(12), 0, getDp(12), 0);
         botao.setOnClickListener(click);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, getDp(52));
