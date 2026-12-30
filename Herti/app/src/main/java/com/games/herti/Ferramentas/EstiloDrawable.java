@@ -40,7 +40,7 @@ public class EstiloDrawable extends Drawable {
     private static final int OURO = 1;
     private static final int CINZA = 2;
     private static final int AZUL = 3;
-    /** Intervalo entre os quadros das ondas (cerca de 30 por segundo, para poupar bateria). */
+    /** Intervalo entre os quadros dos rastros de luz (cerca de 30 por segundo, para poupar bateria). */
     private static final long QUADRO_MS = 33;
 
     // Opções em avaliação para o menu (0 = visual atual, 1 a 3 = novas).
@@ -50,7 +50,9 @@ public class EstiloDrawable extends Drawable {
 
     private static final int OURO_CLARO = 0xFFE3C67E;
     private static final int OURO_ESCURO = 0xFF7A5C2A;
-    private static final int TOM_ONDAS = 0x8FD6DA;
+    /** Cores dos três rastros de luz do fundo. */
+    private static final int[] TONS_RASTRO = {0x7FE3E0, 0xE3C67E, 0x5FB9D6};
+    private static final int[] TONS_BRASA = {0xFFB066, 0xFFD9A0, 0xFF8A45};
 
     private static Bitmap textura;
     private static Bitmap nevoa;
@@ -547,7 +549,6 @@ public class EstiloDrawable extends Drawable {
         float y = linhaEmCima ? t : b - e;
         cheio(c, forma, 0xFF123B46, 0xFF05141A, t, b);
         radial(c, r.centerX(), t, largura() * 0.55f, 0x4D2E8C96, 0);
-        ondas(c, TOM_ONDAS);
         int sombra = linhaEmCima ? 0x4D000000 : 0x59000000;
         if (linhaEmCima) linhaFade(c, l, t + e, rr, t + e + 5 * d, sombra, 0);
         else linhaFade(c, l, y - 5 * d, rr, y, 0, sombra);
@@ -563,13 +564,13 @@ public class EstiloDrawable extends Drawable {
         forma.reset();
         forma.addRect(r, Path.Direction.CW);
         cheio(c, forma, 0xFF0B2730, 0xFF030C11, r.top, r.bottom);
-        ondas(c, TOM_ONDAS);
+        rastros(c, TONS_RASTRO);
     }
 
     // ---------- Fundo do menu ----------
 
     /**
-     * Fundo das telas do menu: a névoa azul original, um brilho desfocado e as linhas ondulando. O layout gira
+     * Fundo das telas do menu: a névoa azul original, um brilho desfocado e os rastros de luz. O layout gira
      * a imagem 180 graus: a névoa segue o giro, como sempre foi, e o resto é desenhado invertido.
      */
     private void fundo(Canvas c) {
@@ -580,7 +581,7 @@ public class EstiloDrawable extends Drawable {
             return;
         }
         brilhoDesfocado(c);
-        ondas(c, TOM_ONDAS);
+        rastros(c, TONS_RASTRO);
     }
 
     /** Véu azul-petróleo translúcido, com brilho no meio: a névoa aparece por baixo. */
@@ -620,7 +621,7 @@ public class EstiloDrawable extends Drawable {
         }
         p.setColor(0xFF000000); // a transparência da tinta vale para a imagem
         c.drawBitmap(cena, r.left, r.top, p);
-        ondas(c, fundoMenu == CenaMenu.BRASA ? 0xFFB066 : TOM_ONDAS);
+        rastros(c, fundoMenu == CenaMenu.BRASA ? TONS_BRASA : TONS_RASTRO);
     }
 
     /** Textura laranja do projeto, sem ampliar pela densidade (ficaria enorme na memória). */
@@ -819,7 +820,6 @@ public class EstiloDrawable extends Drawable {
             cheio(c, forma, 0xFF061A21, 0xFF103842, t, b);
             s = c.save();
             c.clipPath(forma);
-            ondas(c, TOM_ONDAS);
             c.restoreToCount(s);
             traco(c, aux, 1.3f * d, OURO_CLARO, OURO_CLARO, t, b);
             linhaFade(c, cx - x, y - 2 * d, cx + x, y, 0x00E3C67E, 0x66E3C67E);
@@ -853,7 +853,6 @@ public class EstiloDrawable extends Drawable {
         forma.addRect(r, Path.Direction.CW);
         cheio(c, forma, 0xFFE27A30, 0xFF94400F, r.top, r.bottom);
         radial(c, r.centerX(), r.top, largura() * 0.55f, 0x73FFC27C, 0);
-        ondas(c, 0xFFE6C0);
         fileteBarra(c, r.bottom - 3 * d, false);
     }
 
@@ -870,7 +869,6 @@ public class EstiloDrawable extends Drawable {
         }
         if (linhaEmCima) linhaFade(c, r.left, r.top, r.right, r.bottom, 0x26FFA050, 0x33200A00);
         else linhaFade(c, r.left, r.top, r.right, r.bottom, 0x40FF8A35, 0x0DFF8A35);
-        ondas(c, 0xFFE6C0);
         if (linhaEmCima) fileteBarra(c, r.top, true); // a barra do topo não tem filete
     }
 
@@ -910,7 +908,6 @@ public class EstiloDrawable extends Drawable {
         int s = c.save();
         c.clipPath(forma);
         radial(c, r.centerX(), t, largura() * 0.55f, 0x4D4E9AD8, 0);
-        ondas(c, TOM_ONDAS);
         c.restoreToCount(s);
         // Fio laranja só na borda de baixo: a forma alargada deixa os lados fora da tela.
         s = c.save();
@@ -932,7 +929,6 @@ public class EstiloDrawable extends Drawable {
         int s = c.save();
         c.clipPath(forma);
         radial(c, x, t, meia, 0x404E9AD8, 0);
-        ondas(c, TOM_ONDAS);
         c.restoreToCount(s);
         traco(c, forma, 1.8f * d, 0xFF8FBCE6, 0xFF3A6592, t, b);
         RectF tudo = new RectF(r);
@@ -995,47 +991,62 @@ public class EstiloDrawable extends Drawable {
     }
 
     /**
-     * Linhas finas na horizontal, de ponta a ponta, que ondulam bem devagar: curvas longas e baixas,
-     * cada linha num tempo um pouco diferente. A luz passa de lado e some perto das bordas.
+     * Três rastros de luz que atravessam a tela na horizontal, em curvas longas e lentas. Eles se
+     * afastam e se entrelaçam conforme a posição e o tempo, e de vez em quando um faz uma curva maior.
+     * Um clarão corre por cada linha e deixa a cauda para trás.
      */
-    private void ondas(Canvas c, int tom) {
+    private void rastros(Canvas c, int[] tons) {
         boolean anima = animacoesLigadas();
-        double s = anima ? SystemClock.uptimeMillis() / 1000.0 : 0;
-        float w = largura(), h = altura();
-        // Poucas linhas nas barras baixas; na tela cheia, mais espaço entre elas.
-        int quantas = Math.max(3, Math.round(h / ((h < 160 * d ? 15 : 30) * d)));
-        float espaco = h / quantas, balanco = Math.min(espaco * 0.3f, 7 * d), passo = 16 * d;
-        float luz = 0.5f + 0.22f * (float) Math.sin(s * 0.25);
-        int cor = tom & 0xFFFFFF;
-        p.setShader(new LinearGradient(r.left, 0, r.right, 0,
-                new int[]{cor, 0x66000000 | cor, 0xFF000000 | cor, 0x66000000 | cor, cor},
-                new float[]{0, luz * 0.5f, luz, (1 + luz) * 0.5f, 1}, Shader.TileMode.CLAMP));
+        double s = anima ? SystemClock.uptimeMillis() / 1000.0 : 8;
+        float w = largura(), h = altura(), passo = 10 * d;
+        // Medidas para a tela cheia; numa área mais baixa, tudo encolhe junto.
+        float e = Math.min(1f, h / (800 * d)) * d;
+        float centro = r.top + h * (0.58f + 0.05f * (float) Math.sin(s * 0.11));
         p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(d);
-        for (int i = 0; i < quantas; i++) {
-            double fase = i * 0.55;
-            float y = r.top + (i + 0.5f) * espaco;
+        p.setStrokeCap(Paint.Cap.ROUND);
+        for (int i = 0; i < tons.length; i++) {
+            double fase = i * 2 * Math.PI / 3;
+            double pulso = Math.max(0, Math.sin(s * 0.17 + fase));
+            double curva = 16 + 62 * pulso * pulso * pulso;   // a curva maior vem e vai devagar
             onda.reset();
             float antX = 0, antY = 0;
             for (float x = -passo; x <= w + passo; x += passo) {
                 double k = x / d;
+                // Trança: quando este ângulo gira, as linhas trocam de lugar e se cruzam.
+                double giro = 1.9 * Math.sin(k * 0.006 - s * 0.19) + 0.14 * s;
                 float px = r.left + x;
-                float py = y + balanco * (float) (0.65 * Math.sin(k * 0.016 + s * 0.45 + fase)
-                        + 0.35 * Math.sin(k * 0.027 - s * 0.3 + fase * 1.7));
+                float py = centro + e * (float) (58 * Math.sin(giro + fase)
+                        + curva * Math.sin(k * 0.0105 - s * 0.32 + fase * 0.6));
                 if (x < 0) onda.moveTo(px, py);
                 else onda.quadTo(antX, antY, (antX + px) / 2, (antY + py) / 2);
                 antX = px;
                 antY = py;
             }
-            // Cada linha acende e apaga de leve, sem sumir.
-            p.setAlpha(Math.round(44 + 20 * (float) Math.sin(s * 0.5 + i * 1.3)));
-            c.drawPath(onda, p);
+            // Clarão: cauda longa atrás e ponta curta na frente; no resto a linha fica fraca.
+            float cauda = w * 0.9f, ponta = w * 0.12f;
+            double volta = (s * (0.085 + i * 0.012) + i * 0.37) % 1;
+            float frente = r.left - ponta + (float) volta * (w + cauda + ponta);
+            int cor = tons[i] & 0xFFFFFF;
+            p.setShader(new LinearGradient(frente - cauda, 0, frente + ponta, 0,
+                    new int[]{0x4D000000 | cor, 0xB3000000 | cor, 0xFF000000 | cor, 0x4D000000 | cor},
+                    new float[]{0, 0.55f, 0.88f, 1}, Shader.TileMode.CLAMP));
+            // Halo largo e fraco, halo curto e o miolo.
+            fioRastro(c, 9 * d, 22);
+            fioRastro(c, 4.5f * d, 40);
+            fioRastro(c, 2 * d, 165);
         }
+        p.setStrokeCap(Paint.Cap.BUTT);
         p.setStyle(Paint.Style.FILL);
         p.setShader(null);
         // Só o próprio desenho pede o próximo quadro: fora da tela, a animação para sozinha.
         unscheduleSelf(proximoQuadro);
         if (anima && isVisible()) scheduleSelf(proximoQuadro, SystemClock.uptimeMillis() + QUADRO_MS);
+    }
+
+    private void fioRastro(Canvas c, float grossura, int opacidade) {
+        p.setStrokeWidth(grossura);
+        p.setAlpha(opacidade);
+        c.drawPath(onda, p);
     }
 
     /** Respeita a opção do aparelho de remover animações. */
