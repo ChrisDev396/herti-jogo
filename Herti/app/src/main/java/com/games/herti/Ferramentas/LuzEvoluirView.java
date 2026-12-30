@@ -17,9 +17,16 @@ public class LuzEvoluirView extends View {
     private static final int VERDE = 0xFF3DFF6E;
     /** Uma piscada completa, em ms. */
     private static final int PERIODO = 1300;
+    /** Pisca 3 vezes, fica apagada por 10 s e recomeça. */
+    private static final int PISCADAS = 3;
+    private static final int PAUSA = 10_000;
+    /** Força no auge da piscada (0 a 1). */
+    private static final float FORCA = 0.45f;
     /** ~30 quadros por segundo bastam para a piscada. */
     private static final int INTERVALO = 33;
 
+    /** Começo do ciclo, o mesmo para todas as cartas. */
+    private static long inicio;
     private static Bitmap brilho;
     private static int brilhoLargura;
     private static int brilhoAltura;
@@ -31,6 +38,11 @@ public class LuzEvoluirView extends View {
         super(context);
         this.sobra = sobra;
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+    }
+
+    /** Recomeça pelas piscadas (ao abrir a Coleção). */
+    public static void recomecar() {
+        inicio = SystemClock.uptimeMillis();
     }
 
     /** Põe a luz atrás do que já está na moldura; ela passa {@code sobra} px para fora da carta. */
@@ -45,10 +57,17 @@ public class LuzEvoluirView extends View {
     @Override
     protected void onDraw(Canvas c) {
         if (getWidth() == 0 || getHeight() == 0) return;
+        int ciclo = PISCADAS * PERIODO + PAUSA;
+        long agora = (SystemClock.uptimeMillis() - inicio) % ciclo;
+        if (agora >= PISCADAS * PERIODO) {
+            // Apagada: só volta a desenhar no fim da pausa.
+            postInvalidateDelayed(ciclo - agora);
+            return;
+        }
         preparar(getWidth(), getHeight(), sobra);
-        double fase = (SystemClock.uptimeMillis() % PERIODO) / (double) PERIODO;
+        double fase = (agora % PERIODO) / (double) PERIODO;
         float forca = (float) (0.5 - 0.5 * Math.cos(fase * 2 * Math.PI));
-        p.setAlpha(Math.round(255 * (0.12f + 0.88f * forca)));
+        p.setAlpha(Math.round(255 * FORCA * forca));
         c.drawBitmap(brilho, 0, 0, p);
         postInvalidateDelayed(INTERVALO);
     }

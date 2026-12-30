@@ -76,6 +76,7 @@ public class DeckFragment extends Fragment {
         alertaSlotsVaziosPendente = getArguments() != null
                 && getArguments().getBoolean(ARG_ALERTA_SLOTS_VAZIOS, false);
         carregarDeck();
+        LuzEvoluirView.recomecar();
         montarTela();
         if (alertaSlotsVaziosPendente) {
             alertaSlotsVaziosPendente = false;
