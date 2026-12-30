@@ -118,14 +118,13 @@ public class LojaFragment extends Fragment {
         LinearLayout item = new LinearLayout(requireContext());
         item.setOrientation(LinearLayout.VERTICAL);
         item.setGravity(Gravity.CENTER_HORIZONTAL);
-        // Estandarte: a folga de baixo deixa o botão acima da ponta.
-        item.setPadding(getDp(10), getDp(20), getDp(10), getDp(38));
+        item.setPadding(getDp(6), getDp(10), getDp(6), getDp(8));
         item.setBackground(new EstiloDrawable(getResources(),
-                indice == Progresso.OFERTAS_OURO.length - 1 ? "estandarte_ativo" : "estandarte"));
+                indice == Progresso.OFERTAS_OURO.length - 1 ? "oferta_ativa" : "oferta"));
         item.setClipChildren(false);
 
         int alturaArte = Math.round(largura * 0.8f);
-        item.addView(criarArteMonte(indice, largura - getDp(20), alturaArte),
+        item.addView(criarArteMonte(indice, largura - getDp(12), alturaArte),
                 new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, alturaArte));
 
         TextView qtd = criarTexto(java.text.NumberFormat.getIntegerInstance(new java.util.Locale("pt", "BR"))
