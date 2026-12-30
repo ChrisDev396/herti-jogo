@@ -27,7 +27,7 @@ import org.xmlpull.v1.XmlPullParser;
 
 /**
  * Peças da interface (painéis, botões, abas, barras e fundos), todas desenhadas em código: placas
- * azul-petróleo de cantos chanfrados com fio dourado fino, estandartes de ponta em V (fases e
+ * azul-ardósia de cantos chanfrados com fio dourado fino, estandartes de ponta em V (fases e
  * talentos) e botões laranja retos. A peça vem do XML
  * ({@code <drawable class="...EstiloDrawable" peca="..." />}).
  */
@@ -250,10 +250,10 @@ public class EstiloDrawable extends Drawable {
     private void painel(Canvas c) {
         float l = r.left, t = r.top, rr = r.right, b = r.bottom, m = d, k = 11 * d;
         chanfrado(forma, l + m, t + m, rr - m, b - m, k);
-        cheio(c, forma, 0xFA10343E, 0xFA05141A, t, b);
+        cheio(c, forma, 0xFF284766, 0xFF0F1C2B, t, b);
         int s = c.save();
         c.clipPath(forma);
-        radial(c, r.centerX(), t, largura() * 0.75f, 0x332E8C96, 0);
+        radial(c, r.centerX(), t, largura() * 0.75f, 0x333F8FD0, 0);
         c.restoreToCount(s);
         traco(c, forma, 1.4f * d, OURO_CLARO, OURO_ESCURO, t, b);
         // Fio interno em degrau nos cantos, com um losango no meio da base.
@@ -273,7 +273,7 @@ public class EstiloDrawable extends Drawable {
         aux.lineTo(l + i + q, t + i + q);
         aux.close();
         traco(c, aux, 0.8f * d, 0x59E3C67E, 0x59A8874A, t, b);
-        losango(c, r.centerX(), b - i, 5.5f * d, 0xFF05141A);
+        losango(c, r.centerX(), b - i, 5.5f * d, 0xFF0F1C2B);
         losango(c, r.centerX(), b - i, 3.6f * d, OURO_CLARO);
         if (pressionado) escurecer(c, 0x1AFFFFFF);
     }
@@ -284,7 +284,7 @@ public class EstiloDrawable extends Drawable {
     private void oferta(Canvas c, boolean destaque) {
         float m = d;
         chanfrado(forma, r.left + m, r.top + m, r.right - m, r.bottom - m, 7 * d);
-        cheio(c, forma, destaque ? 0xFF1B5560 : 0xFF113A45, destaque ? 0xFF0C2B34 : 0xFF081F27, r.top, r.bottom);
+        cheio(c, forma, destaque ? 0xFF3F6890 : 0xFF223D59, destaque ? 0xFF1C3550 : 0xFF122235, r.top, r.bottom);
         if (destaque) traco(c, forma, 1.8f * d, 0xFFF7E2A6, 0xFFC79A4B, r.top, r.bottom);
         else traco(c, forma, 1.1f * d, 0xA6E3C67E, 0xA67A5C2A, r.top, r.bottom);
     }
@@ -327,14 +327,14 @@ public class EstiloDrawable extends Drawable {
             c.translate(0, 3 * d);
             cor(c, forma, 0x66000000);
             c.restoreToCount(s);
-            cheio(c, forma, forca == 2 ? 0xFF1B5560 : 0xFF13404B, 0xFF071B22, t, b);
+            cheio(c, forma, forca == 2 ? 0xFF3F6890 : 0xFF2C4B6C, 0xFF101E2D, t, b);
             s = c.save();
             c.clipPath(forma);
-            radial(c, cx, t, largura() * 0.6f, forca == 2 ? 0x594FC3C8 : 0x2E3FA0A8, 0);
+            radial(c, cx, t, largura() * 0.6f, forca == 2 ? 0x594E9AD8 : 0x2E4E9AD8, 0);
             c.restoreToCount(s);
         }
-        int claro = forca == 0 ? 0xFF4C6468 : forca == 1 ? 0xFFB99A5B : 0xFFF3D98F;
-        int escuro = forca == 0 ? 0xFF2C4045 : forca == 1 ? 0xFF7A5C2A : 0xFFB98A35;
+        int claro = forca == 0 ? 0xFF4D6B7F : forca == 1 ? 0xFFB99A5B : 0xFFF3D98F;
+        int escuro = forca == 0 ? 0xFF2C3E4C : forca == 1 ? 0xFF7A5C2A : 0xFFB98A35;
         traco(c, forma, (forca == 2 ? 2.4f : 1.5f) * d, claro, escuro, t, b);
         contornoEstandarte(aux, l + 5 * d, t + 5 * d, rr - 5 * d, b - 6 * d, d);
         traco(c, aux, 0.8f * d, claro & 0x66FFFFFF, escuro & 0x80FFFFFF, t, b);
@@ -350,7 +350,7 @@ public class EstiloDrawable extends Drawable {
             aux.close();
             cheio(c, aux, claro, escuro, ombro - g * 1.3f, ombro + g * 0.4f);
         }
-        losango(c, cx, b - 3 * d, 5.5f * d, 0xFF05141A);
+        losango(c, cx, b - 3 * d, 5.5f * d, 0xFF0F1C2B);
         losango(c, cx, b - 3 * d, 3.8f * d, claro);
         if (pressionado) escurecer(c, 0x1AFFFFFF);
     }
@@ -366,7 +366,7 @@ public class EstiloDrawable extends Drawable {
         aux.lineTo(rr, t + k);
         aux.lineTo(rr, b);
         aux.close();
-        cheio(c, aux, 0xFF1D5661, 0xFF0D2E37, t, b);
+        cheio(c, aux, 0xFF3F6288, 0xFF28425D, t, b);
         // Placa central em degrau, atrás do título.
         float x = largura() * 0.25f, y = 7 * d;
         aux.reset();
@@ -376,7 +376,7 @@ public class EstiloDrawable extends Drawable {
         aux.lineTo(rr - x - 5 * d, b - y);
         aux.lineTo(rr - x, b - y - 5 * d);
         aux.lineTo(rr - x, t);
-        cheio(c, aux, 0x263FA7AE, 0x0D3FA7AE, t, b);
+        cheio(c, aux, 0x268FBCE6, 0x0D8FBCE6, t, b);
         traco(c, aux, 0.8f * d, 0x1AE3C67E, 0x80E3C67E, t, b);
         chanfrado(aux, r.left + d, r.top + d, r.right - d, r.bottom + 40 * d, k);
         int s = c.save();
@@ -408,7 +408,7 @@ public class EstiloDrawable extends Drawable {
         float l = r.left, t = r.top, rr = r.right, b = r.bottom, m = 0.7f * d;
         int[] tons = variante == CINZA ? new int[]{0xFF5D7276, 0xFF36474B, 0xFF93A8AB}
                 : variante == OURO ? new int[]{0xFFD9B45A, 0xFF9A7029, 0xFFFBE7AE}
-                : variante == AZUL ? new int[]{0xFF22707C, 0xFF123F49, 0xFF6FC4CC}
+                : variante == AZUL ? new int[]{0xFF4A759F, 0xFF29476A, 0xFF8FBCE6}
                 : new int[]{0xFFFF7A29, 0xFFCB3F07, 0xFFFFB27A};
         redondo(forma, l, t, rr, b, 3 * d);
         cheio(c, forma, tons[0], tons[1], t, b);
@@ -438,27 +438,27 @@ public class EstiloDrawable extends Drawable {
     private void opcao(Canvas c) {
         contorno(0.7f * d, 8 * d);
         if (pressionado) cor(c, forma, 0x66E3C67E);
-        else if (selecionado) cheio(c, forma, 0xCC1F6672, 0xCC10363F, r.top, r.bottom);
-        else cheio(c, forma, 0x66103A44, 0x8005141A, r.top, r.bottom);
+        else if (selecionado) cheio(c, forma, 0xCC3F6890, 0xCC223850, r.top, r.bottom);
+        else cheio(c, forma, 0x66223850, 0x800E1A27, r.top, r.bottom);
         boolean aceso = selecionado || pressionado;
         traco(c, forma, (aceso ? 1.6f : 1f) * d, aceso ? 0xFFF3D98F : 0x80B99A5B, aceso ? 0xFFB98A35 : 0x807A5C2A, r.top, r.bottom);
     }
 
     private void abas(Canvas c) {
         contorno(d, 12 * d);
-        cheio(c, forma, 0xF20A252D, 0xF204121A, r.top, r.bottom);
+        cheio(c, forma, 0xF2223850, 0xF20E1A27, r.top, r.bottom);
         traco(c, forma, 1.2f * d, 0xFFB99A5B, OURO_ESCURO, r.top, r.bottom);
     }
 
     private void abaAtiva(Canvas c) {
         contorno(d, 9 * d);
         float t = r.top, b = r.bottom;
-        cheio(c, forma, 0xFF2A7480, 0xFF13434D, t, b);
+        cheio(c, forma, 0xFF4A759F, 0xFF29476A, t, b);
         int s = c.save();
         c.clipPath(forma);
-        radial(c, r.centerX(), b, largura() * 0.45f, 0x4D6FD3D8, 0);
+        radial(c, r.centerX(), b, largura() * 0.45f, 0x4D8FBCE6, 0);
         c.restoreToCount(s);
-        traco(c, forma, 1.2f * d, 0xFF63B4BC, OURO_CLARO, t, b);
+        traco(c, forma, 1.2f * d, 0xFF8FBCE6, OURO_CLARO, t, b);
     }
 
     /** Saldo na barra do topo: encaixe escuro que termina atrás da moeda, que é maior que ele. */
@@ -478,7 +478,7 @@ public class EstiloDrawable extends Drawable {
         traco(c, forma, espessura, 0xFFE9BE5C, 0xFF8A6424, r.top, r.bottom);
     }
 
-    /** Medalhão de ícone: disco azul-petróleo com aro dourado e, na moldura, presilhas nos quatro lados. */
+    /** Medalhão de ícone: disco azul-ardósia com aro dourado e, na moldura, presilhas nos quatro lados. */
     private void medalha(Canvas c, boolean moldura, boolean forte) {
         float cx = r.centerX(), cy = r.centerY();
         float raio = Math.min(largura(), altura()) / 2;
@@ -486,8 +486,8 @@ public class EstiloDrawable extends Drawable {
         float disco = moldura ? raio * 0.9f : raio;
         int claro = forte ? 0xFFF7E2A6 : OURO_CLARO, escuro = forte ? 0xFFA87C30 : OURO_ESCURO;
         if (peca.equals("medalha_apagada")) {
-            claro = 0xFF5F787C;
-            escuro = 0xFF2C4045;
+            claro = 0xFF607C90;
+            escuro = 0xFF2C3E4C;
         }
         if (moldura) {
             // Presilhas atrás do aro.
@@ -500,8 +500,8 @@ public class EstiloDrawable extends Drawable {
             }
         }
         circulo(c, cx, cy, disco, claro, escuro);
-        circulo(c, cx, cy, disco - m, 0xFF05141A, 0xFF05141A);
-        circulo(c, cx, cy, disco - m - d, forte ? 0xFF22707C : 0xFF1A5661, 0xFF08212A);
+        circulo(c, cx, cy, disco - m, 0xFF0D1926, 0xFF0D1926);
+        circulo(c, cx, cy, disco - m - d, forte ? 0xFF3F6890 : 0xFF2C4A68, 0xFF0D1926);
         if (pressionado) {
             p.setColor(0x33FFFFFF);
             c.drawCircle(cx, cy, disco - m, p);
@@ -523,7 +523,7 @@ public class EstiloDrawable extends Drawable {
         float m = cheio ? 0 : 0.7f * d;
         redondo(forma, r.left + m, r.top + m, r.right - m, r.bottom - m, altura() / 2);
         if (cheio) {
-            cheio(c, forma, 0xFF9FF0EC, 0xFF2BA3AE, r.top, r.bottom);
+            cheio(c, forma, 0xFFA9D4F5, 0xFF3F8FD0, r.top, r.bottom);
         } else {
             cor(c, forma, 0xE6080504);
             bordaDourada(c, 1.4f * d);
@@ -540,8 +540,8 @@ public class EstiloDrawable extends Drawable {
         forma.addRect(r, Path.Direction.CW);
         float e = 3 * d;
         float y = linhaEmCima ? t : b - e;
-        cheio(c, forma, 0xFF123B46, 0xFF05141A, t, b);
-        radial(c, r.centerX(), t, largura() * 0.55f, 0x4D2E8C96, 0);
+        cheio(c, forma, 0xFF2A4663, 0xFF0F1C2B, t, b);
+        radial(c, r.centerX(), t, largura() * 0.55f, 0x4D4E9AD8, 0);
         int sombra = linhaEmCima ? 0x4D000000 : 0x59000000;
         if (linhaEmCima) linhaFade(c, l, t + e, rr, t + e + 5 * d, sombra, 0);
         else linhaFade(c, l, y - 5 * d, rr, y, 0, sombra);
@@ -556,7 +556,7 @@ public class EstiloDrawable extends Drawable {
     private void bandeja(Canvas c) {
         forma.reset();
         forma.addRect(r, Path.Direction.CW);
-        cheio(c, forma, 0xFF0B2730, 0xFF030C11, r.top, r.bottom);
+        cheio(c, forma, 0xFF1B2F44, 0xFF080F18, r.top, r.bottom);
     }
 
     // ---------- Fundo do menu ----------

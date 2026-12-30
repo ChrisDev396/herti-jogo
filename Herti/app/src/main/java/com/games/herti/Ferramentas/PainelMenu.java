@@ -13,7 +13,7 @@ import androidx.core.content.ContextCompat;
 import com.games.herti.R;
 
 /**
- * Painéis do menu no estilo escuro: fundo azul-petróleo com fio dourado, faixa de título centralizado,
+ * Painéis do menu no estilo escuro: fundo azul-ardósia com fio dourado, faixa de título centralizado,
  * filete dourado sob o título e marcadores em losango (amarelo = selecionado).
  * Usado na escolha de deck (HomeFragment) e nas configurações/idioma (MenuActivity).
  */

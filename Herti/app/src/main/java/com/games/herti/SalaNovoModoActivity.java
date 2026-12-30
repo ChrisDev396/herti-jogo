@@ -5509,7 +5509,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
     }
 
     /** Tamanho do chefe em relação a uma carta normal do campo. */
-    private static final float ESCALA_CHEFE_CAMPO = 1.45f;
+    private static final float ESCALA_CHEFE_CAMPO = 1.25f;
     /** Onde o conjunto fica na sobra vertical da área (0 = colado no topo, 1 = colado na HUD). */
     private static final float POSICAO_VERTICAL_CHEFE = 0.58f;
 

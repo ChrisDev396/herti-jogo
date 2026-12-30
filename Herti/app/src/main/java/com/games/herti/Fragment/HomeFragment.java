@@ -528,7 +528,9 @@ public class HomeFragment extends Fragment {
 
     // ===================== Fases =====================
 
-    /** Carrossel com uma carta por fase (cada fase tem um único nível). */
+    /** Quanto a carta de fase ocupa do espaço que tem no menu (1 = tudo). */
+    private static final float ESCALA_CARTA_FASE = 0.87f;
+
     /** Tamanho das cartas de fase (Campanha); o banner de Sobrevivência usa o mesmo. */
     private int[] getTamanhoCartaFase(int larguraArea, int alturaArea) {
         float proporcao = 0.68f;
@@ -540,7 +542,7 @@ public class HomeFragment extends Fragment {
         larguraCarta = Math.max(getDp(92), Math.min(larguraMaxima, larguraCarta));
         // Com a largura limitada, a carta pode ficar um pouco mais alta para ocupar o espaço.
         alturaCarta = Math.min(alturaCarta, Math.round(larguraCarta / 0.58f));
-        return new int[]{larguraCarta, alturaCarta};
+        return new int[]{Math.round(larguraCarta * ESCALA_CARTA_FASE), Math.round(alturaCarta * ESCALA_CARTA_FASE)};
     }
 
     private void criarSeletorFases(boolean focarSelecao) {
@@ -803,7 +805,7 @@ public class HomeFragment extends Fragment {
         selo.setIncludeFontPadding(false);
         selo.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.lugate_regular), Typeface.BOLD);
         selo.setTextSize(TypedValue.COMPLEX_UNIT_PX, tamanhoSelo * 0.55f);
-        selo.setTextColor(bloqueada ? 0xFF9FB2B5 : corOuro);
+        selo.setTextColor(bloqueada ? 0xFF9FB2C2 : corOuro);
         selo.setBackground(new EstiloDrawable(getResources(), bloqueada ? "medalha_apagada" : selecionada ? "medalha_ativa" : "medalha"));
         // Número de carta: mantém a Lugate em qualquer idioma (a troca de fonte da tela não mexe nele,
         // senão as cartas recriadas ao trocar de fase ficavam com fonte diferente das outras).
