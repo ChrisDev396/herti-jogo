@@ -34,7 +34,7 @@
         android:paddingStart="14dp"
         android:paddingTop="0dp"
         android:paddingEnd="14dp"
-        android:paddingBottom="2dp"
+        android:paddingBottom="0dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -79,7 +79,7 @@
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:fontFamily="@font/lugate_regular"
-                android:gravity="start"
+                android:gravity="center"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:shadowColor="#AA000000"
@@ -162,7 +162,7 @@
         android:orientation="horizontal"
         android:paddingStart="24dp"
         android:paddingEnd="24dp"
-        android:paddingBottom="6dp"
+        android:paddingBottom="10dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
@@ -179,7 +179,7 @@
                 android:id="@+id/viewIconeHome"
                 android:layout_width="56dp"
                 android:layout_height="40dp"
-                android:layout_marginTop="8dp">
+                android:layout_marginTop="4dp">
 
                 <ImageView
                     android:id="@+id/imgMenu"
@@ -213,7 +213,7 @@
                 android:id="@+id/viewIconeBaralho"
                 android:layout_width="56dp"
                 android:layout_height="40dp"
-                android:layout_marginTop="8dp">
+                android:layout_marginTop="4dp">
 
                 <ImageView
                     android:id="@+id/imgBaralho"
@@ -248,7 +248,7 @@
                 android:id="@+id/viewIconeLoja"
                 android:layout_width="56dp"
                 android:layout_height="40dp"
-                android:layout_marginTop="8dp">
+                android:layout_marginTop="4dp">
 
                 <ImageView
                     android:id="@+id/imgLoja"
