@@ -236,7 +236,6 @@ public class MenuActivity extends AppCompatActivity {
         txtCristaisNavbar = findViewById(R.id.txtCristaisNavbar);
         txtCristaisNavbar.setTypeface(ResourcesCompat.getFont(this, R.font.lugate_regular));
         Suporte.marcarViewCarta(txtCristaisNavbar);
-        ((ImageView) findViewById(R.id.imgCristalNavbar)).setImageResource(com.games.herti.Ferramentas.EstiloUI.iconeCristal());
         btnRecompensaDiaria.setOnClickListener(v -> resgatarRecompensaDiaria());
         findViewById(R.id.btnConfiguracoes).setOnClickListener(v -> abrirConfiguracoes());
         viewHome.setOnClickListener(v -> fragmentSelecionada(0));
@@ -898,7 +897,7 @@ public class MenuActivity extends AppCompatActivity {
                 Textos.t(Textos.OFERTA_STARTER_OURO, String.format(new java.util.Locale("pt", "BR"), "%,d",
                         Progresso.STARTER_PACK_OURO)),
                 Textos.t(Textos.OFERTA_STARTER_OURO_DESC)));
-        lista.addView(criarLinhaVantagem(com.games.herti.Ferramentas.EstiloUI.iconeCristal(),
+        lista.addView(criarLinhaVantagem(R.drawable.ic_cristal,
                 Textos.t(Textos.LOJA_CRISTAIS, Progresso.getQtdCristaisStarterPack()),
                 Textos.t(Textos.CRISTAIS_PARA_QUE)));
         lista.addView(criarBotaoCompraOferta(

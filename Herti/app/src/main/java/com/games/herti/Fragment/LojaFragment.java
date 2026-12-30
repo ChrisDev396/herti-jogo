@@ -146,7 +146,7 @@ public class LojaFragment extends Fragment {
         item.setClipChildren(false);
 
         int alturaArte = Math.round(largura * 0.8f);
-        item.addView(criarArteMonte(EstiloUI.iconeCristal(), indice, largura - getDp(8), alturaArte),
+        item.addView(criarArteMonte(R.drawable.ic_cristal, indice, largura - getDp(8), alturaArte),
                 new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, alturaArte));
 
         TextView nome = criarTexto(Textos.t(NOMES_PACOTES[indice]), 14, R.color.ui_texto, true);
@@ -461,7 +461,7 @@ public class LojaFragment extends Fragment {
         abrindo = true;
         // O mesmo monte da loja, desenhado grande para a animação.
         int lado = CompraCristaisView.ladoPacote(raiz);
-        View monte = criarArteMonte(EstiloUI.iconeCristal(), indice, lado, Math.round(lado * 0.85f));
+        View monte = criarArteMonte(R.drawable.ic_cristal, indice, lado, Math.round(lado * 0.85f));
         monte.measure(View.MeasureSpec.makeMeasureSpec(lado, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(Math.round(lado * 0.85f), View.MeasureSpec.EXACTLY));
         monte.layout(0, 0, monte.getMeasuredWidth(), monte.getMeasuredHeight());

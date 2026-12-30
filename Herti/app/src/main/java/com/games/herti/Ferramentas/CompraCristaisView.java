@@ -118,7 +118,7 @@ public class CompraCristaisView extends View {
         super.onSizeChanged(w, h, oldw, oldh);
         if (w == 0 || h == 0 || imgCristal != null) return;
         int c = Math.round(ladoCena() * 0.12f);
-        imgCristal = imagem(ContextCompat.getDrawable(getContext(), EstiloUI.iconeCristal()), c, c);
+        imgCristal = imagem(ContextCompat.getDrawable(getContext(), R.drawable.ic_cristal), c, c);
         imgLuz = Bitmap.createBitmap(128, 128, Bitmap.Config.ARGB_8888);
         p.setShader(new RadialGradient(64, 64, 64, new int[]{0xFFFFFFFF, 0x99C9DCFF, 0x008FB4FF},
                 new float[]{0f, 0.35f, 1f}, Shader.TileMode.CLAMP));
