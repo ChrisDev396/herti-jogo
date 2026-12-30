@@ -59,7 +59,7 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <!-- Ouro do jogador: a moeda, da altura dos botões redondos, sai por cima do encaixe -->
+        <!-- Ouro do jogador: o valor num encaixe e, à direita, a moeda da altura dos botões redondos por cima dele -->
         <LinearLayout
             android:id="@+id/viewOuroNavbar"
             android:layout_width="wrap_content"
@@ -69,24 +69,17 @@
             android:gravity="center_vertical"
             android:minWidth="104dp"
             android:orientation="horizontal"
-            android:paddingStart="0dp"
-            android:paddingEnd="12dp">
-
-            <ImageView
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:importantForAccessibility="no"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_nav_moeda" />
+            android:paddingStart="12dp"
+            android:paddingEnd="0dp">
 
             <TextView
                 android:id="@+id/txtOuroNavbar"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
                 android:layout_weight="1"
                 android:fontFamily="@font/lugate_regular"
-                android:gravity="end"
+                android:gravity="start"
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:shadowColor="#AA000000"
@@ -95,6 +88,14 @@
                 android:text="0"
                 android:textColor="@color/menu_creme"
                 android:textSize="22sp" />
+
+            <ImageView
+                android:id="@+id/imgMoedaNavbar"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_nav_moeda" />
         </LinearLayout>
 
         <!-- Recompensa diária à direita -->

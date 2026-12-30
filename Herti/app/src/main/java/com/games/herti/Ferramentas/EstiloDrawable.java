@@ -362,10 +362,10 @@ public class EstiloDrawable extends Drawable {
         traco(c, forma, 1.4f * d, 0xFFFFE08A, 0xFFB98B2C, t, b);
     }
 
-    /** Saldo na barra do topo: encaixe escuro que começa atrás da moeda, que é maior que ele. */
+    /** Saldo na barra do topo: encaixe escuro que termina atrás da moeda, que é maior que ele. */
     private void moedas(Canvas c) {
         float h = altura();
-        float l = r.left + h * 0.4f, t = r.top + h * 0.16f, rr = r.right, b = r.bottom - h * 0.16f;
+        float l = r.left, t = r.top + h * 0.16f, rr = r.right - h * 0.4f, b = r.bottom - h * 0.16f;
         redondo(forma, l, t, rr, b, (b - t) * 0.32f);
         cheio(c, forma, 0xFF081019, 0xFF15273A, t, b);
         int s = c.save();

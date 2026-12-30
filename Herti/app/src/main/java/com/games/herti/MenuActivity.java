@@ -395,8 +395,7 @@ public class MenuActivity extends AppCompatActivity {
             origemY = raiz.getHeight() / 2f;
         }
         // Destino: o ícone da moeda dentro da cápsula de ouro.
-        View iconeAlvo = alvo instanceof ViewGroup && ((ViewGroup) alvo).getChildCount() > 0
-                ? ((ViewGroup) alvo).getChildAt(0) : alvo;
+        View iconeAlvo = findViewById(R.id.imgMoedaNavbar);
         int[] pAlvo = new int[2];
         iconeAlvo.getLocationInWindow(pAlvo);
         float destinoX = pAlvo[0] - pRaiz[0] + iconeAlvo.getWidth() / 2f;
