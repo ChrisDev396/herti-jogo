@@ -44,6 +44,9 @@ public class EstiloDrawable extends Drawable {
     private static final int TEXTURA = 4;
     /** Intervalo entre os quadros dos pontinhos (cerca de 30 por segundo, para poupar bateria). */
     private static final long QUADRO_MS = 33;
+    /** Reflexo do botão Jogar: tempo parado e tempo da passada. */
+    private static final long REFLEXO_PAUSA_MS = 2800;
+    private static final long REFLEXO_MS = 1400;
 
     // Opções em avaliação para o menu (0 = visual atual, 1 a 3 = novas).
     public static int fundoMenu = 0;
@@ -321,8 +324,27 @@ public class EstiloDrawable extends Drawable {
         cheio(c, aux, 0x4DFFFFFF, 0x05FFFFFF, t + m, fim);
         s = c.save();
         c.clipPath(forma);
-        reflexos(c, l + (rr - l) * 0.2f, t, b, h);
+        float x = l + (rr - l) * 0.2f;
+        reflexos(c, variante == TEXTURA ? reflexoPassando(x, l, rr, h) : x, t, b, h);
         c.restoreToCount(s);
+    }
+
+    /**
+     * Lugar das faixas brancas: de tempos em tempos elas deslizam para a direita, saem do botão, voltam
+     * pela esquerda e param onde estavam.
+     */
+    private float reflexoPassando(float parado, float l, float rr, float h) {
+        if (!animacoesLigadas()) return parado;
+        long agora = SystemClock.uptimeMillis();
+        long noCiclo = agora % (REFLEXO_PAUSA_MS + REFLEXO_MS);
+        unscheduleSelf(proximoQuadro);
+        boolean passando = noCiclo >= REFLEXO_PAUSA_MS;
+        if (isVisible()) scheduleSelf(proximoQuadro, agora + (passando ? 16 : REFLEXO_PAUSA_MS - noCiclo));
+        if (!passando) return parado;
+        float k = (noCiclo - REFLEXO_PAUSA_MS) / (float) REFLEXO_MS;
+        k = k * k * (3 - 2 * k); // sai e chega devagar
+        float inicio = l - h * 0.75f, volta = rr - l + h * 1.1f;
+        return inicio + (parado - inicio + volta * k) % volta;
     }
 
     /** Nuvens laranja da textura, acesas embaixo. */
