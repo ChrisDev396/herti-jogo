@@ -33,7 +33,7 @@
     <color name="ui_destaque">#FFDDB961</color>
     <color name="ui_destaque_claro">#FFF0CF7C</color>
     <!-- Barra inferior: texto/ícone cinza; a aba ativa fica branca -->
-    <color name="tab_inativa">#FF7E979A</color>
+    <color name="tab_inativa">#FF9A9A9A</color>
     <!-- Cores que mudam com o estilo visual (EstiloUI) -->
     <color name="ui_botao_texto">#FFFFF4E6</color>
     <color name="ui_fundo_escuro">#FF07202A</color>

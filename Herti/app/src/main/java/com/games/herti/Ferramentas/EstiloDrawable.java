@@ -1,11 +1,9 @@
 package com.games.herti.Ferramentas;
 
-import android.animation.ValueAnimator;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.LinearGradient;
 import android.graphics.Outline;
@@ -17,8 +15,6 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
-import android.os.Build;
-import android.os.SystemClock;
 import android.util.AttributeSet;
 
 import androidx.annotation.NonNull;
@@ -40,8 +36,6 @@ public class EstiloDrawable extends Drawable {
     private static final int OURO = 1;
     private static final int CINZA = 2;
     private static final int AZUL = 3;
-    /** Intervalo entre os quadros dos rastros de luz (cerca de 30 por segundo, para poupar bateria). */
-    private static final long QUADRO_MS = 33;
 
     // Opções em avaliação para o menu (0 = visual atual, 1 a 3 = novas).
     public static int fundoMenu = 0;
@@ -50,13 +44,6 @@ public class EstiloDrawable extends Drawable {
 
     private static final int OURO_CLARO = 0xFFE3C67E;
     private static final int OURO_ESCURO = 0xFF7A5C2A;
-    /** Cores dos três rastros de luz do fundo. */
-    private static final int[] TONS_RASTRO = {0x7FE3E0, 0xE3C67E, 0x5FB9D6};
-    /** Altura de cada rastro na tela (0 = topo, 1 = base). */
-    private static final float[] ALTURA_RASTRO = {0.2f, 0.53f, 0.84f};
-    /** De quanto em quanto tempo dois rastros se encontram, e que parte desse tempo o encontro dura. */
-    private static final double ENCONTRO_S = 28, DURACAO_ENCONTRO = 0.36;
-    private static final int[] TONS_BRASA = {0xFFB066, 0xFFD9A0, 0xFF8A45};
 
     private static Bitmap textura;
     private static Bitmap nevoa;
@@ -71,13 +58,11 @@ public class EstiloDrawable extends Drawable {
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Path forma = new Path();
     private final Path aux = new Path();
-    private final Path onda = new Path();
     private final RectF r = new RectF();
     private int alfa = 255;
     private boolean pressionado;
     private boolean selecionado;
     private boolean desativado;
-    private final Runnable proximoQuadro = this::invalidateSelf;
 
     /** Usado pelo XML. */
     public EstiloDrawable() {
@@ -190,7 +175,7 @@ public class EstiloDrawable extends Drawable {
             case "moldura_apagada":
                 return; // o contorno não é convexo: a sombra é desenhada
             case "nav_topo":
-                if (navMenu == 0 || navMenu == 3) return; // borda recortada: a sombra é desenhada
+                if (navMenu == 3) return; // borda recortada: a sombra é desenhada
                 outline.setRect(b);
                 break;
             case "botao":
@@ -479,10 +464,14 @@ public class EstiloDrawable extends Drawable {
     /** Saldo na barra do topo: encaixe escuro que termina atrás da moeda, que é maior que ele. */
     private void moedas(Canvas c) {
         float h = altura();
-        float l = r.left + d, t = r.top + h * 0.18f, rr = r.right - h * 0.4f, b = r.bottom - h * 0.18f;
-        chanfrado(forma, l, t, rr, b, 5 * d);
-        cheio(c, forma, 0xFF04121A, 0xFF0E313A, t, b);
-        traco(c, forma, 1.2f * d, 0xFFB99A5B, OURO_ESCURO, t, b);
+        float l = r.left, t = r.top + h * 0.16f, rr = r.right - h * 0.4f, b = r.bottom - h * 0.16f;
+        redondo(forma, l, t, rr, b, (b - t) * 0.32f);
+        cheio(c, forma, 0xFF081019, 0xFF15273A, t, b);
+        int s = c.save();
+        c.clipPath(forma);
+        linhaFade(c, l, t, rr, t + h * 0.22f, 0x80000000, 0);
+        c.restoreToCount(s);
+        traco(c, forma, d, 0x40000000, 0x4D9CC8EE, t, b);
     }
 
     private void bordaDourada(Canvas c, float espessura) {
@@ -568,13 +557,12 @@ public class EstiloDrawable extends Drawable {
         forma.reset();
         forma.addRect(r, Path.Direction.CW);
         cheio(c, forma, 0xFF0B2730, 0xFF030C11, r.top, r.bottom);
-        rastros(c, TONS_RASTRO);
     }
 
     // ---------- Fundo do menu ----------
 
     /**
-     * Fundo das telas do menu: a névoa azul original, um brilho desfocado e os rastros de luz. O layout gira
+     * Fundo das telas do menu: a névoa azul original, com um brilho desfocado. O layout gira
      * a imagem 180 graus: a névoa segue o giro, como sempre foi, e o resto é desenhado invertido.
      */
     private void fundo(Canvas c) {
@@ -585,21 +573,14 @@ public class EstiloDrawable extends Drawable {
             return;
         }
         brilhoDesfocado(c);
-        rastros(c, TONS_RASTRO);
     }
 
-    /** Véu azul-petróleo translúcido, com brilho no meio: a névoa aparece por baixo. */
+    /** Véu azul translúcido com dois brilhos desfocados: suaviza a névoa sem escondê-la. */
     private void brilhoDesfocado(Canvas c) {
         float l = r.left, t = r.top, w = largura(), h = altura();
-        linhaFade(c, l, t, r.right, r.bottom, 0x99062A33, 0xB3020E13);
-        radial(c, r.centerX(), t + h * 0.4f, w * 0.95f, 0x4D1F7F8A, 0);
-        radial(c, l + w * 0.95f, t + h * 0.75f, w * 0.7f, 0x26236B60, 0);
-        // Bordas mais escuras, para o meio da tela sobressair.
-        p.setColor(0xFF000000);
-        p.setShader(new LinearGradient(l, 0, r.right, 0, new int[]{0x99010A0E, 0x00010A0E, 0x00010A0E, 0x99010A0E},
-                new float[]{0, 0.28f, 0.72f, 1}, Shader.TileMode.CLAMP));
-        c.drawRect(r, p);
-        p.setShader(null);
+        linhaFade(c, l, t, r.right, r.bottom, 0x6606223C, 0x66020A14);
+        radial(c, l + w * 0.15f, t + h * 0.25f, w * 0.85f, 0x2E0F5C9C, 0);
+        radial(c, l + w * 0.95f, t + h * 0.7f, w * 0.8f, 0x261B4F86, 0);
     }
 
     /** Imagem original do fundo, preenchendo a tela sem esticar (como o centerCrop). */
@@ -625,7 +606,6 @@ public class EstiloDrawable extends Drawable {
         }
         p.setColor(0xFF000000); // a transparência da tinta vale para a imagem
         c.drawBitmap(cena, r.left, r.top, p);
-        rastros(c, fundoMenu == CenaMenu.BRASA ? TONS_BRASA : TONS_RASTRO);
     }
 
     /** Textura laranja do projeto, sem ampliar pela densidade (ficaria enorme na memória). */
@@ -733,13 +713,12 @@ public class EstiloDrawable extends Drawable {
     private void navTopo(Canvas c) {
         if (navMenu == 1) faixaLaranja(c);
         else if (navMenu == 3) navCurva(c);
-        else if (navMenu == 2) faixaTextura(c, false);
-        else faixaPetroleo(c, false);
+        else faixaTextura(c, false);
     }
 
     private void navBase(Canvas c) {
         if (navMenu == 0) {
-            faixaPetroleo(c, true);
+            abasCinza(c);
             return;
         }
         if (abaAtivaX < 0) return; // o layout ainda não foi medido
@@ -770,57 +749,13 @@ public class EstiloDrawable extends Drawable {
         }
     }
 
-    /**
-     * Barra azul-petróleo com fio dourado do lado da tela. Na de cima o fio desce em degrau no meio;
-     * na de baixo a aba ativa ganha uma luz e um losango.
-     */
-    private void faixaPetroleo(Canvas c, boolean abas) {
-        c.clipRect(r);
-        float l = r.left, t = r.top, rr = r.right, b = r.bottom, cx = r.centerX();
-        if (!abas) {
-            float y = b - 3 * d, passo = 6 * d, x = Math.min(largura() * 0.2f, 110 * d);
-            aux.reset();
-            aux.moveTo(l - d, y - passo);
-            aux.lineTo(l + 74 * d, y - passo);
-            aux.lineTo(l + 74 * d + passo, y);
-            aux.lineTo(rr - 74 * d - passo, y);
-            aux.lineTo(rr - 74 * d, y - passo);
-            aux.lineTo(rr + d, y - passo);
-            forma.set(aux);
-            forma.lineTo(rr + d, t);
-            forma.lineTo(l - d, t);
-            forma.close();
-            int s = c.save();
-            c.translate(0, 2.5f * d);
-            cor(c, forma, 0x66000000);
-            c.restoreToCount(s);
-            cheio(c, forma, 0xFF061A21, 0xFF103842, t, b);
-            s = c.save();
-            c.clipPath(forma);
-            c.restoreToCount(s);
-            traco(c, aux, 1.3f * d, OURO_CLARO, OURO_CLARO, t, b);
-            linhaFade(c, cx - x, y - 2 * d, cx + x, y, 0x00E3C67E, 0x66E3C67E);
-            return;
-        }
-        forma.reset();
-        forma.addRect(r, Path.Direction.CW);
-        cheio(c, forma, 0xFF0F343E, 0xFF040F14, t, b);
-        if (abaAtivaX >= 0) {
-            float a = l + abaAtivaX;
-            int s = c.save();
-            c.clipRect(a - 60 * d, t, a + 60 * d, b);
-            radial(c, a, t, 62 * d, 0x804FC3C8, 0);
-            c.restoreToCount(s);
-        }
+    /** Barra de abas original: degradê cinza-escuro, um pouco transparente e sem filete. */
+    private void abasCinza(Canvas c) {
         p.setColor(0xFF000000);
-        p.setShader(new LinearGradient(l, 0, rr, 0, new int[]{OURO_ESCURO, OURO_CLARO, OURO_ESCURO}, null, Shader.TileMode.CLAMP));
-        c.drawRect(l, t, rr, t + 1.5f * d, p);
+        p.setShader(new LinearGradient(0, r.top, 0, r.bottom, new int[]{0xEE646464, 0xEE232222, 0xEE232222}, null,
+                Shader.TileMode.CLAMP));
+        c.drawRect(r, p);
         p.setShader(null);
-        if (abaAtivaX >= 0) {
-            p.setColor(0xFFF7E2A6);
-            c.drawRect(l + abaAtivaX - 34 * d, t, l + abaAtivaX + 34 * d, t + 2.5f * d, p);
-            poligono(c, 0xFFF7E2A6, l + abaAtivaX - 6 * d, t + 2 * d, l + abaAtivaX + 6 * d, t + 2 * d, l + abaAtivaX, t + 8 * d);
-        }
     }
 
     /** Barra laranja lisa, com brilho no centro e o filete dourado embaixo. */
@@ -965,79 +900,6 @@ public class EstiloDrawable extends Drawable {
         poligono(c, 0xFFFFDF7E, x, y - raio, x + raio, y, x, y, x, y);
         poligono(c, 0xFFE9AE3A, x, y + raio, x - raio, y, x, y, x, y);
         poligono(c, 0xFFB0741A, x, y + raio, x + raio, y, x, y, x, y);
-    }
-
-    /**
-     * Três rastros de luz que atravessam a tela na horizontal, em curvas longas e lentas. Cada um
-     * tem a sua altura, longe dos outros, e de vez em quando faz uma curva maior. A cada ENCONTRO_S
-     * segundos, dois vizinhos se aproximam, se entrelaçam por uns instantes e se separam de novo.
-     * Um clarão corre por cada linha e deixa a cauda para trás.
-     */
-    private void rastros(Canvas c, int[] tons) {
-        boolean anima = animacoesLigadas();
-        double s = anima ? SystemClock.uptimeMillis() / 1000.0 : 8;
-        float w = largura(), h = altura(), passo = 10 * d;
-        // Medidas para a tela cheia; numa área mais baixa, tudo encolhe junto.
-        float e = Math.min(1f, h / (800 * d)) * d;
-        double ciclo = s / ENCONTRO_S;
-        int de = (int) ((long) ciclo % 2);                 // par da vez: 0 e 1, depois 1 e 2
-        double parte = (ciclo % 1) / DURACAO_ENCONTRO;
-        double junto = parte < 1 ? Math.pow(Math.sin(Math.PI * parte), 2) : 0;
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeCap(Paint.Cap.ROUND);
-        for (int i = 0; i < tons.length; i++) {
-            double fase = i * 2 * Math.PI / 3;
-            double pulso = Math.max(0, Math.sin(s * 0.17 + fase));
-            double curva = 16 + 62 * pulso * pulso * pulso;   // a curva maior vem e vai devagar
-            onda.reset();
-            float antX = 0, antY = 0;
-            for (float x = -passo; x <= w + passo; x += passo) {
-                double k = x / d;
-                float px = r.left + x;
-                double solto = h * ALTURA_RASTRO[i] + e * (45 * Math.sin(k * 0.006 - s * 0.19 + fase)
-                        + curva * Math.sin(k * 0.0105 - s * 0.32 + fase * 0.6));
-                double y = solto;
-                if (junto > 0 && (i == de || i == de + 1)) {
-                    double meio = h * (ALTURA_RASTRO[de] + ALTURA_RASTRO[de + 1]) / 2;
-                    double tranca = meio + (i == de ? -1 : 1) * e * 48 * Math.cos(k * 0.012 - s * 0.35);
-                    y += (tranca - solto) * junto;
-                }
-                float py = r.top + (float) y;
-                if (x < 0) onda.moveTo(px, py);
-                else onda.quadTo(antX, antY, (antX + px) / 2, (antY + py) / 2);
-                antX = px;
-                antY = py;
-            }
-            // Clarão: cauda longa atrás e ponta curta na frente; no resto a linha fica fraca.
-            float cauda = w * 0.9f, ponta = w * 0.12f;
-            double volta = (s * (0.085 + i * 0.012) + i * 0.37) % 1;
-            float frente = r.left - ponta + (float) volta * (w + cauda + ponta);
-            int cor = tons[i] & 0xFFFFFF;
-            p.setShader(new LinearGradient(frente - cauda, 0, frente + ponta, 0,
-                    new int[]{0x4D000000 | cor, 0xB3000000 | cor, 0xFF000000 | cor, 0x4D000000 | cor},
-                    new float[]{0, 0.55f, 0.88f, 1}, Shader.TileMode.CLAMP));
-            // Halo largo e fraco, halo curto e o miolo.
-            fioRastro(c, 9 * d, 22);
-            fioRastro(c, 4.5f * d, 40);
-            fioRastro(c, 2 * d, 165);
-        }
-        p.setStrokeCap(Paint.Cap.BUTT);
-        p.setStyle(Paint.Style.FILL);
-        p.setShader(null);
-        // Só o próprio desenho pede o próximo quadro: fora da tela, a animação para sozinha.
-        unscheduleSelf(proximoQuadro);
-        if (anima && isVisible()) scheduleSelf(proximoQuadro, SystemClock.uptimeMillis() + QUADRO_MS);
-    }
-
-    private void fioRastro(Canvas c, float grossura, int opacidade) {
-        p.setStrokeWidth(grossura);
-        p.setAlpha(opacidade);
-        c.drawPath(onda, p);
-    }
-
-    /** Respeita a opção do aparelho de remover animações. */
-    private static boolean animacoesLigadas() {
-        return Build.VERSION.SDK_INT < Build.VERSION_CODES.O || ValueAnimator.areAnimatorsEnabled();
     }
 
     // ===================== Formas e tintas =====================
