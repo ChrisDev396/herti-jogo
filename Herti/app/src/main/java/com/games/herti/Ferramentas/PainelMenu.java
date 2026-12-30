@@ -13,8 +13,8 @@ import androidx.core.content.ContextCompat;
 import com.games.herti.R;
 
 /**
- * Painéis do menu no estilo escuro: fundo azul-ardósia com borda fina, faixa de título,
- * filete amarelo sob o título e marcadores em losango (amarelo = selecionado).
+ * Painéis do menu no estilo escuro: fundo azul-petróleo com fio dourado, faixa de título centralizado,
+ * filete dourado sob o título e marcadores em losango (amarelo = selecionado).
  * Usado na escolha de deck (HomeFragment) e nas configurações/idioma (MenuActivity).
  */
 public final class PainelMenu {
@@ -39,7 +39,7 @@ public final class PainelMenu {
         txtTitulo.setTypeface(FonteIdioma.getTypefaceComFallback(context,
                 R.font.averiaseriflibre_regular, Typeface.BOLD));
         TamanhoUI.aplicarTexto(txtTitulo, 19);
-        txtTitulo.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        txtTitulo.setGravity(Gravity.CENTER);
         txtTitulo.setBackgroundResource(R.drawable.bg_cabecalho_painel);
         int px16 = TamanhoUI.px(context, 16);
         txtTitulo.setPadding(px16, TamanhoUI.px(context, 11), px16, TamanhoUI.px(context, 11));

@@ -164,23 +164,28 @@ public class MenuActivity extends AppCompatActivity {
                 : selecao == 2 ? new com.games.herti.Fragment.LojaFragment() : new HomeFragment());
     }
 
-    /** Aba ativa: ícone "_selecionado" (branco) e texto branco; as outras ficam cinza. */
+    /** Aba ativa: ícone "_selecionado" e texto em dourado, com luz atrás; as outras ficam apagadas. */
     private void atualizarAbas(int selecao) {
         imgMenu.setImageResource(selecao == 0 ? R.drawable.tab_menu_selecionado : R.drawable.tab_menu);
         imgBaralho.setImageResource(selecao == 1 ? R.drawable.tab_baralho_selecionado : R.drawable.tab_baralho);
-        int corAtiva = ContextCompat.getColor(this, R.color.white);
+        int corAtiva = ContextCompat.getColor(this, R.color.menu_ouro);
         int corInativa = ContextCompat.getColor(this, R.color.tab_inativa);
         txtHome.setTextColor(selecao == 0 ? corAtiva : corInativa);
         txtColecao.setTextColor(selecao == 1 ? corAtiva : corInativa);
         txtLoja.setTextColor(selecao == 2 ? corAtiva : corInativa);
         imgLoja.setImageResource(selecao == 2 ? R.drawable.tab_loja_selecionado : R.drawable.tab_loja);
-        if (EstiloDrawable.navMenu == 0) return;
         View aba = selecao == 1 ? viewBaralho : selecao == 2 ? viewLoja : viewHome;
         viewTab.post(() -> {
             if (viewTab.getBackground() instanceof EstiloDrawable) {
                 ((EstiloDrawable) viewTab.getBackground()).setAbaAtiva(aba.getLeft() + aba.getWidth() / 2f);
             }
         });
+        if (EstiloDrawable.navMenu == 0) {
+            imgMenu.setColorFilter(selecao == 0 ? corAtiva : corInativa);
+            imgBaralho.setColorFilter(selecao == 1 ? corAtiva : corInativa);
+            imgLoja.setColorFilter(selecao == 2 ? corAtiva : corInativa);
+            return;
+        }
         // Barras novas: ícones e textos em creme, mais apagados nas abas inativas.
         ImageView[] icones = {imgMenu, imgBaralho, imgLoja};
         int[] brancos = {R.drawable.tab_menu_selecionado, R.drawable.tab_baralho_selecionado, R.drawable.tab_loja_selecionado};

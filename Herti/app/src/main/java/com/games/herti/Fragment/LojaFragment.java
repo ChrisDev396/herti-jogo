@@ -23,6 +23,7 @@ import androidx.fragment.app.Fragment;
 
 import com.games.herti.Baralho;
 import com.games.herti.MenuActivity;
+import com.games.herti.Ferramentas.EstiloDrawable;
 import com.games.herti.Ferramentas.EstiloUI;
 import com.games.herti.Ferramentas.FonteIdioma;
 import com.games.herti.Ferramentas.PainelMenu;
@@ -117,12 +118,14 @@ public class LojaFragment extends Fragment {
         LinearLayout item = new LinearLayout(requireContext());
         item.setOrientation(LinearLayout.VERTICAL);
         item.setGravity(Gravity.CENTER_HORIZONTAL);
-        item.setPadding(getDp(4), getDp(10), getDp(4), getDp(8));
-        item.setBackground(criarFundoItem(indice == Progresso.OFERTAS_OURO.length - 1));
+        // Estandarte: a folga de baixo deixa o botão acima da ponta.
+        item.setPadding(getDp(10), getDp(20), getDp(10), getDp(38));
+        item.setBackground(new EstiloDrawable(getResources(),
+                indice == Progresso.OFERTAS_OURO.length - 1 ? "estandarte_ativo" : "estandarte"));
         item.setClipChildren(false);
 
         int alturaArte = Math.round(largura * 0.8f);
-        item.addView(criarArteMonte(indice, largura - getDp(8), alturaArte),
+        item.addView(criarArteMonte(indice, largura - getDp(20), alturaArte),
                 new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, alturaArte));
 
         TextView qtd = criarTexto(java.text.NumberFormat.getIntegerInstance(new java.util.Locale("pt", "BR"))
@@ -165,7 +168,7 @@ public class LojaFragment extends Fragment {
             selo.setIncludeFontPadding(false);
             selo.setPadding(getDp(7), getDp(3), getDp(7), getDp(3));
             GradientDrawable fundo = new GradientDrawable();
-            fundo.setCornerRadius(getDp(9));
+            fundo.setCornerRadius(getDp(3));
             fundo.setColor(0xFF2E9E4F);
             fundo.setStroke(getDp(1.5f), 0xFF0F3A1C);
             selo.setBackground(fundo);
@@ -678,7 +681,6 @@ public class LojaFragment extends Fragment {
         painel.setClipChildren(false);
         painel.setClipToPadding(false);
         painel.setElevation(getDp(8));
-        PainelMenu.aplicarLosango((TextView) painel.getChildAt(0), true);
         LinearLayout conteudo = PainelMenu.conteudo(painel);
         conteudo.setClipChildren(false);
         conteudo.setClipToPadding(false);

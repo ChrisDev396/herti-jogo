@@ -33,6 +33,8 @@ import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.Fragment;
 
 import com.games.herti.Baralho;
+import com.games.herti.Ferramentas.EstandarteView;
+import com.games.herti.Ferramentas.EstiloDrawable;
 import com.games.herti.Ferramentas.EstiloUI;
 import com.games.herti.Ferramentas.Animacao;
 import com.games.herti.Ferramentas.ConfiguracoesUsuario;
@@ -740,33 +742,20 @@ public class HomeFragment extends Fragment {
                                 boolean selecionada, boolean bloqueada, boolean concluida) {
         int corOuro = ContextCompat.getColor(requireContext(), R.color.menu_ouro);
         int corCreme = ContextCompat.getColor(requireContext(), R.color.menu_creme);
-        int raio = getDp(14);
-        int borda = selecionada ? getDp(3) : Math.max(1, getDp(1));
 
+        // Estandarte: a carta segura o medalhão com o número, que passa do topo; a arte é recortada no contorno.
+        int tamanhoSelo = Math.max(getDp(26), Math.round(largura * 0.26f));
         FrameLayout carta = new FrameLayout(requireContext());
-        GradientDrawable fundo = new GradientDrawable();
-        fundo.setCornerRadius(raio);
-        fundo.setColor(ContextCompat.getColor(requireContext(), R.color.ui_fundo_escuro));
-        fundo.setStroke(borda, selecionada ? corOuro
-                : bloqueada ? ContextCompat.getColor(requireContext(), R.color.ui_fase_bloqueada)
-                : concluida ? EstiloUI.alfa(corOuro, 0x99) : ContextCompat.getColor(requireContext(), R.color.ui_fase_borda));
-        carta.setBackground(fundo);
-        carta.setPadding(borda, borda, borda, borda);
-        carta.setElevation(selecionada ? getDp(10) : getDp(3));
         if (!selecionada) {
             carta.setScaleX(0.94f);
             carta.setScaleY(0.94f);
         }
 
-        // Miolo com cantos arredondados para recortar a arte.
-        FrameLayout miolo = new FrameLayout(requireContext());
-        GradientDrawable formaMiolo = new GradientDrawable();
-        formaMiolo.setCornerRadius(Math.max(0, raio - borda));
-        formaMiolo.setColor(ContextCompat.getColor(requireContext(), R.color.ui_fundo_escuro));
-        miolo.setBackground(formaMiolo);
-        miolo.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
-        miolo.setClipToOutline(true);
-        carta.addView(miolo, new FrameLayout.LayoutParams(-1, -1));
+        FrameLayout miolo = new EstandarteView(requireContext(), bloqueada ? "apagada" : selecionada ? "ativa" : "");
+        miolo.setBackground(new EstiloDrawable(getResources(), bloqueada ? "estandarte_apagado" : "estandarte"));
+        FrameLayout.LayoutParams paramsMiolo = new FrameLayout.LayoutParams(-1, -1);
+        paramsMiolo.topMargin = Math.round(tamanhoSelo * 0.42f);
+        carta.addView(miolo, paramsMiolo);
 
         ImageView arte = new ImageView(requireContext());
         String guardiao = EncontroNivel.getGuardiaoDaFase(fase);
@@ -808,26 +797,19 @@ public class HomeFragment extends Fragment {
         miolo.addView(scrim, new FrameLayout.LayoutParams(-1, Math.round(altura * 0.5f), Gravity.BOTTOM));
 
         // Número da fase (selo).
-        int tamanhoSelo = Math.max(getDp(22), Math.round(largura * 0.2f));
         TextView selo = new TextView(requireContext());
         selo.setText(String.valueOf(fase));
         selo.setGravity(Gravity.CENTER);
         selo.setIncludeFontPadding(false);
         selo.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.lugate_regular), Typeface.BOLD);
         selo.setTextSize(TypedValue.COMPLEX_UNIT_PX, tamanhoSelo * 0.55f);
-        selo.setTextColor(bloqueada ? 0xFFB7C3CC : ContextCompat.getColor(requireContext(), R.color.ui_selo_texto));
-        GradientDrawable fundoSelo = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                bloqueada ? new int[]{0xFF4A5966, 0xFF2A3640} : new int[]{ContextCompat.getColor(requireContext(), R.color.ui_selo_topo),
-                            ContextCompat.getColor(requireContext(), R.color.ui_selo_base)});
-        fundoSelo.setShape(GradientDrawable.OVAL);
-        fundoSelo.setStroke(Math.max(1, getDp(1)), bloqueada ? 0xFF6D7C88 : ContextCompat.getColor(requireContext(), R.color.ui_selo_borda));
-        selo.setBackground(fundoSelo);
+        selo.setTextColor(bloqueada ? 0xFF9FB2B5 : corOuro);
+        selo.setBackground(new EstiloDrawable(getResources(), bloqueada ? "medalha_apagada" : selecionada ? "medalha_ativa" : "medalha"));
         // Número de carta: mantém a Lugate em qualquer idioma (a troca de fonte da tela não mexe nele,
         // senão as cartas recriadas ao trocar de fase ficavam com fonte diferente das outras).
         com.games.herti.Ferramentas.Suporte.marcarViewCarta(selo);
-        FrameLayout.LayoutParams paramsSelo = new FrameLayout.LayoutParams(tamanhoSelo, tamanhoSelo, Gravity.TOP | Gravity.START);
-        paramsSelo.setMargins(getDp(8), getDp(8), 0, 0);
-        miolo.addView(selo, paramsSelo);
+        FrameLayout.LayoutParams paramsSelo = new FrameLayout.LayoutParams(tamanhoSelo, tamanhoSelo, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        carta.addView(selo, paramsSelo);
 
         // Selo de fase concluída (check dourado).
         if (concluida && !bloqueada) {
@@ -840,12 +822,12 @@ public class HomeFragment extends Fragment {
             fundoCheck.setShape(GradientDrawable.OVAL);
             fundoCheck.setStroke(Math.max(1, getDp(1)), ContextCompat.getColor(requireContext(), R.color.ui_selo_borda));
             check.setBackground(fundoCheck);
-            int folga = Math.round(tamanhoSelo * 0.2f);
+            int folga = Math.round(tamanhoSelo * 0.15f);
             check.setPadding(folga, folga, folga, folga);
             check.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             FrameLayout.LayoutParams paramsCheck = new FrameLayout.LayoutParams(
-                    tamanhoSelo, tamanhoSelo, Gravity.TOP | Gravity.END);
-            paramsCheck.setMargins(0, getDp(8), getDp(8), 0);
+                    Math.round(tamanhoSelo * 0.75f), Math.round(tamanhoSelo * 0.75f), Gravity.TOP | Gravity.END);
+            paramsCheck.setMargins(0, getDp(18), getDp(14), 0);
             miolo.addView(check, paramsCheck);
         }
 
@@ -864,12 +846,12 @@ public class HomeFragment extends Fragment {
         titulo.setText(Textos.t(Textos.HOME_FASE) + " " + fase);
         titulo.setGravity(Gravity.CENTER_HORIZONTAL);
         titulo.setMaxLines(1);
-        titulo.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.berkshireswash_regular));
+        titulo.setTypeface(FonteIdioma.getTypefaceComFallback(requireContext(), R.font.averiaseriflibre_regular, Typeface.BOLD));
         titulo.setTextSize(TypedValue.COMPLEX_UNIT_PX, largura * 0.15f);
         titulo.setTextColor(bloqueada ? 0xFF9DAAB4 : selecionada ? corOuro : corCreme);
         titulo.setShadowLayer(getDp(3), 0, getDp(1), 0xCC000000);
         FrameLayout.LayoutParams paramsTitulo = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
-        paramsTitulo.setMargins(getDp(6), 0, getDp(6), Math.round(altura * 0.06f));
+        paramsTitulo.setMargins(getDp(6), 0, getDp(6), Math.round(EstiloDrawable.pontaEstandarte(largura, altura) + altura * 0.02f));
         miolo.addView(titulo, paramsTitulo);
 
         carta.setContentDescription(Textos.t(Textos.HOME_FASE) + " " + fase
@@ -1026,27 +1008,15 @@ public class HomeFragment extends Fragment {
                 : larguraArea - 2 * getDp(16);
 
         int corOuro = ContextCompat.getColor(requireContext(), R.color.menu_ouro);
-        int raio = getDp(14);
-        int borda = getDp(3);
+        int tamanhoSelo = Math.max(getDp(26), Math.round(tamanhoCarta[0] * 0.26f));
 
-        // Mesma borda da carta de fase selecionada: contorno dourado liso sobre o fundo escuro.
+        // Mesmo estandarte da fase selecionada, na largura do botão Jogar.
         FrameLayout carta = new FrameLayout(requireContext());
-        GradientDrawable fundo = new GradientDrawable();
-        fundo.setCornerRadius(raio);
-        fundo.setColor(ContextCompat.getColor(requireContext(), R.color.ui_fundo_escuro));
-        fundo.setStroke(borda, corOuro);
-        carta.setBackground(fundo);
-        carta.setPadding(borda, borda, borda, borda);
-        carta.setElevation(getDp(10));
-
-        FrameLayout miolo = new FrameLayout(requireContext());
-        GradientDrawable formaMiolo = new GradientDrawable();
-        formaMiolo.setCornerRadius(raio - borda);
-        formaMiolo.setColor(ContextCompat.getColor(requireContext(), R.color.ui_fundo_escuro));
-        miolo.setBackground(formaMiolo);
-        miolo.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
-        miolo.setClipToOutline(true);
-        carta.addView(miolo, new FrameLayout.LayoutParams(-1, -1));
+        FrameLayout miolo = new EstandarteView(requireContext(), "ativa");
+        miolo.setBackground(new EstiloDrawable(getResources(), "estandarte"));
+        FrameLayout.LayoutParams paramsMiolo = new FrameLayout.LayoutParams(-1, -1);
+        paramsMiolo.topMargin = Math.round(tamanhoSelo * 0.42f);
+        carta.addView(miolo, paramsMiolo);
 
         miolo.addView(new FitasMinionsView(requireContext(), MINIONS_BANNER_SOBREVIVENCIA),
                 new FrameLayout.LayoutParams(-1, -1));
@@ -1062,24 +1032,17 @@ public class HomeFragment extends Fragment {
         miolo.addView(scrim, new FrameLayout.LayoutParams(-1, Math.round(altura * 0.46f), Gravity.BOTTOM));
 
         // Selo "∞" no lugar do número da fase.
-        int tamanhoSelo = Math.max(getDp(22), Math.round(tamanhoCarta[0] * 0.2f));
         TextView selo = new TextView(requireContext());
         selo.setText("∞");
         selo.setGravity(Gravity.CENTER);
         selo.setIncludeFontPadding(false);
         selo.setTypeface(Typeface.DEFAULT_BOLD);
         selo.setTextSize(TypedValue.COMPLEX_UNIT_PX, tamanhoSelo * 0.62f);
-        selo.setTextColor(ContextCompat.getColor(requireContext(), R.color.ui_selo_texto));
-        GradientDrawable fundoSelo = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{ContextCompat.getColor(requireContext(), R.color.ui_selo_topo),
-                            ContextCompat.getColor(requireContext(), R.color.ui_selo_base)});
-        fundoSelo.setShape(GradientDrawable.OVAL);
-        fundoSelo.setStroke(Math.max(1, getDp(1)), ContextCompat.getColor(requireContext(), R.color.ui_selo_borda));
-        selo.setBackground(fundoSelo);
+        selo.setTextColor(corOuro);
+        selo.setBackground(new EstiloDrawable(getResources(), "medalha_ativa"));
         FrameLayout.LayoutParams paramsSelo = new FrameLayout.LayoutParams(tamanhoSelo, tamanhoSelo,
                 Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        paramsSelo.topMargin = getDp(10);
-        miolo.addView(selo, paramsSelo);
+        carta.addView(selo, paramsSelo);
 
         LinearLayout textos = new LinearLayout(requireContext());
         textos.setOrientation(LinearLayout.VERTICAL);
@@ -1089,7 +1052,7 @@ public class HomeFragment extends Fragment {
         titulo.setText(Textos.t(Textos.HOME_SOBREVIVENCIA));
         titulo.setGravity(Gravity.CENTER);
         titulo.setMaxLines(1);
-        titulo.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.berkshireswash_regular));
+        titulo.setTypeface(FonteIdioma.getTypefaceComFallback(requireContext(), R.font.averiaseriflibre_regular, Typeface.BOLD));
         titulo.setTextColor(corOuro);
         titulo.setShadowLayer(getDp(3), 0, getDp(1), 0xCC000000);
         // "Sobrevivência" é longo: encolhe até caber na largura da carta de fase.
@@ -1113,7 +1076,7 @@ public class HomeFragment extends Fragment {
             textos.addView(txtRecorde);
         }
         FrameLayout.LayoutParams paramsTextos = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
-        paramsTextos.setMargins(getDp(8), 0, getDp(8), Math.round(altura * 0.06f));
+        paramsTextos.setMargins(getDp(8), 0, getDp(8), Math.round(EstiloDrawable.pontaEstandarte(largura, altura) * 0.8f));
         miolo.addView(textos, paramsTextos);
 
         carta.setContentDescription(Textos.t(Textos.HOME_SOBREVIVENCIA));

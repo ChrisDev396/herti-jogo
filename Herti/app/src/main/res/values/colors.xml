@@ -20,29 +20,29 @@
     <color name="ui_background">#aa000000</color>
 
     <!-- Menu principal (redesign) -->
-    <color name="menu_ouro">#FFD36B</color>
-    <color name="menu_creme">#FFF1D6</color>
+    <color name="menu_ouro">#FFF0CF7C</color>
+    <color name="menu_creme">#FFF0E6D2</color>
 
     <!-- Menu estilo escuro (painéis azul-ardósia + destaque amarelo) -->
-    <color name="ui_painel_topo">#FF24384C</color>
-    <color name="ui_painel_base">#FF12202E</color>
-    <color name="ui_cabecalho">#FF2D4560</color>
-    <color name="ui_borda">#FF3F5A75</color>
-    <color name="ui_texto">#FFE9E4DA</color>
-    <color name="ui_texto_apagado">#FF8FA6BB</color>
-    <color name="ui_destaque">#FFF2C14E</color>
-    <color name="ui_destaque_claro">#FFFFD86B</color>
+    <color name="ui_painel_topo">#FF10343E</color>
+    <color name="ui_painel_base">#FF05141A</color>
+    <color name="ui_cabecalho">#FF164954</color>
+    <color name="ui_borda">#FF7A5C2A</color>
+    <color name="ui_texto">#FFF0E6D2</color>
+    <color name="ui_texto_apagado">#FF8FAAAC</color>
+    <color name="ui_destaque">#FFDDB961</color>
+    <color name="ui_destaque_claro">#FFF0CF7C</color>
     <!-- Barra inferior: texto/ícone cinza; a aba ativa fica branca -->
-    <color name="tab_inativa">#FF9A9A9A</color>
+    <color name="tab_inativa">#FF7E979A</color>
     <!-- Cores que mudam com o estilo visual (EstiloUI) -->
     <color name="ui_botao_texto">#FFFFF4E6</color>
-    <color name="ui_fundo_escuro">#FF0E1E2B</color>
-    <color name="ui_fundo_item">#33081018</color>
-    <color name="ui_veu">#FF0A1520</color>
+    <color name="ui_fundo_escuro">#FF07202A</color>
+    <color name="ui_fundo_item">#4005141A</color>
+    <color name="ui_veu">#FF041217</color>
     <color name="ui_selo_topo">#FFFFE7A3</color>
     <color name="ui_selo_base">#FFD99A2B</color>
     <color name="ui_selo_borda">#FF8A5A1C</color>
     <color name="ui_selo_texto">#FF3A1E06</color>
-    <color name="ui_fase_borda">#FF4D6B7F</color>
-    <color name="ui_fase_bloqueada">#FF2C3E4C</color>
+    <color name="ui_fase_borda">#FF4C6468</color>
+    <color name="ui_fase_bloqueada">#FF2C4045</color>
 </resources>

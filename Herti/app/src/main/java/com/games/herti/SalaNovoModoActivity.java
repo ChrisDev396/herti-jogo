@@ -3347,6 +3347,43 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         return item;
     }
 
+    /** Talento sorteado num estandarte: o ícone no medalhão do topo, o nome em dourado e o efeito. */
+    private View criarEstandarteTalento(Baralho.TalentoDados talento) {
+        int medalhao = getDp(76);
+        FrameLayout moldura = new FrameLayout(this);
+
+        LinearLayout corpo = new LinearLayout(this);
+        corpo.setOrientation(LinearLayout.VERTICAL);
+        corpo.setGravity(Gravity.CENTER_HORIZONTAL);
+        corpo.setBackground(new com.games.herti.Ferramentas.EstiloDrawable(getResources(), "estandarte_ativo"));
+        corpo.setPadding(getDp(24), Math.round(medalhao * 0.62f), getDp(24), getDp(36));
+        TextView nome = criarTextoPainelPartida(talento.nome, 19, true);
+        nome.setTextColor(getColor(R.color.ui_destaque_claro));
+        nome.setGravity(Gravity.CENTER);
+        corpo.addView(nome);
+        TextView descricao = criarTextoPainelPartida(talento.descricao, 14, false);
+        descricao.setTextColor(getColor(R.color.ui_texto));
+        descricao.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams paramsDescricao = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        paramsDescricao.topMargin = getDp(5);
+        corpo.addView(descricao, paramsDescricao);
+        FrameLayout.LayoutParams paramsCorpo = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT);
+        paramsCorpo.topMargin = Math.round(medalhao * 0.45f);
+        moldura.addView(corpo, paramsCorpo);
+
+        ImageView icone = new ImageView(this);
+        icone.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        icone.setBackground(new com.games.herti.Ferramentas.EstiloDrawable(getResources(), "medalha_ativa"));
+        int respiro = getDp(11);
+        icone.setPadding(respiro, respiro, respiro, respiro);
+        int resId = getResources().getIdentifier(talento.asset, "drawable", getPackageName());
+        icone.setImageResource(resId != 0 ? resId : R.drawable.talento1);
+        moldura.addView(icone, new FrameLayout.LayoutParams(medalhao, medalhao, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
+        return moldura;
+    }
+
     private TextView criarTextoPainelPartida(String texto, int tamanhoSp, boolean negrito) {
         TextView textView = new TextView(this);
         textView.setText(texto);
@@ -4211,8 +4248,11 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         LinearLayout painel = PainelMenu.criar(this, titulo);
         LinearLayout conteudo = PainelMenu.conteudo(painel);
 
-        conteudo.addView(criarViewItemTalento(talento, false), new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        conteudo.setPadding(conteudo.getPaddingLeft(), getDp(10), conteudo.getPaddingRight(), getDp(16));
+        LinearLayout.LayoutParams paramsTalento = new LinearLayout.LayoutParams(
+                getDp(236), LinearLayout.LayoutParams.WRAP_CONTENT);
+        paramsTalento.gravity = Gravity.CENTER_HORIZONTAL;
+        conteudo.addView(criarEstandarteTalento(talento), paramsTalento);
 
         TextView subtitulo = criarTextoPainelPartida(Textos.t(Textos.SOBREVIVENCIA_TALENTO_SUB), 14, false);
         subtitulo.setTextColor(getColor(R.color.ui_texto_apagado));

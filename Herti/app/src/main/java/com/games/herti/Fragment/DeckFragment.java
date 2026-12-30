@@ -179,7 +179,7 @@ public class DeckFragment extends Fragment {
 
     private void aplicarEstiloLimpar(TextView botao, boolean confirmando) {
         android.graphics.drawable.GradientDrawable fundo = new android.graphics.drawable.GradientDrawable();
-        fundo.setCornerRadius(getDp(100)); // pílula
+        fundo.setCornerRadius(getDp(3));
         if (confirmando) {
             fundo.setColor(0xFF8E2B2B);
             fundo.setStroke(getDp(1), 0xFFE07A6A);
@@ -226,12 +226,10 @@ public class DeckFragment extends Fragment {
         LinearLayout painelDeck = criarPainel(Textos.t(Textos.DECK_BARALHO),
                 Baralho.contarCartas(deck) + "/" + Baralho.MAX_CARTAS_DECK);
         if (Baralho.contarCartas(deck) > 0) {
-            // Botão "Limpar" na faixa do título, antes do contador.
-            LinearLayout faixa = (LinearLayout) painelDeck.getChildAt(0);
-            LinearLayout.LayoutParams pb = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            pb.setMarginEnd(getDp(12));
-            faixa.addView(criarBotaoLimpar(), faixa.getChildCount() - 1, pb);
+            // Botão "Limpar" na faixa do título, do lado oposto ao contador.
+            FrameLayout faixa = (FrameLayout) painelDeck.getChildAt(0);
+            faixa.addView(criarBotaoLimpar(), new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL | Gravity.START));
         }
         LinearLayout conteudoDeck = PainelMenu.conteudo(painelDeck);
         for (int linha = 0; linha < 2; linha++) {
@@ -399,7 +397,7 @@ public class DeckFragment extends Fragment {
         vazio.setTextColor(EstiloUI.alfa(cor(R.color.ui_destaque), 0x66));
         GradientDrawable fundo = new GradientDrawable();
         fundo.setColor(cor(R.color.ui_fundo_item));
-        fundo.setCornerRadius(getDp(8));
+        fundo.setCornerRadius(getDp(3));
         fundo.setStroke(Math.max(1, getDp(1.5f)), EstiloUI.alfa(cor(R.color.ui_destaque), 0x66), getDp(6), getDp(4));
         vazio.setBackground(fundo);
         vazio.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -463,25 +461,23 @@ public class DeckFragment extends Fragment {
         return envolucro;
     }
 
-    /** Painel no estilo do seletor de deck do menu: faixa com losango, título e contador à direita. */
+    /** Painel no estilo do menu: faixa com o título no centro e o contador à direita. */
     private LinearLayout criarPainel(String titulo, @Nullable String contador) {
         LinearLayout painel = PainelMenu.criar(requireContext(), titulo);
         painel.setClipChildren(false);
         painel.setClipToPadding(false);
         painel.setElevation(getDp(8));
         TextView txtTitulo = (TextView) painel.getChildAt(0);
-        PainelMenu.aplicarLosango(txtTitulo, true);
         if (contador != null) {
             painel.removeView(txtTitulo);
-            LinearLayout faixa = new LinearLayout(requireContext());
-            faixa.setOrientation(LinearLayout.HORIZONTAL);
-            faixa.setGravity(Gravity.CENTER_VERTICAL);
+            FrameLayout faixa = new FrameLayout(requireContext());
             faixa.setBackground(txtTitulo.getBackground());
             faixa.setPadding(txtTitulo.getPaddingStart(), txtTitulo.getPaddingTop(),
                     getDp(16), txtTitulo.getPaddingBottom());
             txtTitulo.setBackground(null);
             txtTitulo.setPadding(0, 0, 0, 0);
-            faixa.addView(txtTitulo, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            faixa.addView(txtTitulo, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
 
             TextView txtContador = new TextView(requireContext());
             txtContador.setText(contador);
@@ -489,7 +485,8 @@ public class DeckFragment extends Fragment {
             txtContador.setTypeface(FonteIdioma.getTypefaceComFallback(requireContext(),
                     R.font.averiaseriflibre_regular, Typeface.BOLD));
             txtContador.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
-            faixa.addView(txtContador);
+            faixa.addView(txtContador, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL | Gravity.END));
             painel.addView(faixa, 0, new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         }
