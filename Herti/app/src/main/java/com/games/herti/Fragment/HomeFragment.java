@@ -912,23 +912,28 @@ public class HomeFragment extends Fragment {
         com.games.herti.Ferramentas.RankingUI.montarBotao((LinearLayout) btnRanking, posicao);
     }
 
-    /** O Ranking (botão entre Premium e Starter Pack) só aparece no modo Sobrevivência. */
+    /** O Ranking só aparece no modo Sobrevivência; o Starter Pack desliza para baixo dele ou volta para o canto. */
     private void atualizarBotaoRanking(boolean sobrevivencia) {
         View btnRanking = view != null ? view.findViewById(R.id.btnRanking) : null;
         if (btnRanking == null) return;
         if (sobrevivencia) montarBotaoRanking();
-        boolean visivel = btnRanking.getVisibility() == View.VISIBLE;
-        if (visivel == sobrevivencia) return;
+        if ((btnRanking.getVisibility() == View.VISIBLE) == sobrevivencia) return;
+        View btnStarter = view.findViewById(R.id.btnStarterPack);
+        if (btnStarter.isLaidOut() && btnStarter.getVisibility() == View.VISIBLE) {
+            float antes = btnStarter.getY();
+            btnStarter.animate().cancel();
+            androidx.core.view.OneShotPreDrawListener.add(btnStarter, () -> {
+                btnStarter.setTranslationY(antes - btnStarter.getTop());
+                btnStarter.animate().translationY(0f).setDuration(200).start();
+            });
+        }
         btnRanking.animate().cancel();
+        btnRanking.setVisibility(sobrevivencia ? View.VISIBLE : View.GONE);
         if (sobrevivencia) {
-            btnRanking.setVisibility(View.VISIBLE);
             btnRanking.setAlpha(0f);
             btnRanking.setScaleX(0.8f);
             btnRanking.setScaleY(0.8f);
-            btnRanking.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(180).start();
-        } else {
-            btnRanking.animate().alpha(0f).scaleX(0.8f).scaleY(0.8f).setDuration(140)
-                    .withEndAction(() -> btnRanking.setVisibility(View.GONE)).start();
+            btnRanking.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(200).start();
         }
     }
 
@@ -1084,6 +1089,13 @@ public class HomeFragment extends Fragment {
         carta.setContentDescription(Textos.t(Textos.HOME_SOBREVIVENCIA));
         FonteIdioma.aplicarFonteSistemaQuandoNecessario(textos);
         viewSeletorFases.addView(carta, new FrameLayout.LayoutParams(largura, altura, Gravity.CENTER));
+        // Em tela baixa o Starter Pack (embaixo do Ranking) chega no estandarte: desce o que faltar.
+        View coluna = view.findViewById(R.id.viewColunaOferta);
+        androidx.core.view.OneShotPreDrawListener.add(viewSeletorFases, () -> {
+            float sobra = coluna.getBottom() + getDp(6) - viewSeletorFases.getTop() - carta.getTop();
+            float livre = viewSeletorFases.getHeight() - carta.getBottom();
+            carta.setTranslationY(Math.max(0f, Math.min(sobra, livre)));
+        });
     }
 
     /**

@@ -161,6 +161,7 @@ public class EstiloDrawable extends Drawable {
             case "medalha":
             case "medalha_ativa":
             case "medalha_apagada":
+            case "medalha_roxa":
             case "circulo":
             case "turno":
             case "desistir":
@@ -226,6 +227,7 @@ public class EstiloDrawable extends Drawable {
             case "medalha": medalha(c, true, false); break;
             case "medalha_ativa": medalha(c, true, true); break;
             case "medalha_apagada": medalha(c, true, false); break;
+            case "medalha_roxa": medalha(c, true, true); break;
             case "moedas": moedas(c); break;
             case "nav_topo": navTopo(c); break;
             case "nav_base": navBase(c); break;
@@ -501,11 +503,26 @@ public class EstiloDrawable extends Drawable {
         }
         circulo(c, cx, cy, disco, claro, escuro);
         circulo(c, cx, cy, disco - m, 0xFF0D1926, 0xFF0D1926);
-        circulo(c, cx, cy, disco - m - d, forte ? 0xFF3F6890 : 0xFF2C4A68, 0xFF0D1926);
+        boolean roxa = peca.equals("medalha_roxa");
+        circulo(c, cx, cy, disco - m - d, roxa ? 0xFFC04BFF : forte ? 0xFF3F6890 : 0xFF2C4A68, roxa ? 0xFF4A0F9E : 0xFF0D1926);
+        if (roxa) raios(c, cx, cy, disco - m - d);
         if (pressionado) {
             p.setColor(0x33FFFFFF);
             c.drawCircle(cx, cy, disco - m, p);
         }
+    }
+
+    /** Raios de luz saindo do centro do medalhão. */
+    private void raios(Canvas c, float cx, float cy, float raio) {
+        aux.reset();
+        for (int i = 0; i < 10; i++) {
+            double a = Math.PI * i / 5, k = Math.PI / 20;
+            aux.moveTo(cx, cy);
+            aux.lineTo(cx + raio * (float) Math.cos(a - k), cy + raio * (float) Math.sin(a - k));
+            aux.lineTo(cx + raio * (float) Math.cos(a + k), cy + raio * (float) Math.sin(a + k));
+            aux.close();
+        }
+        cor(c, aux, 0x40FFD9FF);
     }
 
     private void marcador(Canvas c, boolean ativo) {

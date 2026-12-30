@@ -87,7 +87,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
-            <!-- ===== Ofertas (acima das fases): Premium e Starter Pack, botões redondos ===== -->
+            <!-- ===== Ofertas (acima das fases): Premium, botão redondo ===== -->
             <LinearLayout
                 android:id="@+id/viewBotoesOferta"
                 android:layout_width="0dp"
@@ -152,11 +152,33 @@
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
+            </LinearLayout>
 
-                <Space
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:layout_weight="1" />
+            <!-- ===== Coluna da direita: Ranking (só no modo Sobrevivência, montado no RankingUI) e Starter Pack embaixo =====
+                 Fora da linha das ofertas para não empurrar o seletor de fases. -->
+            <LinearLayout
+                android:id="@+id/viewColunaOferta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="16dp"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:elevation="7dp"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="@+id/viewBotoesOferta">
+
+                <LinearLayout
+                    android:id="@+id/btnRanking"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:clickable="true"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:focusable="true"
+                    android:visibility="gone" />
 
                 <LinearLayout
                     android:id="@+id/btnStarterPack"
@@ -168,13 +190,13 @@
                     android:orientation="vertical">
 
                     <ImageView
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:background="@drawable/bg_botao_oferta"
+                        android:layout_width="62dp"
+                        android:layout_height="62dp"
+                        android:background="@drawable/bg_botao_starter"
                         android:duplicateParentState="true"
                         android:elevation="6dp"
                         android:importantForAccessibility="no"
-                        android:padding="6dp"
+                        android:padding="9dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_starter_pack" />
 
@@ -193,20 +215,6 @@
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
-
-            <!-- ===== Ranking (só no modo Sobrevivência), entre o Premium e o Starter Pack: conteúdo montado no RankingUI ===== -->
-            <LinearLayout
-                android:id="@+id/btnRanking"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:clickable="true"
-                android:clipChildren="false"
-                android:clipToPadding="false"
-                android:focusable="true"
-                android:visibility="gone"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/viewBotoesOferta" />
 
             <!-- ===== Seletor de fases (preenchido no HomeFragment) ===== -->
             <FrameLayout
