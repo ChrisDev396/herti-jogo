@@ -40,6 +40,8 @@ public class EstiloDrawable extends Drawable {
     private static final int OURO = 1;
     private static final int CINZA = 2;
     private static final int AZUL = 3;
+    /** Laranja com a textura da barra do topo: só o botão Jogar do menu. */
+    private static final int TEXTURA = 4;
     /** Intervalo entre os quadros dos pontinhos (cerca de 30 por segundo, para poupar bateria). */
     private static final long QUADRO_MS = 33;
 
@@ -291,7 +293,7 @@ public class EstiloDrawable extends Drawable {
     // ---------- Botões ----------
 
     private void botao(Canvas c, int variante) {
-        if (desativado && variante == NORMAL) variante = CINZA;
+        if (desativado && (variante == NORMAL || variante == TEXTURA)) variante = CINZA;
         desenharBotao(c, variante);
         if (pressionado) escurecer(c, 0x33000000);
     }
@@ -308,6 +310,7 @@ public class EstiloDrawable extends Drawable {
         cheio(c, forma, corpo[0], corpo[1], t, b);
         int s = c.save();
         c.clipPath(forma);
+        if (variante == TEXTURA) texturaBotao(c, l, t, rr, b);
         // Luz que vem de baixo, no meio: dá volume sem escurecer a borda.
         c.scale(1, Math.min(1, h * 1.5f / largura()), r.centerX(), b);
         radial(c, r.centerX(), b, largura() * 0.45f, luz, 0);
@@ -320,6 +323,15 @@ public class EstiloDrawable extends Drawable {
         c.clipPath(forma);
         reflexos(c, l + (rr - l) * 0.2f, t, b, h);
         c.restoreToCount(s);
+    }
+
+    /** Nuvens laranja da textura, acesas embaixo. */
+    private void texturaBotao(Canvas c, float l, float t, float rr, float b) {
+        Bitmap tx = textura();
+        if (tx == null) return;
+        p.setColor(0xFF000000);
+        c.drawBitmap(tx, new Rect(0, 60, 1500, tx.getHeight() - 2), new RectF(l, t, rr, b), p);
+        linhaFade(c, l, t, rr, b, 0x59FF9A45, 0x33FFB066);
     }
 
     /** Reflexos inclinados. */
@@ -522,7 +534,7 @@ public class EstiloDrawable extends Drawable {
 
     private void jogar(Canvas c) {
         if (jogarMenu == 0 || desativado) {
-            botao(c, NORMAL);
+            botao(c, TEXTURA);
             return;
         }
         float afunda = pressionado ? 2 * d : 0;
