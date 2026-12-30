@@ -476,9 +476,9 @@ public class EstiloDrawable extends Drawable {
     /** Véu azul translúcido com dois brilhos desfocados: suaviza a névoa sem escondê-la. */
     private void brilhoDesfocado(Canvas c) {
         float l = r.left, t = r.top, w = largura(), h = altura();
-        linhaFade(c, l, t, r.right, r.bottom, 0x7306223C, 0x73020A14);
-        radial(c, l + w * 0.15f, t + h * 0.25f, w * 0.85f, 0x5C0F5C9C, 0);
-        radial(c, l + w * 0.95f, t + h * 0.7f, w * 0.8f, 0x4D1B4F86, 0);
+        linhaFade(c, l, t, r.right, r.bottom, 0x1F06223C, 0x1F020A14);
+        radial(c, l + w * 0.15f, t + h * 0.25f, w * 0.85f, 0x2E0F5C9C, 0);
+        radial(c, l + w * 0.95f, t + h * 0.7f, w * 0.8f, 0x261B4F86, 0);
     }
 
     /** Imagem original do fundo, preenchendo a tela sem esticar (como o centerCrop). */
