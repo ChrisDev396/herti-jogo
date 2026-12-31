@@ -167,7 +167,7 @@ public class LojaFragment extends Fragment {
             selo.setIncludeFontPadding(false);
             selo.setPadding(getDp(7), getDp(3), getDp(7), getDp(3));
             GradientDrawable fundo = new GradientDrawable();
-            fundo.setCornerRadius(getDp(3));
+            fundo.setCornerRadius(getDp(9));
             fundo.setColor(0xFF2E9E4F);
             fundo.setStroke(getDp(1.5f), 0xFF0F3A1C);
             selo.setBackground(fundo);
@@ -677,6 +677,7 @@ public class LojaFragment extends Fragment {
 
     private LinearLayout criarPainel(String titulo) {
         LinearLayout painel = PainelMenu.criar(requireContext(), titulo);
+        PainelMenu.aplicarLosango(PainelMenu.titulo(painel), true);
         painel.setClipChildren(false);
         painel.setClipToPadding(false);
         painel.setElevation(getDp(8));

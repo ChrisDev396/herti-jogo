@@ -151,7 +151,7 @@ public class DeckFragment extends Fragment {
         botao.setContentDescription(Textos.t(Textos.DECK_LIMPAR));
         botao.setPadding(getDp(9), getDp(5), getDp(9), getDp(5));
         android.graphics.drawable.GradientDrawable fundo = new android.graphics.drawable.GradientDrawable();
-        fundo.setCornerRadius(getDp(3));
+        fundo.setCornerRadius(getDp(9));
         fundo.setColor(0xFF8E2B2B);
         fundo.setStroke(getDp(1), 0xFFE07A6A);
         botao.setBackground(fundo);
@@ -192,11 +192,13 @@ public class DeckFragment extends Fragment {
         // --- Painel do deck atual ---
         LinearLayout painelDeck = criarPainel(Textos.t(Textos.DECK_BARALHO),
                 Baralho.contarCartas(deck) + "/" + Baralho.MAX_CARTAS_DECK);
-        // Lixeira na faixa do título, do lado oposto ao contador; com o deck vazio só guarda o lugar.
+        // Lixeira na faixa do título, ao lado do contador; com o deck vazio só guarda o lugar.
         ImageView lixeira = criarBotaoLimpar();
         lixeira.setVisibility(Baralho.contarCartas(deck) > 0 ? View.VISIBLE : View.INVISIBLE);
-        ((FrameLayout) painelDeck.getChildAt(0)).addView(lixeira, new FrameLayout.LayoutParams(
-                getDp(38), getDp(30), Gravity.CENTER_VERTICAL | Gravity.START));
+        FrameLayout.LayoutParams paramsLixeira = new FrameLayout.LayoutParams(
+                getDp(38), getDp(30), Gravity.CENTER_VERTICAL | Gravity.END);
+        paramsLixeira.setMarginEnd(getDp(42));
+        ((FrameLayout) painelDeck.getChildAt(0)).addView(lixeira, paramsLixeira);
         LinearLayout conteudoDeck = PainelMenu.conteudo(painelDeck);
         for (int linha = 0; linha < 2; linha++) {
             LinearLayout grid = criarLinha(linha > 0 ? espaco + getDp(4) : getDp(4));
@@ -363,7 +365,7 @@ public class DeckFragment extends Fragment {
         vazio.setTextColor(EstiloUI.alfa(cor(R.color.ui_destaque), 0x66));
         GradientDrawable fundo = new GradientDrawable();
         fundo.setColor(cor(R.color.ui_fundo_item));
-        fundo.setCornerRadius(getDp(3));
+        fundo.setCornerRadius(getDp(6));
         fundo.setStroke(Math.max(1, getDp(1.5f)), EstiloUI.alfa(cor(R.color.ui_destaque), 0x66), getDp(6), getDp(4));
         vazio.setBackground(fundo);
         vazio.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -427,13 +429,14 @@ public class DeckFragment extends Fragment {
         return envolucro;
     }
 
-    /** Painel no estilo do menu: faixa com o título no centro e o contador à direita. */
+    /** Painel no estilo do menu: faixa com o título à esquerda e o contador à direita. */
     private LinearLayout criarPainel(String titulo, @Nullable String contador) {
         LinearLayout painel = PainelMenu.criar(requireContext(), titulo);
         painel.setClipChildren(false);
         painel.setClipToPadding(false);
         painel.setElevation(getDp(8));
-        TextView txtTitulo = (TextView) painel.getChildAt(0);
+        TextView txtTitulo = PainelMenu.titulo(painel);
+        PainelMenu.aplicarLosango(txtTitulo, true);
         if (contador != null) {
             painel.removeView(txtTitulo);
             FrameLayout faixa = new FrameLayout(requireContext());
@@ -443,7 +446,7 @@ public class DeckFragment extends Fragment {
             txtTitulo.setBackground(null);
             txtTitulo.setPadding(0, 0, 0, 0);
             faixa.addView(txtTitulo, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
-                    FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+                    FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL | Gravity.START));
 
             TextView txtContador = new TextView(requireContext());
             txtContador.setText(contador);

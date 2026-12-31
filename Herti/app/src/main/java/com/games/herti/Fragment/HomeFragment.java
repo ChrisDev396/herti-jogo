@@ -33,7 +33,7 @@ import androidx.core.widget.TextViewCompat;
 import androidx.fragment.app.Fragment;
 
 import com.games.herti.Baralho;
-import com.games.herti.Ferramentas.EstandarteView;
+import com.games.herti.Ferramentas.FaseView;
 import com.games.herti.Ferramentas.EstiloDrawable;
 import com.games.herti.Ferramentas.EstiloUI;
 import com.games.herti.Ferramentas.Animacao;
@@ -778,19 +778,16 @@ public class HomeFragment extends Fragment {
         int corOuro = ContextCompat.getColor(requireContext(), R.color.menu_ouro);
         int corCreme = ContextCompat.getColor(requireContext(), R.color.menu_creme);
 
-        // Estandarte: a carta segura o medalhão com o número, que passa do topo; a arte é recortada no contorno.
-        int tamanhoSelo = Math.max(getDp(26), Math.round(largura * 0.26f));
+        // Card arredondado: a arte é recortada nos cantos e o selo com o número fica por cima, à esquerda.
+        int tamanhoSelo = Math.max(getDp(22), Math.round(largura * 0.2f));
         FrameLayout carta = new FrameLayout(requireContext());
         if (!selecionada) {
             carta.setScaleX(0.94f);
             carta.setScaleY(0.94f);
         }
 
-        FrameLayout miolo = new EstandarteView(requireContext(), bloqueada ? "apagada" : selecionada ? "ativa" : "");
-        miolo.setBackground(new EstiloDrawable(getResources(), bloqueada ? "estandarte_apagado" : "estandarte"));
-        FrameLayout.LayoutParams paramsMiolo = new FrameLayout.LayoutParams(-1, -1);
-        paramsMiolo.topMargin = Math.round(tamanhoSelo * 0.42f);
-        carta.addView(miolo, paramsMiolo);
+        FrameLayout miolo = new FaseView(requireContext(), bloqueada ? "apagada" : selecionada ? "ativa" : "");
+        carta.addView(miolo, new FrameLayout.LayoutParams(-1, -1));
 
         ImageView arte = new ImageView(requireContext());
         String guardiao = EncontroNivel.getGuardiaoDaFase(fase);
@@ -838,12 +835,13 @@ public class HomeFragment extends Fragment {
         selo.setIncludeFontPadding(false);
         selo.setTypeface(ResourcesCompat.getFont(requireContext(), R.font.lugate_regular), Typeface.BOLD);
         selo.setTextSize(TypedValue.COMPLEX_UNIT_PX, tamanhoSelo * 0.55f);
-        selo.setTextColor(bloqueada ? 0xFF9FB2C2 : corOuro);
-        selo.setBackground(new EstiloDrawable(getResources(), bloqueada ? "medalha_apagada" : selecionada ? "medalha_ativa" : "medalha"));
+        selo.setTextColor(bloqueada ? 0xFFB7C3CC : ContextCompat.getColor(requireContext(), R.color.ui_selo_texto));
+        selo.setBackground(new EstiloDrawable(getResources(), bloqueada ? "selo_apagado" : "selo"));
         // Número de carta: mantém a Lugate em qualquer idioma (a troca de fonte da tela não mexe nele,
         // senão as cartas recriadas ao trocar de fase ficavam com fonte diferente das outras).
         com.games.herti.Ferramentas.Suporte.marcarViewCarta(selo);
-        FrameLayout.LayoutParams paramsSelo = new FrameLayout.LayoutParams(tamanhoSelo, tamanhoSelo, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        FrameLayout.LayoutParams paramsSelo = new FrameLayout.LayoutParams(tamanhoSelo, tamanhoSelo, Gravity.TOP | Gravity.START);
+        paramsSelo.setMargins(getDp(8), getDp(8), 0, 0);
         carta.addView(selo, paramsSelo);
 
         // Selo de fase concluída (check dourado).
@@ -861,8 +859,8 @@ public class HomeFragment extends Fragment {
             check.setPadding(folga, folga, folga, folga);
             check.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             FrameLayout.LayoutParams paramsCheck = new FrameLayout.LayoutParams(
-                    Math.round(tamanhoSelo * 0.75f), Math.round(tamanhoSelo * 0.75f), Gravity.TOP | Gravity.END);
-            paramsCheck.setMargins(0, getDp(18), getDp(14), 0);
+                    tamanhoSelo, tamanhoSelo, Gravity.TOP | Gravity.END);
+            paramsCheck.setMargins(0, getDp(8), getDp(8), 0);
             miolo.addView(check, paramsCheck);
         }
 
@@ -881,12 +879,12 @@ public class HomeFragment extends Fragment {
         titulo.setText(Textos.t(Textos.HOME_FASE) + " " + fase);
         titulo.setGravity(Gravity.CENTER_HORIZONTAL);
         titulo.setMaxLines(1);
-        titulo.setTypeface(FonteIdioma.getTypefaceComFallback(requireContext(), R.font.averiaseriflibre_regular, Typeface.BOLD));
+        titulo.setTypeface(FonteIdioma.getTypefaceComFallback(requireContext(), R.font.berkshireswash_regular, Typeface.NORMAL));
         titulo.setTextSize(TypedValue.COMPLEX_UNIT_PX, largura * 0.15f);
         titulo.setTextColor(bloqueada ? 0xFF9DAAB4 : selecionada ? corOuro : corCreme);
         titulo.setShadowLayer(getDp(3), 0, getDp(1), 0xCC000000);
         FrameLayout.LayoutParams paramsTitulo = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
-        paramsTitulo.setMargins(getDp(6), 0, getDp(6), Math.round(EstiloDrawable.pontaEstandarte(largura, altura) + altura * 0.02f));
+        paramsTitulo.setMargins(getDp(6), 0, getDp(6), Math.round(altura * 0.06f));
         miolo.addView(titulo, paramsTitulo);
 
         carta.setContentDescription(Textos.t(Textos.HOME_FASE) + " " + fase
@@ -996,6 +994,12 @@ public class HomeFragment extends Fragment {
         aba.setSelected(ativa);
         // O losango fica no lugar de sempre (perto da borda) e o texto vem logo ao lado dele.
         aba.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+        // No tablet a aba é estreita para o texto: encolhe até caber.
+        if (TextViewCompat.getAutoSizeTextType(aba) == TextViewCompat.AUTO_SIZE_TEXT_TYPE_NONE) {
+            int tamanho = Math.round(aba.getTextSize());
+            TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(aba, Math.max(1, tamanho / 2), tamanho, 1,
+                    TypedValue.COMPLEX_UNIT_PX);
+        }
     }
 
     private void trocarModo(boolean sobrevivencia) {
@@ -1022,15 +1026,12 @@ public class HomeFragment extends Fragment {
                 : larguraArea - 2 * getDp(16);
 
         int corOuro = ContextCompat.getColor(requireContext(), R.color.menu_ouro);
-        int tamanhoSelo = Math.max(getDp(26), Math.round(tamanhoCarta[0] * 0.26f));
+        int tamanhoSelo = Math.max(getDp(22), Math.round(tamanhoCarta[0] * 0.2f));
 
-        // Mesmo estandarte da fase selecionada, na largura do botão Jogar.
+        // Mesmo card da fase selecionada, na largura do botão Jogar.
         FrameLayout carta = new FrameLayout(requireContext());
-        FrameLayout miolo = new EstandarteView(requireContext(), "ativa");
-        miolo.setBackground(new EstiloDrawable(getResources(), "estandarte"));
-        FrameLayout.LayoutParams paramsMiolo = new FrameLayout.LayoutParams(-1, -1);
-        paramsMiolo.topMargin = Math.round(tamanhoSelo * 0.42f);
-        carta.addView(miolo, paramsMiolo);
+        FrameLayout miolo = new FaseView(requireContext(), "ativa");
+        carta.addView(miolo, new FrameLayout.LayoutParams(-1, -1));
 
         miolo.addView(new FitasMinionsView(requireContext(), MINIONS_BANNER_SOBREVIVENCIA),
                 new FrameLayout.LayoutParams(-1, -1));
@@ -1052,10 +1053,11 @@ public class HomeFragment extends Fragment {
         selo.setIncludeFontPadding(false);
         selo.setTypeface(Typeface.DEFAULT_BOLD);
         selo.setTextSize(TypedValue.COMPLEX_UNIT_PX, tamanhoSelo * 0.62f);
-        selo.setTextColor(corOuro);
-        selo.setBackground(new EstiloDrawable(getResources(), "medalha_ativa"));
+        selo.setTextColor(ContextCompat.getColor(requireContext(), R.color.ui_selo_texto));
+        selo.setBackground(new EstiloDrawable(getResources(), "selo"));
         FrameLayout.LayoutParams paramsSelo = new FrameLayout.LayoutParams(tamanhoSelo, tamanhoSelo,
                 Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        paramsSelo.topMargin = getDp(10);
         carta.addView(selo, paramsSelo);
 
         LinearLayout textos = new LinearLayout(requireContext());
@@ -1066,7 +1068,7 @@ public class HomeFragment extends Fragment {
         titulo.setText(Textos.t(Textos.HOME_SOBREVIVENCIA));
         titulo.setGravity(Gravity.CENTER);
         titulo.setMaxLines(1);
-        titulo.setTypeface(FonteIdioma.getTypefaceComFallback(requireContext(), R.font.averiaseriflibre_regular, Typeface.BOLD));
+        titulo.setTypeface(FonteIdioma.getTypefaceComFallback(requireContext(), R.font.berkshireswash_regular, Typeface.NORMAL));
         titulo.setTextColor(corOuro);
         titulo.setShadowLayer(getDp(3), 0, getDp(1), 0xCC000000);
         // "Sobrevivência" é longo: encolhe até caber na largura da carta de fase.
@@ -1090,7 +1092,7 @@ public class HomeFragment extends Fragment {
             textos.addView(txtRecorde);
         }
         FrameLayout.LayoutParams paramsTextos = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
-        paramsTextos.setMargins(getDp(8), 0, getDp(8), Math.round(EstiloDrawable.pontaEstandarte(largura, altura) * 0.8f));
+        paramsTextos.setMargins(getDp(8), 0, getDp(8), Math.round(altura * 0.06f));
         miolo.addView(textos, paramsTextos);
 
         carta.setContentDescription(Textos.t(Textos.HOME_SOBREVIVENCIA));

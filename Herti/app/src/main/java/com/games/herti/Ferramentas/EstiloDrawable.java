@@ -27,8 +27,8 @@ import org.xmlpull.v1.XmlPullParser;
 
 /**
  * Peças da interface (painéis, botões, abas, barras e fundos), todas desenhadas em código: placas
- * azul-ardósia de cantos chanfrados com fio dourado fino, estandartes de ponta em V (fases e
- * talentos) e botões laranja retos. A peça vem do XML
+ * azul-ardósia de cantos arredondados com fio fino, bandeira do talento, medalhões de aro dourado
+ * e botões laranja arredondados. A peça vem do XML
  * ({@code <drawable class="...EstiloDrawable" peca="..." />}).
  */
 public class EstiloDrawable extends Drawable {
@@ -42,8 +42,12 @@ public class EstiloDrawable extends Drawable {
     public static int jogarMenu = 0;
     public static int navMenu = 0;
 
-    private static final int OURO_CLARO = 0xFFE3C67E;
-    private static final int OURO_ESCURO = 0xFF7A5C2A;
+    private static final int BORDA = 0xFF3F5A75;
+    private static final int FUNDO = 0xFF0E1E2B;
+    private static final int OURO_FIO = 0xFFD9A441;
+    private static final int OURO_VIVO = 0xFFFFD36B;
+    /** Cantos dos cards das fases, em dp. */
+    static final float RAIO_FASE = 14;
 
     private static Bitmap textura;
     private static Bitmap nevoa;
@@ -160,21 +164,24 @@ public class EstiloDrawable extends Drawable {
         switch (peca) {
             case "medalha":
             case "medalha_ativa":
-            case "medalha_apagada":
+            case "medalha_nav":
+            case "medalha_talento":
             case "medalha_roxa":
+            case "selo":
+            case "selo_apagado":
             case "circulo":
             case "turno":
             case "desistir":
             case "brasao":
                 outline.setOval(b);
                 break;
-            case "estandarte":
-            case "estandarte_ativo":
-            case "estandarte_apagado":
+            case "bandeira":
+                return; // o contorno não é convexo: a sombra é desenhada
             case "moldura":
             case "moldura_ativa":
             case "moldura_apagada":
-                return; // o contorno não é convexo: a sombra é desenhada
+                outline.setRoundRect(b, RAIO_FASE * d);
+                break;
             case "nav_topo":
                 if (navMenu == 3) return; // borda recortada: a sombra é desenhada
                 outline.setRect(b);
@@ -184,13 +191,14 @@ public class EstiloDrawable extends Drawable {
             case "botao_cinza":
             case "botao_azul":
             case "jogar":
-                outline.setRoundRect(b, 3 * d);
+                outline.setRoundRect(b, raioBotao(b.height()));
                 break;
             case "moedas":
-                outline.setRoundRect(b, 4 * d);
+                int folga = Math.round(b.height() * 0.13f);
+                outline.setRoundRect(b.left, b.top + folga, b.right, b.bottom - folga, b.height() / 2f - folga);
                 break;
             default:
-                outline.setRoundRect(b, 12 * d);
+                outline.setRoundRect(b, 8 * d);
                 break;
         }
         outline.setAlpha(1f);
@@ -210,12 +218,10 @@ public class EstiloDrawable extends Drawable {
             case "botao_ouro": botao(c, OURO); break;
             case "botao_cinza": botao(c, CINZA); break;
             case "botao_azul": botao(c, AZUL); break;
-            case "estandarte": estandarte(c, true, 1); break;
-            case "estandarte_ativo": estandarte(c, true, 2); break;
-            case "estandarte_apagado": estandarte(c, true, 0); break;
-            case "moldura": estandarte(c, false, 1); break;
-            case "moldura_ativa": estandarte(c, false, 2); break;
-            case "moldura_apagada": estandarte(c, false, 0); break;
+            case "bandeira": bandeira(c); break;
+            case "moldura": moldura(c, 1.2f, 0x99FFD36B); break;
+            case "moldura_ativa": moldura(c, 3, OURO_VIVO); break;
+            case "moldura_apagada": moldura(c, 1.2f, 0xFF2C3E4C); break;
             case "oferta": oferta(c, false); break;
             case "oferta_ativa": oferta(c, true); break;
             case "cabecalho": cabecalho(c); break;
@@ -223,11 +229,14 @@ public class EstiloDrawable extends Drawable {
             case "opcao": opcao(c); break;
             case "abas": abas(c); break;
             case "aba_ativa": abaAtiva(c); break;
-            case "circulo": medalha(c, false, false); break;
-            case "medalha": medalha(c, true, false); break;
-            case "medalha_ativa": medalha(c, true, true); break;
-            case "medalha_apagada": medalha(c, true, false); break;
-            case "medalha_roxa": medalha(c, true, true); break;
+            case "circulo": disco(c, FUNDO, FUNDO, 1.5f * d, OURO_FIO); break;
+            case "medalha": disco(c, FUNDO, FUNDO, 2 * d, OURO_FIO); break;
+            case "medalha_nav": discoNav(c); break;
+            case "medalha_talento": aro(c, 0.09f); break;
+            case "medalha_ativa": disco(c, 0xFF1E3346, FUNDO, 2.5f * d, OURO_VIVO); break;
+            case "medalha_roxa": disco(c, 0xFFC04BFF, 0xFF4A0F9E, 2.5f * d, OURO_VIVO); break;
+            case "selo": disco(c, 0xFFFFE7A3, 0xFFD99A2B, d, 0xFF8A5A1C); break;
+            case "selo_apagado": disco(c, 0xFF4A5966, 0xFF2A3640, d, 0xFF6D7C88); break;
             case "moedas": moedas(c); break;
             case "nav_topo": navTopo(c); break;
             case "nav_base": navBase(c); break;
@@ -238,9 +247,9 @@ public class EstiloDrawable extends Drawable {
             case "trilho": trilho(c, false); break;
             case "trilho_cheio": trilho(c, true); break;
             case "turno": turno(c); break;
-            case "brasao": medalha(c, true, true); break;
+            case "brasao": aro(c, 0.085f); break;
             case "desistir": desistir(c); break;
-            case "hud_barra": faixa(c, true); break;
+            case "hud_barra": faixa(c); break;
             case "hud_bandeja": bandeja(c); break;
             default: painel(c); break;
         }
@@ -250,179 +259,118 @@ public class EstiloDrawable extends Drawable {
     // ---------- Painel ----------
 
     private void painel(Canvas c) {
-        float l = r.left, t = r.top, rr = r.right, b = r.bottom, m = d, k = 11 * d;
-        chanfrado(forma, l + m, t + m, rr - m, b - m, k);
-        cheio(c, forma, 0xFF284766, 0xFF0F1C2B, t, b);
-        int s = c.save();
-        c.clipPath(forma);
-        radial(c, r.centerX(), t, largura() * 0.75f, 0x333F8FD0, 0);
-        c.restoreToCount(s);
-        traco(c, forma, 1.4f * d, OURO_CLARO, OURO_ESCURO, t, b);
-        // Fio interno em degrau nos cantos, com um losango no meio da base.
-        float i = 5 * d, q = 9 * d;
-        aux.reset();
-        aux.moveTo(l + i + q, t + i);
-        aux.lineTo(rr - i - q, t + i);
-        aux.lineTo(rr - i - q, t + i + q);
-        aux.lineTo(rr - i, t + i + q);
-        aux.lineTo(rr - i, b - i - q);
-        aux.lineTo(rr - i - q, b - i - q);
-        aux.lineTo(rr - i - q, b - i);
-        aux.lineTo(l + i + q, b - i);
-        aux.lineTo(l + i + q, b - i - q);
-        aux.lineTo(l + i, b - i - q);
-        aux.lineTo(l + i, t + i + q);
-        aux.lineTo(l + i + q, t + i + q);
-        aux.close();
-        traco(c, aux, 0.8f * d, 0x59E3C67E, 0x59A8874A, t, b);
-        losango(c, r.centerX(), b - i, 5.5f * d, 0xFF0F1C2B);
-        losango(c, r.centerX(), b - i, 3.6f * d, OURO_CLARO);
+        caixa(c, 8 * d, 0xFF24384C, 0xFF12202E, d, BORDA, BORDA);
         if (pressionado) escurecer(c, 0x1AFFFFFF);
+    }
+
+    /** Placa de cantos arredondados com um fio fino na borda. */
+    private void caixa(Canvas c, float raio, int topo, int base, float e, int fioTopo, int fioBase) {
+        redondo(forma, r.left, r.top, r.right, r.bottom, raio);
+        cheio(c, forma, topo, base, r.top, r.bottom);
+        redondo(aux, r.left + e / 2, r.top + e / 2, r.right - e / 2, r.bottom - e / 2, raio - e / 2);
+        traco(c, aux, e, fioTopo, fioBase, r.top, r.bottom);
     }
 
     // ---------- Oferta da loja ----------
 
-    /** Quadro simples de cantos cortados, com um fio dourado só; o destaque é mais aceso. */
     private void oferta(Canvas c, boolean destaque) {
-        float m = d;
-        chanfrado(forma, r.left + m, r.top + m, r.right - m, r.bottom - m, 7 * d);
-        cheio(c, forma, destaque ? 0xFF3F6890 : 0xFF223D59, destaque ? 0xFF1C3550 : 0xFF122235, r.top, r.bottom);
-        if (destaque) traco(c, forma, 1.8f * d, 0xFFF7E2A6, 0xFFC79A4B, r.top, r.bottom);
-        else traco(c, forma, 1.1f * d, 0xA6E3C67E, 0xA67A5C2A, r.top, r.bottom);
+        if (destaque) caixa(c, 8 * d, 0x33F2C14E, 0x0DF2C14E, d, 0xB3F2C14E, 0xB3F2C14E);
+        else caixa(c, 8 * d, 0x14FFFFFF, 0x14FFFFFF, d, 0x2EFFFFFF, 0x2EFFFFFF);
     }
 
-    // ---------- Estandarte ----------
+    // ---------- Talento e fases ----------
 
-    /**
-     * Contorno do estandarte: ombros altos, topo que desce até o medalhão, cintura fina e ponta em V.
-     * A altura do V e o recuo do topo saem do tamanho, para servir numa carta estreita ou numa faixa larga.
-     */
-    static void contornoEstandarte(Path f, float l, float t, float rr, float b, float d) {
-        float w = rr - l, h = b - t, cx = (l + rr) / 2;
-        float ponta = pontaEstandarte(w, h), cintura = Math.min(w * 0.05f, 9 * d), recuo = Math.min(h * 0.07f, 15 * d);
-        float meio = t + h * 0.42f, ombro = b - ponta;
-        f.reset();
-        f.moveTo(l + cintura * 0.4f, t);
-        f.quadTo(l + w * 0.2f, t + recuo, cx, t + recuo);
-        f.quadTo(rr - w * 0.2f, t + recuo, rr - cintura * 0.4f, t);
-        f.quadTo(rr - cintura * 1.3f, meio, rr - cintura * 0.75f, ombro - ponta * 0.5f);
-        f.lineTo(rr, ombro);
-        f.lineTo(cx, b);
-        f.lineTo(l, ombro);
-        f.lineTo(l + cintura * 0.75f, ombro - ponta * 0.5f);
-        f.quadTo(l + cintura * 1.3f, meio, l + cintura * 0.4f, t);
-        f.close();
-    }
-
-    /** Altura da ponta em V do estandarte. */
-    public static float pontaEstandarte(float w, float h) {
-        return Math.min(h * 0.15f, w * 0.2f);
-    }
-
-    /** {@code forca}: 0 apagado (bloqueado), 1 normal, 2 aceso (selecionado ou em destaque). */
-    private void estandarte(Canvas c, boolean fundo, int forca) {
-        float m = 1.5f * d, l = r.left + m, t = r.top + m, rr = r.right - m, b = r.bottom - m * 1.6f;
-        float ponta = pontaEstandarte(rr - l, b - t), ombro = b - ponta, cx = r.centerX();
-        contornoEstandarte(forma, l, t, rr, b, d);
-        if (fundo) {
-            int s = c.save();
-            c.translate(0, 3 * d);
-            cor(c, forma, 0x66000000);
-            c.restoreToCount(s);
-            cheio(c, forma, forca == 2 ? 0xFF3F6890 : 0xFF2C4B6C, 0xFF101E2D, t, b);
-            s = c.save();
-            c.clipPath(forma);
-            radial(c, cx, t, largura() * 0.6f, forca == 2 ? 0x594E9AD8 : 0x2E4E9AD8, 0);
-            c.restoreToCount(s);
+    /** Bandeira do talento com os cantos e a ponta arredondados e o fio fino dos painéis. */
+    private void bandeira(Canvas c) {
+        float m = 1.5f * d, l = r.left + m, t = r.top + m, rr = r.right - m, b = r.bottom - 3 * m;
+        float cx = r.centerX(), ponta = Math.min((b - t) * 0.15f, (rr - l) * 0.2f), ombro = b - ponta, k = 8 * d;
+        for (int i = 0; i < 2; i++) {
+            float g = i * 4.5f * d;
+            float esq = l + g, topo = t + g, dir = rr - g, lado = ombro - g * 0.55f, base = b - g * 1.1f;
+            float q = k - g * 0.5f, cintura = 11 * d, meio = (topo + lado) / 2;
+            float subida = 12 * d * (base - lado) / (dir - cx);
+            Path f = i == 0 ? forma : aux;
+            f.reset();
+            f.moveTo(esq + q, topo + d);
+            f.cubicTo(esq + (dir - esq) * 0.25f, topo + 9 * d, dir - (dir - esq) * 0.25f, topo + 9 * d, dir - q, topo + d);
+            f.quadTo(dir - d, topo - d, dir - d, topo + q);
+            f.quadTo(dir - cintura, meio, dir, lado - q);
+            f.quadTo(dir, lado, dir - q, lado + q * 0.4f);
+            f.lineTo(cx + 12 * d, base - subida);
+            f.quadTo(cx, base, cx - 12 * d, base - subida);
+            f.lineTo(esq + q, lado + q * 0.4f);
+            f.quadTo(esq, lado, esq, lado - q);
+            f.quadTo(esq + cintura, meio, esq + d, topo + q);
+            f.quadTo(esq + d, topo - d, esq + q, topo + d);
+            f.close();
         }
-        int claro = forca == 0 ? 0xFF4D6B7F : forca == 1 ? 0xFFB99A5B : 0xFFF3D98F;
-        int escuro = forca == 0 ? 0xFF2C3E4C : forca == 1 ? 0xFF7A5C2A : 0xFFB98A35;
-        traco(c, forma, (forca == 2 ? 2.4f : 1.5f) * d, claro, escuro, t, b);
-        contornoEstandarte(aux, l + 5 * d, t + 5 * d, rr - 5 * d, b - 6 * d, d);
-        traco(c, aux, 0.8f * d, claro & 0x66FFFFFF, escuro & 0x80FFFFFF, t, b);
-        // Garras douradas nos ombros de baixo, acompanhando a ponta.
-        float g = Math.min(ponta * 0.8f, 14 * d);
-        for (int lado = -1; lado <= 1; lado += 2) {
-            float x = lado < 0 ? l : rr;
-            aux.reset();
-            aux.moveTo(x, ombro);
-            aux.quadTo(x - lado * g * 0.25f, ombro - g * 0.9f, x - lado * g * 0.4f, ombro - g * 1.3f);
-            aux.quadTo(x - lado * g * 0.95f, ombro - g * 0.5f, x - lado * g * 0.75f, ombro + g * 0.75f * 2 * ponta / (rr - l));
-            aux.quadTo(x - lado * g * 0.55f, ombro - g * 0.2f, x, ombro);
-            aux.close();
-            cheio(c, aux, claro, escuro, ombro - g * 1.3f, ombro + g * 0.4f);
-        }
-        losango(c, cx, b - 3 * d, 5.5f * d, 0xFF0F1C2B);
-        losango(c, cx, b - 3 * d, 3.8f * d, claro);
-        if (pressionado) escurecer(c, 0x1AFFFFFF);
-    }
-
-    /** Faixa de título: encaixada por dentro da moldura (a view fica a 1dp da borda do painel). */
-    private void cabecalho(Canvas c) {
-        float l = r.left + d * 0.8f, t = r.top + d * 0.8f, rr = r.right - d * 0.8f, b = r.bottom, k = 11 * d;
-        aux.reset();
-        aux.moveTo(l, b);
-        aux.lineTo(l, t + k);
-        aux.lineTo(l + k, t);
-        aux.lineTo(rr - k, t);
-        aux.lineTo(rr, t + k);
-        aux.lineTo(rr, b);
-        aux.close();
-        cheio(c, aux, 0xFF3F6288, 0xFF28425D, t, b);
-        // Placa central em degrau, atrás do título.
-        float x = largura() * 0.25f, y = 7 * d;
-        aux.reset();
-        aux.moveTo(l + x, t);
-        aux.lineTo(l + x, b - y - 5 * d);
-        aux.lineTo(l + x + 5 * d, b - y);
-        aux.lineTo(rr - x - 5 * d, b - y);
-        aux.lineTo(rr - x, b - y - 5 * d);
-        aux.lineTo(rr - x, t);
-        cheio(c, aux, 0x268FBCE6, 0x0D8FBCE6, t, b);
-        traco(c, aux, 0.8f * d, 0x1AE3C67E, 0x80E3C67E, t, b);
-        chanfrado(aux, r.left + d, r.top + d, r.right - d, r.bottom + 40 * d, k);
         int s = c.save();
-        c.clipRect(r);
-        traco(c, aux, 1.4f * d, OURO_CLARO, OURO_CLARO, t, b);
+        c.translate(0, 3 * d);
+        cor(c, forma, 0x59000000);
         c.restoreToCount(s);
+        cheio(c, forma, 0xFF3D5B78, 0xFF1A2C3E, t, b);
+        traco(c, forma, 2 * d, 0xFFFFD86B, 0xFFC08C32, t, b);
+        traco(c, aux, 0.8f * d, 0x40FFD86B, 0x66FFD86B, t, b);
+        float y = b - ponta * 0.12f;
+        losango(c, cx, y - d, 5.5f * d, 0xFF12202E);
+        losango(c, cx, y - d, 3.8f * d, 0xFFFFD86B);
+    }
+
+    /** Faixa de título, arredondada só em cima, dentro da borda do painel. */
+    private void cabecalho(Canvas c) {
+        float k = 7 * d;
+        forma.reset();
+        forma.addRoundRect(r, new float[]{k, k, k, k, 0, 0, 0, 0}, Path.Direction.CW);
+        cheio(c, forma, 0xFF34506B, 0xFF2D4560, r.top, r.bottom);
+    }
+
+    /** Moldura da arte da fase; a arte é recortada nos mesmos cantos por {@link FaseView}. */
+    private void moldura(Canvas c, float espessura, int tom) {
+        float e = espessura * d;
+        redondo(aux, r.left + e / 2, r.top + e / 2, r.right - e / 2, r.bottom - e / 2, RAIO_FASE * d - e / 2);
+        tracoCor(c, aux, e, tom);
     }
 
     private void filete(Canvas c) {
-        float m = 1.6f * d;
-        int forte = OURO_CLARO;
-        int fraca = 0x337A5C2A;
+        fioDourado(c, r.left, r.top, r.right, r.bottom, 0);
+    }
+
+    /** Fio dourado que some nas duas pontas. */
+    private void fioDourado(Canvas c, float l, float t, float rr, float b, float raio) {
         p.setColor(0xFF000000);
-        p.setShader(new LinearGradient(r.left, 0, r.right, 0, new int[]{fraca, forte, fraca}, null, Shader.TileMode.CLAMP));
-        c.drawRect(r.left + m, r.top, r.right - m, r.bottom, p);
+        p.setShader(new LinearGradient(l, 0, rr, 0, new int[]{0x33F2C14E, 0xFFFFD45E, 0x33F2C14E}, null,
+                Shader.TileMode.CLAMP));
+        c.drawRoundRect(l, t, rr, b, raio, raio, p);
         p.setShader(null);
     }
 
     // ---------- Botões ----------
 
+    /** Botão arredondado com contorno claro e brilho no topo; o Jogar é uma pílula com o brilho maior. */
     private void botao(Canvas c, int variante) {
         if (desativado && variante == NORMAL) variante = CINZA;
-        desenharBotao(c, variante);
-        if (pressionado) escurecer(c, 0x33000000);
+        boolean jogar = peca.equals("jogar");
+        float raio = raioBotao(altura()), e = 1.5f * d;
+        // Contorno de cima e de baixo, miolo de cima e de baixo.
+        int[] k = variante == CINZA ? new int[]{0xFF93A8AB, 0xFF2A383B, 0xFF5D7276, 0xFF36474B}
+                : variante == OURO ? new int[]{0xFFFBE7AE, 0xFF80591C, 0xFFD9B45A, 0xFF9A7029}
+                : variante == AZUL ? new int[]{0xFF8FBCE6, 0xFF20395A, 0xFF4A759F, 0xFF29476A}
+                : new int[]{0xFFFFC78A, 0xFFA4501C, 0xFFF3954A, 0xFFB4561F};
+        redondo(aux, r.left + e, r.top + e, r.right - e, r.bottom - e, raio - e);
+        redondo(forma, r.left, r.top, r.right, r.bottom, raio);
+        cheio(c, forma, k[0], k[1], r.top, r.bottom);
+        cheio(c, aux, k[2], k[3], r.top, r.bottom);
+        if (pressionado) {
+            escurecer(c, 0x33000000);
+            return;
+        }
+        float x = (jogar ? 18 : 12) * d, y = r.top + (jogar ? 5 : 4) * d, h = jogar ? altura() * 0.42f : 9 * d;
+        redondo(aux, r.left + x, y, r.right - x, y + h, Math.min(h / 2, (jogar ? 20 : 6) * d));
+        cheio(c, aux, 0x4DFFFFFF, 0, y, y + h);
     }
 
-    /** Botão reto e liso, de cantos quase vivos, com um fio claro na borda. */
-    private void desenharBotao(Canvas c, int variante) {
-        float l = r.left, t = r.top, rr = r.right, b = r.bottom, m = 0.7f * d;
-        int[] tons = variante == CINZA ? new int[]{0xFF5D7276, 0xFF36474B, 0xFF93A8AB}
-                : variante == OURO ? new int[]{0xFFD9B45A, 0xFF9A7029, 0xFFFBE7AE}
-                : variante == AZUL ? new int[]{0xFF4A759F, 0xFF29476A, 0xFF8FBCE6}
-                : new int[]{0xFFFF7A29, 0xFFCB3F07, 0xFFFFB27A};
-        redondo(forma, l, t, rr, b, 3 * d);
-        cheio(c, forma, tons[0], tons[1], t, b);
-        int s = c.save();
-        c.clipPath(forma);
-        // Metade de cima um pouco mais clara e luz baixa no meio.
-        linhaFade(c, l, t, rr, r.centerY(), 0x2EFFFFFF, 0x0AFFFFFF);
-        c.scale(1, Math.min(1, altura() * 1.4f / largura()), r.centerX(), b);
-        radial(c, r.centerX(), b, largura() * 0.45f, tons[2] & 0x4DFFFFFF, 0);
-        c.restoreToCount(s);
-        redondo(aux, l + m, t + m, rr - m, b - m, 2.4f * d);
-        traco(c, aux, 1.4f * d, tons[2], tons[0], t, b);
+    private float raioBotao(float altura) {
+        return peca.equals("jogar") ? altura / 2 : Math.min(altura / 2, 15 * d);
     }
 
     /** Reflexos inclinados. */
@@ -433,83 +381,72 @@ public class EstiloDrawable extends Drawable {
 
     // ---------- Linhas, abas e cápsulas ----------
 
-    private void contorno(float m, float canto) {
-        chanfrado(forma, r.left + m, r.top + m, r.right - m, r.bottom - m, canto * 0.6f);
-    }
-
     private void opcao(Canvas c) {
-        contorno(0.7f * d, 8 * d);
-        if (pressionado) cor(c, forma, 0x66E3C67E);
-        else if (selecionado) cheio(c, forma, 0xCC3F6890, 0xCC223850, r.top, r.bottom);
-        else cheio(c, forma, 0x66223850, 0x800E1A27, r.top, r.bottom);
-        boolean aceso = selecionado || pressionado;
-        traco(c, forma, (aceso ? 1.6f : 1f) * d, aceso ? 0xFFF3D98F : 0x80B99A5B, aceso ? 0xFFB98A35 : 0x807A5C2A, r.top, r.bottom);
+        if (selecionado || pressionado) caixa(c, 6 * d, 0x40F2C14E, 0x1AF2C14E, d, 0xB3F2C14E, 0xB3F2C14E);
+        else caixa(c, 6 * d, 0x0FFFFFFF, 0x0FFFFFFF, d, 0x2EFFFFFF, 0x2EFFFFFF);
     }
 
     private void abas(Canvas c) {
-        contorno(d, 12 * d);
-        cheio(c, forma, 0xF2223850, 0xF20E1A27, r.top, r.bottom);
-        traco(c, forma, 1.2f * d, 0xFFB99A5B, OURO_ESCURO, r.top, r.bottom);
+        caixa(c, 8 * d, 0xF224384C, 0xF212202E, d, BORDA, BORDA);
     }
 
     private void abaAtiva(Canvas c) {
-        contorno(d, 9 * d);
-        float t = r.top, b = r.bottom;
-        cheio(c, forma, 0xFF4A759F, 0xFF29476A, t, b);
-        int s = c.save();
-        c.clipPath(forma);
-        radial(c, r.centerX(), b, largura() * 0.45f, 0x4D8FBCE6, 0);
-        c.restoreToCount(s);
-        traco(c, forma, 1.2f * d, 0xFF8FBCE6, OURO_CLARO, t, b);
+        redondo(forma, r.left, r.top, r.right, r.bottom, 6 * d);
+        cheio(c, forma, 0xFF3D5B78, 0xFF29405A, r.top, r.bottom);
+        fioDourado(c, r.left + 10 * d, r.bottom - 3 * d, r.right - 10 * d, r.bottom, 1.5f * d);
     }
 
-    /** Saldo na barra do topo: encaixe escuro que termina atrás da moeda, que é maior que ele. */
+    /** Saldo na barra do topo: cápsula escura que termina atrás da moeda, que é maior que ela. */
     private void moedas(Canvas c) {
         float h = altura();
-        float l = r.left, t = r.top + h * 0.16f, rr = r.right - h * 0.4f, b = r.bottom - h * 0.16f;
-        redondo(forma, l, t, rr, b, (b - t) * 0.32f);
-        cheio(c, forma, 0xFF081019, 0xFF15273A, t, b);
-        int s = c.save();
-        c.clipPath(forma);
-        linhaFade(c, l, t, rr, t + h * 0.22f, 0x80000000, 0);
-        c.restoreToCount(s);
-        traco(c, forma, d, 0x40000000, 0x4D9CC8EE, t, b);
+        r.set(r.left, r.top + h * 0.13f, r.right - h * 0.4f, r.bottom - h * 0.13f);
+        caixa(c, r.height() / 2, 0xF20B1620, 0xF21B3044, 1.5f * d, 0x73FFF1D6, 0xA6F2C14E);
+        r.set(getBounds());
     }
 
-    private void bordaDourada(Canvas c, float espessura) {
-        traco(c, forma, espessura, 0xFFE9BE5C, 0xFF8A6424, r.top, r.bottom);
+    /** Disco de ícone com um aro liso. */
+    private void disco(Canvas c, int topo, int base, float aro, int tom) {
+        float cx = r.centerX(), cy = r.centerY(), raio = Math.min(largura(), altura()) / 2;
+        circulo(c, cx, cy, raio, tom, tom);
+        circulo(c, cx, cy, raio - aro, topo, base);
+        if (peca.equals("medalha_roxa")) raios(c, cx, cy, raio - aro);
+        tocado(c, raio - aro);
     }
 
-    /** Medalhão de ícone: disco azul-ardósia com aro dourado e, na moldura, presilhas nos quatro lados. */
-    private void medalha(Canvas c, boolean moldura, boolean forte) {
-        float cx = r.centerX(), cy = r.centerY();
+    /** Botões da barra do topo: disco translúcido com fio creme. */
+    private void discoNav(Canvas c) {
         float raio = Math.min(largura(), altura()) / 2;
-        float m = moldura ? Math.max(1.8f * d, raio * (forte ? 0.11f : 0.085f)) : 1.2f * d;
-        float disco = moldura ? raio * 0.9f : raio;
-        int claro = forte ? 0xFFF7E2A6 : OURO_CLARO, escuro = forte ? 0xFFA87C30 : OURO_ESCURO;
-        if (peca.equals("medalha_apagada")) {
-            claro = 0xFF607C90;
-            escuro = 0xFF2C3E4C;
+        circulo(c, r.centerX(), r.centerY(), raio, 0x66180A03, 0x66180A03);
+        aux.reset();
+        aux.addCircle(r.centerX(), r.centerY(), raio - 0.75f * d, Path.Direction.CW);
+        tracoCor(c, aux, 1.5f * d, 0x59FFF1D6);
+        tocado(c, raio);
+    }
+
+    private void tocado(Canvas c, float raio) {
+        if (!pressionado) return;
+        p.setColor(0x33FFFFFF);
+        c.drawCircle(r.centerX(), r.centerY(), raio, p);
+    }
+
+    /** Medalhão da vida, do talento e dos botões da partida: aro dourado com quatro pontas arredondadas. */
+    private void aro(Canvas c, float espessura) {
+        float cx = r.centerX(), cy = r.centerY(), raio = Math.min(largura(), altura()) / 2, disco = raio * 0.92f;
+        float m = raio * espessura;
+        p.setPathEffect(new android.graphics.CornerPathEffect(raio * 0.07f));
+        for (int i = 0; i < 4; i++) {
+            int s = c.save();
+            c.rotate(90 * i, cx, cy);
+            float k = raio * 0.2f;
+            poligono(c, i == 2 ? 0xFFC08C32 : 0xFFFFDF8C, cx, cy - raio, cx + k, cy - disco + m * 0.8f, cx,
+                    cy - disco + m * 1.6f, cx - k, cy - disco + m * 0.8f);
+            c.restoreToCount(s);
         }
-        if (moldura) {
-            // Presilhas atrás do aro.
-            for (int i = 0; i < 4; i++) {
-                int s = c.save();
-                c.rotate(90 * i, cx, cy);
-                float k = raio * 0.17f;
-                poligono(c, i == 2 ? escuro : claro, cx, cy - raio, cx + k, cy - disco + m * 0.4f, cx, cy - disco + m * 1.5f, cx - k, cy - disco + m * 0.4f);
-                c.restoreToCount(s);
-            }
-        }
-        circulo(c, cx, cy, disco, claro, escuro);
-        circulo(c, cx, cy, disco - m, 0xFF0D1926, 0xFF0D1926);
-        boolean roxa = peca.equals("medalha_roxa");
-        circulo(c, cx, cy, disco - m - d, roxa ? 0xFFC04BFF : forte ? 0xFF3F6890 : 0xFF2C4A68, roxa ? 0xFF4A0F9E : 0xFF0D1926);
-        if (roxa) raios(c, cx, cy, disco - m - d);
-        if (pressionado) {
-            p.setColor(0x33FFFFFF);
-            c.drawCircle(cx, cy, disco - m, p);
-        }
+        p.setPathEffect(null);
+        circulo(c, cx, cy, disco, 0xFFFFE39A, 0xFFB57F2A);
+        circulo(c, cx, cy, disco - m, 0xFF7A5418, 0xFFF2C14E);
+        circulo(c, cx, cy, disco - m - 0.8f * d, 0xFF34506B, 0xFF0E1A26);
+        tocado(c, disco - m);
     }
 
     /** Raios de luz saindo do centro do medalhão. */
@@ -543,30 +480,18 @@ public class EstiloDrawable extends Drawable {
             cheio(c, forma, 0xFFA9D4F5, 0xFF3F8FD0, r.top, r.bottom);
         } else {
             cor(c, forma, 0xE6080504);
-            bordaDourada(c, 1.4f * d);
+            traco(c, forma, 1.4f * d, 0xFFE9BE5C, 0xFF8A6424, r.top, r.bottom);
         }
     }
 
     // ---------- Barras de ponta a ponta ----------
 
-    /** Barra do topo, das abas de baixo e da HUD; a linha de metal fica no lado que toca a tela. */
-    private void faixa(Canvas c, boolean linhaEmCima) {
-        c.clipRect(r);
-        float l = r.left, t = r.top, rr = r.right, b = r.bottom;
+    /** Barra da partida, com o fio dourado em cima. */
+    private void faixa(Canvas c) {
         forma.reset();
         forma.addRect(r, Path.Direction.CW);
-        float e = 3 * d;
-        float y = linhaEmCima ? t : b - e;
-        cheio(c, forma, 0xFF2A4663, 0xFF0F1C2B, t, b);
-        radial(c, r.centerX(), t, largura() * 0.55f, 0x4D4E9AD8, 0);
-        int sombra = linhaEmCima ? 0x4D000000 : 0x59000000;
-        if (linhaEmCima) linhaFade(c, l, t + e, rr, t + e + 5 * d, sombra, 0);
-        else linhaFade(c, l, y - 5 * d, rr, y, 0, sombra);
-        p.setColor(0xFF000000);
-        p.setShader(new LinearGradient(l, 0, rr, 0, new int[]{OURO_ESCURO, OURO_CLARO, OURO_ESCURO}, null,
-                Shader.TileMode.CLAMP));
-        c.drawRect(l, y + d * 0.5f, rr, y + e - d * 0.5f, p);
-        p.setShader(null);
+        cheio(c, forma, 0xFF24384C, 0xFF12202E, r.top, r.bottom);
+        fioDourado(c, r.left, r.top, r.right, r.top + 2 * d, 0);
     }
 
     /** Fundo da mão, embaixo da barra da partida. */
@@ -639,7 +564,7 @@ public class EstiloDrawable extends Drawable {
 
     private void jogar(Canvas c) {
         if (jogarMenu == 0 || desativado) {
-            botao(c, NORMAL); // o mesmo laranja reto dos outros botões
+            botao(c, NORMAL); // o mesmo laranja dos outros botões
             return;
         }
         float afunda = pressionado ? 2 * d : 0;
@@ -862,14 +787,14 @@ public class EstiloDrawable extends Drawable {
         traco(c, forma, 1.8f * d, 0xFF8FBCE6, 0xFF3A6592, t, b);
         RectF tudo = new RectF(r);
         r.set(cx - 52 * d, r.top + 1 * d, cx + 52 * d, r.bottom - 2 * d);
-        desenharBotao(c, NORMAL);
+        botao(c, NORMAL);
         r.set(tudo);
     }
 
     // ---------- Passar turno ----------
 
     private void turno(Canvas c) {
-        medalha(c, true, true);
+        aro(c, 0.085f);
         float cx = r.centerX(), cy = r.centerY(), u = Math.min(largura(), altura()) / 100f;
         int claro = 0xFFFFF6DA;
         // Ampulheta.
@@ -892,7 +817,7 @@ public class EstiloDrawable extends Drawable {
 
     /** Bandeira branca no mesmo medalhão dos outros botões. */
     private void desistir(Canvas c) {
-        medalha(c, true, false);
+        aro(c, 0.085f);
         float cx = r.centerX(), cy = r.centerY(), u = Math.min(largura(), altura()) / 100f;
         int salvo = c.save();
         c.rotate(-12, cx, cy);
@@ -942,21 +867,6 @@ public class EstiloDrawable extends Drawable {
         f.quadTo(l + q, b - q, l, b - k);
         f.lineTo(l, t + k);
         f.quadTo(l + q, t + q, l + k, t);
-        f.close();
-    }
-
-    /** Retângulo de cantos cortados em diagonal. */
-    private static void chanfrado(Path f, float l, float t, float rr, float b, float canto) {
-        float k = Math.max(0, Math.min(canto, Math.min(rr - l, b - t) / 2));
-        f.reset();
-        f.moveTo(l + k, t);
-        f.lineTo(rr - k, t);
-        f.lineTo(rr, t + k);
-        f.lineTo(rr, b - k);
-        f.lineTo(rr - k, b);
-        f.lineTo(l + k, b);
-        f.lineTo(l, b - k);
-        f.lineTo(l, t + k);
         f.close();
     }
 

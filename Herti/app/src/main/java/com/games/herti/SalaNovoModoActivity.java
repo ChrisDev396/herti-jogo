@@ -3349,15 +3349,15 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         return item;
     }
 
-    /** Talento sorteado num estandarte: o ícone no medalhão do topo, o nome em dourado e o efeito. */
-    private View criarEstandarteTalento(Baralho.TalentoDados talento) {
+    /** Talento sorteado numa bandeira: o ícone no medalhão do topo, o nome em dourado e o efeito. */
+    private View criarBandeiraTalento(Baralho.TalentoDados talento) {
         int medalhao = getDp(76);
         FrameLayout moldura = new FrameLayout(this);
 
         LinearLayout corpo = new LinearLayout(this);
         corpo.setOrientation(LinearLayout.VERTICAL);
         corpo.setGravity(Gravity.CENTER_HORIZONTAL);
-        corpo.setBackground(new com.games.herti.Ferramentas.EstiloDrawable(getResources(), "estandarte_ativo"));
+        corpo.setBackground(new com.games.herti.Ferramentas.EstiloDrawable(getResources(), "bandeira"));
         corpo.setPadding(getDp(24), Math.round(medalhao * 0.62f), getDp(24), getDp(36));
         TextView nome = criarTextoPainelPartida(talento.nome, 19, true);
         nome.setTextColor(getColor(R.color.ui_destaque_claro));
@@ -3377,7 +3377,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
 
         ImageView icone = new ImageView(this);
         icone.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        icone.setBackground(new com.games.herti.Ferramentas.EstiloDrawable(getResources(), "medalha_ativa"));
+        icone.setBackground(new com.games.herti.Ferramentas.EstiloDrawable(getResources(), "medalha_talento"));
         int respiro = getDp(11);
         icone.setPadding(respiro, respiro, respiro, respiro);
         int resId = getResources().getIdentifier(talento.asset, "drawable", getPackageName());
@@ -4248,13 +4248,14 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         if (gameController == null || gameController.isPartidaEncerrada()) return;
         ConstraintLayout overlay = criarOverlayPainelPartida(v -> { });
         LinearLayout painel = PainelMenu.criar(this, titulo);
+        PainelMenu.titulo(painel).setGravity(Gravity.CENTER); // em cima do medalhão do talento
         LinearLayout conteudo = PainelMenu.conteudo(painel);
 
         conteudo.setPadding(conteudo.getPaddingLeft(), getDp(10), conteudo.getPaddingRight(), getDp(16));
         LinearLayout.LayoutParams paramsTalento = new LinearLayout.LayoutParams(
                 getDp(236), LinearLayout.LayoutParams.WRAP_CONTENT);
         paramsTalento.gravity = Gravity.CENTER_HORIZONTAL;
-        conteudo.addView(criarEstandarteTalento(talento), paramsTalento);
+        conteudo.addView(criarBandeiraTalento(talento), paramsTalento);
 
         TextView subtitulo = criarTextoPainelPartida(Textos.t(Textos.SOBREVIVENCIA_TALENTO_SUB), 14, false);
         subtitulo.setTextColor(getColor(R.color.ui_texto_apagado));

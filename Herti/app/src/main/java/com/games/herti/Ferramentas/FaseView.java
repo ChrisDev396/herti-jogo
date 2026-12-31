@@ -7,13 +7,13 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 
-/** Recorta o conteúdo (a arte da fase) no contorno do estandarte; a moldura fica no foreground. */
-public class EstandarteView extends FrameLayout {
+/** Recorta o conteúdo (a arte da fase) nos cantos arredondados do card; a moldura fica no foreground. */
+public class FaseView extends FrameLayout {
     private final Path contorno = new Path();
     private final float d;
 
     /** {@code estado}: "ativa" (selecionada), "apagada" (bloqueada) ou vazio. */
-    public EstandarteView(Context context, String estado) {
+    public FaseView(Context context, String estado) {
         super(context);
         d = getResources().getDisplayMetrics().density;
         setForeground(new EstiloDrawable(getResources(), estado.isEmpty() ? "moldura" : "moldura_" + estado));
@@ -22,7 +22,9 @@ public class EstandarteView extends FrameLayout {
     @Override
     protected void onSizeChanged(int w, int h, int antesW, int antesH) {
         super.onSizeChanged(w, h, antesW, antesH);
-        EstiloDrawable.contornoEstandarte(contorno, 1.5f * d, 1.5f * d, w - 1.5f * d, h - 2.4f * d, d);
+        float raio = EstiloDrawable.RAIO_FASE * d;
+        contorno.reset();
+        contorno.addRoundRect(0, 0, w, h, raio, raio, Path.Direction.CW);
     }
 
     @Override
