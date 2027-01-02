@@ -1354,9 +1354,9 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         if (btnDesistirPartida != null) btnDesistirPartida.setEnabled(false);
         if (gameController != null) {
             // Desistir ainda no primeiro turno não dá ouro (evita farmar moedas desistindo).
-            // Na Sobrevivência só vale no nível 1: depois dele já há níveis vencidos a pagar.
+            // Na Sobrevivência só vale sem nenhum minion derrotado: depois disso há níveis a pagar.
             desistiuNoPrimeiroTurno = !gameController.isPartidaEncerrada() && gameController.isPrimeiroTurno()
-                    && !(modoSobrevivencia && com.games.herti.GameController.ModoSobrevivencia.getNivel() > 1);
+                    && !(modoSobrevivencia && com.games.herti.GameController.ModoSobrevivencia.getNiveisVencidos(false) > 0);
             gameController.desistir();
         }
     }
@@ -4157,6 +4157,7 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         if (transicaoNivelSobrevivencia) {
             return true;
         }
+        com.games.herti.GameController.ModoSobrevivencia.registrarMinionDerrotado();
         if (!com.games.herti.GameController.ModoSobrevivencia.temProximoNivel()) {
             return false;
         }
@@ -4166,7 +4167,8 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         }
         // Espera a carta do minion terminar de sumir antes do drop.
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
-            if (isFinishing()) return;
+            // Desistiu nesse intervalo: o próximo nível não pode começar por cima do resultado.
+            if (isFinishing() || (gameController != null && gameController.isPartidaEncerrada())) return;
             Runnable avancarNivel = () -> {
                 com.games.herti.GameController.ModoSobrevivencia.avancarNivel();
                 com.games.herti.GameController.ModoSobrevivencia.registrarNivelAlcancado(this);

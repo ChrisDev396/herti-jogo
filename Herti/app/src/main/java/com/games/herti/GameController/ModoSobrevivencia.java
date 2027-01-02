@@ -32,6 +32,8 @@ public final class ModoSobrevivencia {
 
     private static boolean ativo;
     private static int nivel = NIVEL_INICIAL;
+    /** Maior nível cujo minion já caiu nesta corrida (conta antes de o próximo nível começar). */
+    private static int nivelDerrotado;
     private static final List<String> ordemMinions = new ArrayList<>();
     private static Random random = new Random();
 
@@ -42,6 +44,7 @@ public final class ModoSobrevivencia {
     public static void iniciar(long semente) {
         ativo = true;
         nivel = NIVEL_INICIAL;
+        nivelDerrotado = 0;
         random = new Random(semente);
         ordemMinions.clear();
         ordemMinions.addAll(MINIONS);
@@ -51,6 +54,7 @@ public final class ModoSobrevivencia {
     public static void encerrar() {
         ativo = false;
         nivel = NIVEL_INICIAL;
+        nivelDerrotado = 0;
         ordemMinions.clear();
     }
 
@@ -66,9 +70,14 @@ public final class ModoSobrevivencia {
         return ativo && nivel < NIVEL_MAXIMO;
     }
 
-    /** Níveis vencidos na corrida: os anteriores ao atual e, na vitória final, também o atual. */
+    /** O minion do nível atual caiu: o nível já conta como vencido, mesmo que o próximo não comece. */
+    public static void registrarMinionDerrotado() {
+        if (ativo) nivelDerrotado = nivel;
+    }
+
+    /** Níveis vencidos na corrida; na vitória final, também o atual. */
     public static int getNiveisVencidos(boolean vitoria) {
-        return vitoria ? nivel : nivel - 1;
+        return vitoria ? nivel : Math.max(nivelDerrotado, nivel - 1);
     }
 
     /** Sobe para o próximo nível; devolve o nível novo. */
