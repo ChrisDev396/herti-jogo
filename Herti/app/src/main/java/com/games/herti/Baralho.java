@@ -372,12 +372,13 @@ public class Baralho {
 //            new CartaDados("carta_sedenta", 8, "arma", 3, 1),
             // Balanceamento (20/12/2026): o crescimento por nível das cartas caiu (+10 → +5 nas de
             // 1 de mana, +3 nas de vários golpes) e a defesa do Anel e do Veneno passou a crescer.
-            new CartaDados("carta_clava", 0, "arma", 30, 1).porNivelCarta(5),
+            // 02/01/2027: Clava e Fantasma +7 (acompanham a vida dos minions); Cetro +3 e Almas +2.
+            new CartaDados("carta_clava", 0, "arma", 30, 1).porNivelCarta(7),
             // Foice Sombria: mira com flecha num inimigo; dano ignora a defesa.
             // Foice Sombria (kit) desativada: fora da coleção e dos decks.
 //            new CartaDados(CARTA_FOICE, 7, "arma", 3, 1).porNivelCarta(1),
             // Fantasma: X em cada unidade de uma fileira inimiga aleatória.
-            new CartaDados("carta_fantasma", 0, "arma", 30, 1).porNivelCarta(5),
+            new CartaDados("carta_fantasma", 0, "arma", 30, 1).porNivelCarta(7),
             new CartaDados("carta_machado", 0, "arma", 20, 2).porNivelCarta(5),
             new CartaDados("carta_anel", 0, "arma", 0, 2, 50).defesaPorNivelCarta(10),
             new CartaDados("carta_pocao", 0, "arma", 20, 1).porNivelCarta(5),
@@ -388,7 +389,7 @@ public class Baralho {
             // Bola de fogo: mira com flecha num inimigo e causa dano só nele.
             new CartaDados(CARTA_BOLA_FOGO, 0, "arma", 40, 2).porNivelCarta(10),
             // Espíritos (antiga habilidade da Baunica): 5 espíritos em alvos aleatórios.
-            new CartaDados("carta_baunica_b", 0, "arma", 10, 1).porNivelCarta(3),
+            new CartaDados("carta_baunica_b", 0, "arma", 10, 1).porNivelCarta(2),
             // Antigas habilidades de heróis, agora cartas comuns da coleção.
             // Desativada (14/12/2026): fora da coleção e dos decks.
 //            new CartaDados("veigar_a", 80, "arma", 20, 1).porNivelCarta(10),   // +20 no efeito das cartas da mão
@@ -408,7 +409,7 @@ public class Baralho {
             // Martelo (27/12/2026): X só no alvo e remove o ataque dele no turno.
             new CartaDados(CARTA_MARTELO, 0, "arma", 20, 1).porNivelCarta(5),
             // Cetro Vampírico (23/12/2026): X de dano em cada inimigo e cura o dano causado (vida e defesa).
-            new CartaDados(CARTA_CETRO_VAMPIRICO, 0, "arma", 10, 1).porNivelCarta(5),
+            new CartaDados(CARTA_CETRO_VAMPIRICO, 0, "arma", 10, 1).porNivelCarta(3),
             // Desativada (14/12/2026): fora da coleção e dos decks.
 //            new CartaDados("souzar_b", 60, "arma", 150, 3).porNivelCarta(10),  // 150 de dano numa fileira aleatória
             // Livro Arcano: mira num inimigo; remove a ação atual dele e causa X de dano.

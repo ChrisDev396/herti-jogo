@@ -46,6 +46,6 @@ public class UsosCartaTest {
     @Test
     public void outrasCartasSemLimiteDeUsos() {
         assertFalse(Baralho.buscarPorNome("carta_clava").temLimiteUsos());
-        assertEquals(20, Baralho.buscarPorNome("carta_clava").bonusDanoNivel(5));
+        assertEquals(28, Baralho.buscarPorNome("carta_clava").bonusDanoNivel(5));
     }
 }

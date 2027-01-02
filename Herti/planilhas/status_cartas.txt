@@ -1,13 +1,13 @@
 +-----------------------+--------------------+------+------+------------+------+------------+--------+--------------+--------------+--------------------+
 | ID                    | Nome               | Mana | Vida | Vida/nível | Dano | Dano/nível | Defesa | Defesa/nível | Valor efeito | Valor efeito/nível |
 +=======================+====================+======+======+============+======+============+========+==============+==============+====================+
-| carta_clava           | Clava              |    1 |    0 |          0 |   30 |          5 |      0 |            0 |            0 |                  0 |
-| carta_fantasma        | Fantasma           |    1 |    0 |          0 |   30 |          5 |      0 |            0 |            0 |                  0 |
+| carta_clava           | Clava              |    1 |    0 |          0 |   30 |          7 |      0 |            0 |            0 |                  0 |
+| carta_fantasma        | Fantasma           |    1 |    0 |          0 |   30 |          7 |      0 |            0 |            0 |                  0 |
 | carta_machado         | Lâmina de Vladnoir |    2 |    0 |          0 |   20 |          5 |      0 |            0 |            0 |                  0 |
 | carta_bola_fogo       | Bola de Fogo       |    2 |    0 |          0 |   40 |         10 |      0 |            0 |            0 |                  0 |
-| carta_baunica_b       | Almas de Nocnuks   |    1 |    0 |          0 |   10 |          3 |      0 |            0 |            0 |                  0 |
+| carta_baunica_b       | Almas de Nocnuks   |    1 |    0 |          0 |   10 |          2 |      0 |            0 |            0 |                  0 |
 | carta_souzar_a        | Martelo            |    1 |    0 |          0 |   20 |          5 |      0 |            0 |            0 |                  0 |
-| carta_cetro_vampirico | Cetro Vampírico    |    1 |    0 |          0 |   10 |          5 |      0 |            0 |            0 |                  0 |
+| carta_cetro_vampirico | Cetro Vampírico    |    1 |    0 |          0 |   10 |          3 |      0 |            0 |            0 |                  0 |
 | carta_gume_do_trovao  | Gume do Trovão     |    2 |    0 |          0 |   30 |          5 |      0 |            0 |            0 |                  0 |
 | carta_magia3          | Vórtice            |    3 |    0 |          0 |   40 |         10 |      0 |            0 |            0 |                  0 |
 | carta_pocao           | Poção              |    1 |    0 |          0 |   20 |          5 |      0 |            0 |            0 |                  0 |
