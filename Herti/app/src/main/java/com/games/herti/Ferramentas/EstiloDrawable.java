@@ -164,7 +164,6 @@ public class EstiloDrawable extends Drawable {
         switch (peca) {
             case "medalha":
             case "medalha_ativa":
-            case "medalha_nav":
             case "medalha_talento":
             case "medalha_roxa":
             case "selo":
@@ -175,6 +174,8 @@ public class EstiloDrawable extends Drawable {
             case "brasao":
                 outline.setOval(b);
                 break;
+            case "medalha_nav":
+                return; // sem fundo, sem sombra
             case "bandeira":
                 return; // o contorno não é convexo: a sombra é desenhada
             case "moldura":
@@ -231,7 +232,7 @@ public class EstiloDrawable extends Drawable {
             case "aba_ativa": abaAtiva(c); break;
             case "circulo": disco(c, FUNDO, FUNDO, 1.5f * d, OURO_FIO); break;
             case "medalha": disco(c, FUNDO, FUNDO, 2 * d, OURO_FIO); break;
-            case "medalha_nav": discoNav(c); break;
+            case "medalha_nav": tocado(c, altura() / 2); break; // ícone solto: o disco só aparece no toque
             case "medalha_talento": aro(c, 0.09f); break;
             case "medalha_ativa": disco(c, 0xFF1E3346, FUNDO, 2.5f * d, OURO_VIVO); break;
             case "medalha_roxa": disco(c, 0xFFC04BFF, 0xFF4A0F9E, 2.5f * d, OURO_VIVO); break;
@@ -411,16 +412,6 @@ public class EstiloDrawable extends Drawable {
         circulo(c, cx, cy, raio - aro, topo, base);
         if (peca.equals("medalha_roxa")) raios(c, cx, cy, raio - aro);
         tocado(c, raio - aro);
-    }
-
-    /** Botões da barra do topo: disco translúcido com fio creme. */
-    private void discoNav(Canvas c) {
-        float raio = Math.min(largura(), altura()) / 2;
-        circulo(c, r.centerX(), r.centerY(), raio, 0x66180A03, 0x66180A03);
-        aux.reset();
-        aux.addCircle(r.centerX(), r.centerY(), raio - 0.75f * d, Path.Direction.CW);
-        tracoCor(c, aux, 1.5f * d, 0x59FFF1D6);
-        tocado(c, raio);
     }
 
     private void tocado(Canvas c, float raio) {

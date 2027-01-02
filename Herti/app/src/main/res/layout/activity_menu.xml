@@ -46,10 +46,6 @@
             android:background="@drawable/bg_botao_navbar"
             android:clickable="true"
             android:focusable="true"
-            android:paddingStart="8dp"
-            android:paddingTop="8dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="8dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_nav_engrenagem_v3" />
 
@@ -111,10 +107,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:importantForAccessibility="no"
-                android:paddingStart="8dp"
-                android:paddingTop="8dp"
-                android:paddingEnd="8dp"
-                android:paddingBottom="8dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_nav_presente" />
 
