@@ -66,6 +66,11 @@ public final class ModoSobrevivencia {
         return ativo && nivel < NIVEL_MAXIMO;
     }
 
+    /** Níveis vencidos na corrida: os anteriores ao atual e, na vitória final, também o atual. */
+    public static int getNiveisVencidos(boolean vitoria) {
+        return vitoria ? nivel : nivel - 1;
+    }
+
     /** Sobe para o próximo nível; devolve o nível novo. */
     public static int avancarNivel() {
         if (temProximoNivel()) {

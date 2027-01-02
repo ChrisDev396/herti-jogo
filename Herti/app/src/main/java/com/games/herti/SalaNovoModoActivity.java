@@ -1354,7 +1354,9 @@ public class SalaNovoModoActivity extends AppCompatActivity {
         if (btnDesistirPartida != null) btnDesistirPartida.setEnabled(false);
         if (gameController != null) {
             // Desistir ainda no primeiro turno não dá ouro (evita farmar moedas desistindo).
-            desistiuNoPrimeiroTurno = !gameController.isPartidaEncerrada() && gameController.isPrimeiroTurno();
+            // Na Sobrevivência só vale no nível 1: depois dele já há níveis vencidos a pagar.
+            desistiuNoPrimeiroTurno = !gameController.isPartidaEncerrada() && gameController.isPrimeiroTurno()
+                    && !(modoSobrevivencia && com.games.herti.GameController.ModoSobrevivencia.getNivel() > 1);
             gameController.desistir();
         }
     }
@@ -4434,12 +4436,15 @@ public class SalaNovoModoActivity extends AppCompatActivity {
                 com.games.herti.GameController.ModoSobrevivencia.registrarNivelAlcancado(this);
                 texto = textoResultadoSobrevivencia(texto);
             }
-            // Ouro da partida: mais na vitória, pouco na derrota.
+            // Ouro da partida: na campanha cresce com a fase; na Sobrevivência, com os níveis vencidos.
             if (!ouroPartidaCreditado) {
                 ouroPartidaCreditado = true;
                 ouroGanhoResultado = desistiuNoPrimeiroTurno
                         ? -1 // sem ouro e sem a linha "+N" no resultado
-                        : com.games.herti.Ferramentas.Progresso.recompensarPartida(vitoria);
+                        : com.games.herti.Ferramentas.Progresso.recompensarPartida(modoSobrevivencia
+                                ? com.games.herti.Ferramentas.Progresso.ouroSobrevivencia(
+                                        com.games.herti.GameController.ModoSobrevivencia.getNiveisVencidos(vitoria))
+                                : com.games.herti.Ferramentas.Progresso.ouroCampanha(vitoria, faseDaPartida));
                 com.games.herti.Ferramentas.Progresso.registrarOuroParaAnimar(ouroGanhoResultado, faseDaPartida);
             }
             btnContinuar.setText(Textos.t(Textos.GERAL_CONTINUAR));

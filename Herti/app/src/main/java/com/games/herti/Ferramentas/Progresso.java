@@ -34,7 +34,11 @@ public final class Progresso {
     public static final int NIVEL_MAXIMO = 6;
     /** XP que cada nível pedia no sistema antigo; só converte o progresso salvo naquela época. */
     private static final int[] XP_ANTIGO_POR_NIVEL = {100, 200, 350, 500, 700};
+    /** Vitória na campanha: 50 na fase 1 e +10 a cada fase seguinte (fase 6 = 100). */
     public static final int OURO_VITORIA = 50;
+    public static final int OURO_VITORIA_POR_FASE = 10;
+    /** Sobrevivência: ouro por nível vencido (6 níveis = 120); nunca menos que a derrota. */
+    public static final int OURO_SOBREVIVENCIA_POR_NIVEL = 20;
     public static final int OURO_DERROTA = 10;
     /** Ouro de boas-vindas na primeira vez que o jogo abre. */
     public static final int OURO_INICIAL = 100;
@@ -248,9 +252,19 @@ public final class Progresso {
                 .format(centavos / 100.0).replace('\u00A0', ' ');
     }
 
-    /** Credita o ouro do fim da partida e retorna quanto foi ganho. */
-    public static int recompensarPartida(boolean vitoria) {
-        int ganho = vitoria ? OURO_VITORIA : OURO_DERROTA;
+    /** Ouro da campanha, sem o bônus do Premium: a vitória paga mais nas fases mais altas. */
+    public static int ouroCampanha(boolean vitoria, int fase) {
+        return vitoria ? OURO_VITORIA + (Math.max(1, fase) - 1) * OURO_VITORIA_POR_FASE : OURO_DERROTA;
+    }
+
+    /** Ouro da Sobrevivência, sem o bônus do Premium, pelos níveis vencidos na corrida. */
+    public static int ouroSobrevivencia(int niveisVencidos) {
+        return Math.max(OURO_DERROTA, niveisVencidos * OURO_SOBREVIVENCIA_POR_NIVEL);
+    }
+
+    /** Credita o ouro do fim da partida (com o bônus do Premium) e retorna quanto foi ganho. */
+    public static int recompensarPartida(int ouroBase) {
+        int ganho = ouroBase;
         if (isPremium()) ganho += ganho * PREMIUM_BONUS_PARTIDA_PORCENTO / 100;
         adicionarOuro(ganho);
         return ganho;
